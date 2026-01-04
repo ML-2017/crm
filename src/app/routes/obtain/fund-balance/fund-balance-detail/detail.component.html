@@ -1,0 +1,27 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">明细</div>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 来源单号 -->
+  <ng-template st-row="id" let-item>
+    <span class="blue point" (click)="goDetail(item)">{{item.id}}</span>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

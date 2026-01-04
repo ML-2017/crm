@@ -1,0 +1,26 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="pr-xs gray-400">{{item?.delivery_company_id}}</span>
+        <span class="pr-xs">{{item?.delivery_company?.name}}</span>
+      </ng-template>
+      <!-- 证照到期日期 -->
+      <ng-template st-row="end_at" let-item>
+        <span [class]="item?.warning_day > 0 ? '':'red'">{{item?.end_at}}</span>
+      </ng-template>
+      <!-- 风险预警 -->
+      <ng-template st-row="riskWarning" let-item>
+        <span *ngIf="item?.warning_day > 0">证照还剩{{item?.warning_day}}天过期</span>
+        <span class="red" *ngIf="item?.warning_day <= 0">证照已过期</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

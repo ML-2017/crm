@@ -1,0 +1,55 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>月度</span>
+    <span>季度</span>
+    <span>年度</span>
+  </div>
+  <div class="content">
+    <div class="left-title">
+      <span>金额</span>
+      <span>分值</span>
+    </div>
+    <div class="right-data">
+      <div class="right-data-content" *ngFor="let item of dataList">
+        <!-- 金额 -->
+        <div class="amount">
+          <div class="percent">
+            {{item.amount.percent}}
+          </div>
+          <div class="data">
+            <div>指标：<span>{{item.amount.target}}</span>(万元)</div>
+            <div>达成：<span>{{item.amount.actual}}</span>(万元)</div>
+          </div>
+          <div class="basic">
+            <span class="tag">同比</span>
+            <span class="rate">{{item.amount.basic}}%</span>
+            <span class="icon">
+              <i nz-icon nzIconfont="icon-high" *ngIf="item.amount.basic > 0"></i>
+              <i class="text-green" nz-icon nzIconfont="icon-low" *ngIf="item.amount.basic < 0"></i>
+            </span>
+          </div>
+        </div>
+        <!-- 分值 -->
+        <div class="point">
+          <div class="percent">
+            {{item.point.percent}}
+          </div>
+          <div class="data">
+            <div>指标：<span>{{item.point.target}}</span>(万分)</div>
+            <div>达成：<span>{{item.point.actual}}</span>(万分)</div>
+          </div>
+          <div class="basic">
+            <span class="tag">同比</span>
+            <span class="rate">{{item.point.basic}}%</span>
+            <span class="icon">
+              <i nz-icon nzIconfont="icon-high" *ngIf="item.point.basic > 0"></i>
+              <i class="text-green" nz-icon nzIconfont="icon-low" *ngIf="item.point.basic < 0"></i>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

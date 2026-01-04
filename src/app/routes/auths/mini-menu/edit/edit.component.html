@@ -1,0 +1,122 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="record.id; else add">编辑 {{ record.id }} 信息</span>
+    <ng-template #add>新增菜单</ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm" >
+  <div nz-row nzGutter="32">
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4">父级菜单</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-tree-select
+            nzShowSearch
+            formControlName="parent_id"
+            nzPlaceHolder="请选择父级菜单"
+            [nzNodes]="parents"
+            [nzDropdownStyle]="{'overflow-y': 'auto', 'max-height': '60vh'}"
+            [nzDefaultExpandAll]="true"></nz-tree-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>菜单名称</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <input type="text" formControlName="text" nz-input placeholder="请填写小程序页面路径">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4">路径</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <input type="text" formControlName="link" nz-input placeholder="请填写菜单名称">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4">权重</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-input-number formControlName="weight" placeholder="请填写权重"></nz-input-number>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" nzRequired>隐藏菜单</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-switch formControlName="hide"></nz-switch>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4" [nzRequired]="i.parent_id > 0">图标</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-upload
+            formControlName="img"
+            ngDefaultControl
+            [(nzFileList)]="fileList"
+            [nzLimit]="1"
+            [nzAccept]="fileType"
+            [nzFileType]="fileType"
+            [nzListType]="uploadListType"
+            [nzBeforeUpload]="beforeUpload">
+            <button nz-button *ngIf="uploadListType === 'text'; else elseBlock">
+              <i nz-icon nzType="upload" class="font-24"></i>
+              文件上传 限[.png]格式
+            </button>
+            <ng-template #elseBlock>
+              <div>
+                <i nz-icon nzType="plus"></i>
+                <div style="margin-top: 8px">Upload</div>
+              </div>
+            </ng-template>
+          </nz-upload>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4">角色</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <nz-select
+            formControlName="role"
+            nzMode="multiple"
+            nzPlaceHolder="请选择角色">
+            <nz-option [nzValue]="role.value" [nzLabel]="role.label" *ngFor="let role of roles"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="4">APPID</nz-form-label>
+        <nz-form-control [nzSpan]="20">
+          <input type="text" formControlName="app_id" nz-input placeholder="请填写小程序APPID">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="24">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="2">权限</nz-form-label>
+        <nz-form-control [nzSpan]="22">
+          <nz-transfer
+          nzShowSearch
+            [nzDataSource]="transferData"
+            [nzListStyle]="{width: '46.8%'}"></nz-transfer>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </div>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button (click)="close()">关闭</button>
+      <button nz-button (click)="submitForm(validateForm.value)" nzType="primary" [disabled]="!validateForm.valid">提交</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

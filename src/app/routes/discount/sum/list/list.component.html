@@ -1,0 +1,109 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered" class="main-list">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'apply_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'ticket_discount.create'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <button acl [acl-ability]="'ticket_discount.index'" nz-button down-file [http-data]="exportParams"
+        file-name="票折导出.xlsx" [http-url]="exportUrl">导出</button>
+      <nz-popconfirm acl [acl-ability]="'ticket_discount.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="true"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 部门表头 -->
+      <ng-template st-row="dept" type="title" let-t>
+        <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)"
+          (reset)="filterReset($event)"></fs-dept-filter>
+      </ng-template>
+      <!-- 部门表体 -->
+      <ng-template st-row="dept" let-item>
+        <div class="tooltip-wrap">
+          <span class="gray-400 pr-xs">{{item?.dept?.id}}</span>
+          <span>{{item?.dept?.name}}</span>
+          <i nz-tooltip [nzTitle]="deptTemplate" nz-icon nzType="exclamation-circle" theme="outline"></i>
+          <ng-template #deptTemplate>
+            <ul class="user-toopltip">
+              <li>
+                <span>ID：</span>
+                <span>{{item?.dept?.id}}</span>
+              </li>
+              <li>
+                <span>部门名称：</span>
+                <span>{{item?.dept?.name}}</span>
+              </li>
+            </ul>
+          </ng-template>
+        </div>
+      </ng-template>
+      <!-- 客户 -->
+      <ng-template st-row="customer" let-item>
+        <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+      </ng-template>
+      <!-- 推广人 -->
+      <ng-template st-row="promoter" let-item>
+        <span class="gray-400 pr-xs">{{item?.promoter?.id}}</span>
+        <span>{{item?.promoter?.name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="gray-400 pr-xs">{{item?.company?.id}}</span>
+        <span>{{item?.company?.name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 pr-xs">{{item?.goods?.id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 医院 | 药店 -->
+      <ng-template st-row="terminal" let-item>
+        <div class="terminals_item">
+          <span class="mr-sm title">{{item?.terminal?.type_name}}</span>
+          <div>
+            <span class="gray-400 pr-xs">{{item?.terminal?.id}}</span>
+            <ellipsis *ngIf="item?.terminal?.name" tooltip length="20">{{item?.terminal?.name}}</ellipsis>
+          </div>
+        </div>
+      </ng-template>
+      <!-- 是否计业绩 -->
+      <ng-template st-row="is_performance" let-item>
+        <span>{{item?.is_performance===1 ? '是' : '否'}}</span>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

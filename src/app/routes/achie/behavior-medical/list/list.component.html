@@ -1,0 +1,102 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'searchGoods')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'behavior_target.add'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <button acl [acl-ability]="'behavior_target.add'" nz-button class="ml-sm" nzType="primary"
+        (click)="import()">导入</button>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="医学市场部行为指标"
+        [http-url]="exportUrl">导出</button>
+      <span nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm">删除</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="goods_class" let-item>
+        <span class="gray-400 pr-sm">{{item?.goods_class?.id}}</span>
+        <span>{{item?.goods_class?.name}}</span>
+      </ng-template>
+      <ng-template st-row="month_1" let-item>
+        <span>{{item?.month_1}}</span> /
+        <span
+          [class]="item?.month_1>item?.achievement[0].total?'red':item?.month_1<item?.achievement[0].total?'green':''">{{item?.achievement[0].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_2" let-item>
+        <span>{{item?.month_2}}</span> /
+        <span
+          [class]="item?.month_2>item?.achievement[1].total?'red':item?.month_2<item?.achievement[1].total?'green':''">{{item?.achievement[1].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_3" let-item>
+        <span>{{item?.month_3}}</span> /
+        <span
+          [class]="item?.month_3>item?.achievement[2].total?'red':item?.month_3<item?.achievement[2].total?'green':''">{{item?.achievement[2].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_4" let-item>
+        <span>{{item?.month_4}}</span> /
+        <span
+          [class]="item?.month_4>item?.achievement[3].total?'red':item?.month_4<item?.achievement[3].total?'green':''">{{item?.achievement[3].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_5" let-item>
+        <span>{{item?.month_5}}</span> /
+        <span
+          [class]="item?.month_5>item?.achievement[4].total?'red':item?.month_5<item?.achievement[4].total?'green':''">{{item?.achievement[4].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_6" let-item>
+        <span>{{item?.month_6}}</span> /
+        <span
+          [class]="item?.month_6>item?.achievement[5].total?'red':item?.month_6<item?.achievement[5].total?'green':''">{{item?.achievement[5].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_7" let-item>
+        <span>{{item?.month_7}}</span> /
+        <span
+          [class]="item?.month_7>item?.achievement[6].total?'red':item?.month_7<item?.achievement[6].total?'green':''">{{item?.achievement[6].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_8" let-item>
+        <span>{{item?.month_8}}</span> /
+        <span
+          [class]="item?.month_8>item?.achievement[7].total?'red':item?.month_8<item?.achievement[7].total?'green':''">{{item?.achievement[7].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_9" let-item>
+        <span>{{item?.month_9}}</span> /
+        <span
+          [class]="item?.month_9>item?.achievement[8].total?'red':item?.month_9<item?.achievement[8].total?'green':''">{{item?.achievement[8].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_10" let-item>
+        <span>{{item?.month_10}}</span> /
+        <span
+          [class]="item?.month_10>item?.achievement[9].total?'red':item?.month_10<item?.achievement[9].total?'green':''">{{item?.achievement[9].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_11" let-item>
+        <span>{{item?.month_11}}</span> /
+        <span
+          [class]="item?.month_11>item?.achievement[10].total?'red':item?.month_11<item?.achievement[10].total?'green':''">{{item?.achievement[10].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_12" let-item>
+        <span>{{item?.month_12}}</span> /
+        <span
+          [class]="item?.month_12>item?.achievement[11].total?'red':item?.month_12<item?.achievement[11].total?'green':''">{{item?.achievement[11].total}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

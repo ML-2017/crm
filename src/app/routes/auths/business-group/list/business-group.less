@@ -1,0 +1,119 @@
+@import url('../../../../../styles/theme.less');
+
+:host ::ng-deep {
+  .organization-page {
+    margin: 0 -20px -24px -20px;
+    .container {
+      display: flex;
+      justify-content: space-between;
+      height: calc(100vh - 106px);
+      .left-tree {
+        width: 360px;
+        height: 100%;
+        padding-right: 6px;
+        overflow-y: auto;
+        &::-webkit-scrollbar {
+          height: 2px;
+          width: 2px;
+        }
+        .fun-group {
+            position: sticky;
+            top: 0;
+            background-color: @white;
+            text-align: right;
+            padding: 0 10px;
+            height: auto;
+            z-index: 10;
+            border-bottom: solid 1px @gray-200;
+        }
+      }
+      .right-table {
+        width: calc(100% - 382px);
+        height: 100%;
+        padding-right: 6px;
+        .ant-table-header,
+        .ant-table-body {
+          margin-bottom: 0!important;
+          overflow: auto!important;
+          &::-webkit-scrollbar {
+            height: 2px;
+            width: 2px;
+          }
+        }
+      }
+    }
+
+    .page-header__row {
+        &:last-child {
+            .page-header__desc {
+                margin-bottom: 0;
+            }
+        }
+    }
+  }
+
+}
+
+.item {
+    display: flex;
+    width: ~'calc(100% - 44px)';
+    justify-content: space-between;
+    padding: 5px 0;
+    &:hover {
+        background-color: @gray-100;
+    }
+    .operate {
+        float: right;
+        >* {
+            cursor: pointer;
+            padding: 2px 10px;
+            margin: 0 6px;
+            &:hover {
+                color: @blue;
+            }
+        }
+    }
+}
+
+.shine-animate {
+    animation: shine 2s ease infinite;
+}
+
+.active {
+    background: @gray-100;
+    >*:not(.operate) {
+        color: @blue;
+    }
+}
+
+.is-dragging {
+    background-color: transparent !important;
+    color: #000;
+    opacity: 0.7;
+}
+
+.file-name,
+.folder-name,
+.file-desc,
+.folder-desc {
+    margin-left: 4px;
+}
+
+.file-desc,
+.folder-desc {
+    padding: 2px 8px;
+    background: #87CEFF;
+    color: #FFFFFF;
+}
+
+@keyframes shine {
+    0% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+    100% {
+        opacity: 1;
+    }
+}

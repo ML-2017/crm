@@ -1,0 +1,63 @@
+<div class="list-wrap">
+  <div class="search">
+    <nz-input-group [nzSuffix]="inputClearTpl">
+      <input
+        class="input"
+        type="text"
+        nz-input
+        [(ngModel)]="keyword"
+        placeholder="请输入销售申请单号"
+      />
+    </nz-input-group>
+    <ng-template #inputClearTpl
+      ><i
+        nz-icon
+        class="ant-input-clear-icon"
+        nzTheme="fill"
+        nzType="close-circle"
+        *ngIf="keyword"
+        (click)="clear()"
+      ></i
+    ></ng-template>
+    <button
+      nz-button
+      nzType="primary"
+      [nzLoading]="isLoading"
+      (click)="search()"
+    >
+      查询
+    </button>
+  </div>
+  <div class="main">
+    <nz-empty *ngIf="isShowMsg" [nzNotFoundContent]="showTitle"></nz-empty>
+    <div *ngIf="!isShowMsg" class="msg-info">
+      <h2>查询结果：</h2>
+      <div>
+        <div class="title-box">
+          <span class="title">销售申请单号：</span>
+          <span>{{ fpData.id }}</span>
+        </div>
+        <div class="title-box">
+          <span class="title">客户：</span>
+          <span>{{ fpData.customer.id }} {{ fpData.customer.name }}</span>
+        </div>
+      </div>
+      <div>
+        <div class="title-box">
+          <span class="title">配送公司：</span>
+          <span>{{ fpData.company.uf_code }} {{ fpData.company.name }}</span>
+        </div>
+        <div class="title-box">
+          <span class="title">发票随货：</span>
+          <span>{{ fpData.invoice_follow == 1 ? '是' : '否' }}</span>
+        </div>
+      </div>
+      <div>
+        <div class="title-memo">
+          <span class="title">备注：</span>
+          <span>{{ fpData.memo }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

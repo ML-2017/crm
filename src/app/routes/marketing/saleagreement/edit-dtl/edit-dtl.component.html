@@ -1,0 +1,320 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="agreement-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm" (ngSubmit)="sumbit(validateForm.value)">
+  <!-- 基础信息 -->
+  <nz-divider nzOrientation="left" nzText="基础信息"></nz-divider>
+  <nz-form-item *ngIf="addType == 'all'">
+    <nz-form-label [nzSpan]="6" nzRequired>货品</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="goods_id" [data]="goods" [url]="goodsConfig.url" [params]="goodsConfig.params"
+        [rowClassName]="goodsConfig.rowClassName" [modalSize]="goodsConfig.modalSize"
+        [tableColumn]="goodsConfig.columns" [showTable]="goodsConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="addType == 'dept'">
+    <nz-form-label [nzSpan]="6" nzRequired>货品</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="goods_id" [data]="goods" [url]="goodsConfig.url" [params]="goodsConfig.params"
+        [rowClassName]="goodsConfig.rowClassName" [filter_id]="goodsConfig.filterId"
+        [filter_name]="goodsConfig.filterName" [modalSize]="goodsConfig.modalSize" [tableColumn]="goodsConfig.columns"
+        [showTable]="goodsConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <div *ngIf="[3,5,1,4,7].includes(mainRecord?.type)">
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6" nzRequired>供货价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="price" nz-input placeholder="请填写供货价" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">一级商业分销价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="l1_price" nz-input placeholder="请填写一级商业分销价" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">二级商业分销价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="l2_price" nz-input placeholder="请填写二级商业分销价" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">终端采购价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="purchase_price" nz-input placeholder="请填写终端采购价" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">终端零售价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="retail_price" nz-input placeholder="请填写终端零售价" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 推广协议 -->
+  <div *ngIf="mainRecord?.type == 7">
+    <nz-form-item>
+      <!-- <nz-form-label [nzSpan]="6">推广费(元/金盒)</nz-form-label> -->
+      <nz-form-label [nzSpan]="6">推广费</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="fee" nz-input placeholder="请填写推广费" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 购销协议 -->
+  <div *ngIf="mainRecord?.type == 2|| mainRecord?.type == 6">
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6" nzRequired>单价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="buysell_price" nz-input placeholder="请填写单价"
+          (change)="toCalculateBuysell()" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6" nzRequired>数量</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="buysell_quantity" nz-input placeholder="请填写数量"
+          (change)="toCalculateBuysell()" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">不含税金额</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="buysell_exclude_tax" nz-input placeholder="请填写不含税金额" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 折扣协议 -->
+  <div *ngIf="mainRecord?.type == 9">
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">起止时间</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <nz-range-picker formControlName="discount_range"></nz-range-picker>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">期限内达到销量</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="discount_sales" nz-input placeholder="请填写期限内达到销量" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">销量单位</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <nz-select formControlName="discount_unit" nzAllowClear nzPlaceHolder="请选择销量单位">
+          <nz-option *ngFor="let item of discountUnitOptions" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">销量折扣(元/盒)</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="discount" nz-input placeholder="请填销量折扣" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 大产品开发协议 -->
+  <div *ngIf="mainRecord?.type == 8">
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6" nzRequired>开发保证金</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_bond" nz-input placeholder="请填写开发保证金" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">区域</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_area" nz-input placeholder="请填写区域" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">医院名称</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_hospital_name" nz-input placeholder="请填写医院名称" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">医院等级</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_hospital_level" nz-input placeholder="请填写医院等级" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">开发期</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_cycle" nz-input placeholder="请填写开发期" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">开发支持(元)</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_support" nz-input placeholder="请填写开发支持" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">三个月医院采购量</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_season_buy" nz-input placeholder="请填写三个月医院采购量" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">开发奖励金额</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="big_product_award" nz-input placeholder="请填写开发奖励金额" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 居间推广协议 -->
+  <div *ngIf="mainRecord?.type == 10">
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6" nzRequired>商品采购价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="ju_buy_price" nz-input placeholder="请填写商品采购价" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">平台中标价</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="ju_bid_price" nz-input placeholder="请填写平台中标价" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 月度任务量 -->
+  <div formGroupName="agreement_monthly" *ngIf="[1,4,7,10].includes(mainRecord?.type)">
+    <nz-divider nzOrientation="left" nzText="月度任务量"></nz-divider>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">任务量类别</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <nz-select formControlName="m_task_type" nzAllowClear nzPlaceHolder="请选择任务量类别">
+          <nz-option *ngFor="let item of taskType" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">月任务量</nz-form-label>
+      <nz-form-control class="month_group" [nzSpan]="18">
+        <input type="number" formControlName="m1" nz-input placeholder="1月份" />
+        <input type="number" formControlName="m2" nz-input placeholder="2月份" />
+        <input type="number" formControlName="m3" nz-input placeholder="3月份" />
+        <input type="number" formControlName="m4" nz-input placeholder="4月份" />
+        <input type="number" formControlName="m5" nz-input placeholder="5月份" />
+        <input type="number" formControlName="m6" nz-input placeholder="6月份" />
+        <input type="number" formControlName="m7" nz-input placeholder="7月份" />
+        <input type="number" formControlName="m8" nz-input placeholder="8月份" />
+        <input type="number" formControlName="m9" nz-input placeholder="9月份" />
+        <input type="number" formControlName="m10" nz-input placeholder="10月份" />
+        <input type="number" formControlName="m11" nz-input placeholder="11月份" />
+        <input type="number" formControlName="m12" nz-input placeholder="12月份" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 季度任务量 -->
+  <div formGroupName="agreement_season" *ngIf="[1,4,7].includes(mainRecord?.type)">
+    <nz-divider nzOrientation="left" nzText="季度任务量"></nz-divider>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">任务量类别</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <nz-select formControlName="s_task_type" nzAllowClear nzPlaceHolder="请选择任务量类别">
+          <nz-option *ngFor="let item of taskType" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">季度开发进度</nz-form-label>
+      <nz-form-control class="month_group" [nzSpan]="18">
+        <input type="number" formControlName="s1" nz-input placeholder="1季度" />
+        <input type="number" formControlName="s2" nz-input placeholder="2季度" />
+        <input type="number" formControlName="s3" nz-input placeholder="3季度" />
+        <input type="number" formControlName="s4" nz-input placeholder="4季度" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+
+  <!--全年开发进展 -->
+  <div *ngIf="[1,4,7].includes(mainRecord?.type)">
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">全年开发进度</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="sum_season" nz-input placeholder="请填写全年开发进度" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">全年任务量</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="number" formControlName="sum_month" nz-input placeholder="请填写全年任务量" />
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+
+  <!-- 补充协议 -->
+  <div *ngIf="mainRecord?.type == 1 || mainRecord?.type == 4">
+    <nz-divider nzOrientation="left" nzText="补充协议"></nz-divider>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">补充协议编号</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="attid2" nz-input placeholder="请填写补充协议编号" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">补充费(元/金盒)</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="fee2" nz-input placeholder="请填写补充费" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">补充任务量</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <input type="text" formControlName="task_qty2" nz-input placeholder="请填写补充任务量" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">补充任务量类别</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <nz-select formControlName="task_type2" nzAllowClear nzPlaceHolder="请填写补充任务量类别">
+          <nz-option *ngFor="let item of taskType" [nzValue]="item.value" [nzLabel]="item.label"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">补充协议签署日期</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <nz-date-picker formControlName="sign_date2"></nz-date-picker>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="6">补充协议备注</nz-form-label>
+      <nz-form-control [nzSpan]="18">
+        <textarea formControlName="remark2" nz-input rows="2" placeholder="请填写备注"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 医院推广销量 -->
+  <div *ngIf="mainRecord?.type == 10" formArrayName="agreement_h_promote_sales">
+    <nz-divider nzOrientation="left" nzText="医院推广销量"></nz-divider>
+    <div *ngFor="let h_promote of hPromoteArray.controls; let j = index">
+      <nz-form-item [formGroupName]="j">
+        <nz-form-label [nzSpan]="6">{{h_promote.value.hospital_level | chinesNum}}级医院</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <div nz-col nzSpan="12">开发期月均销量：<input type="text" formControlName="dev_month_sales" nz-input
+              placeholder="请填写" style="width: 80px;" /></div>
+          <div nz-col nzSpan="12">推广期月均销量：<input type="text" formControlName="pro_month_sales" nz-input
+              placeholder="请填写" style="width: 80px;" /></div>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </div>
+
+  <div class="submit-buttons">
+    <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+      [nzLoading]="_saleagreementService.http.loading">保存</button>
+    <button nz-button (click)="resetForm($event)">重置</button>
+  </div>
+</form>

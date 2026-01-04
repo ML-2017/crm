@@ -1,0 +1,37 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">发货明细</div>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- sale_request_id -->
+  <ng-template st-row="sale_request_id" let-item>
+    <div class="blue point" (click)="viewPage(item)">
+      <span class="pr-xs">{{item?.sale_request_id}}</span>
+      <span class="pr-xs">{{item?.sale_request?.type_name}}</span>
+    </div>
+  </ng-template>
+  <!-- 客户名称 -->
+  <ng-template st-row="customer" let-item>
+    <span class="pr-xs gray-400">{{item?.sale_request?.customer_id}}</span>
+    <span class="pr-xs">{{item?.sale_request?.customer_name}}</span>
+  </ng-template>
+  <!-- 配送公司 -->
+  <ng-template st-row="company" let-item>
+    <span class="pr-xs gray-400">{{item?.sale_request?.delivery_company_id}}</span>
+    <span class="pr-xs">{{item?.sale_request?.company?.name}}</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="creator" let-item>
+    <span class="pr-xs gray-400">{{item?.sale_request?.creator_id}}</span>
+    <span class="pr-xs">{{item?.sale_request?.creator?.name}}</span>
+  </ng-template>
+  <!-- 部门名称 -->
+  <ng-template st-row="dept" let-item>
+    <span class="pr-xs gray-400">{{item?.sale_request?.dept_id}}</span>
+    <span class="pr-xs">{{item?.sale_request?.dept?.name}}</span>
+  </ng-template>
+</st>

@@ -1,0 +1,37 @@
+<st class="mt-xs mb-xs" #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+    [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+    [bordered]="STConfig.bordered" [page]="st?._data?.length > 10 ? STConfig.page : {show: false}"
+    [noResult]="STConfig.noResult" [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay"
+    [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+    [header]="STConfig.header" [body]="collectionsTpl" [footer]="STConfig.footer" (error)="error($event)">
+    <!-- 付款金额 -->
+    <ng-template st-row="fkMoneyTitle" type="title" let-c>
+        <span class="pr-xs">{{c.title.text}}</span>
+        <span>({{st?._oldData?.sum_fk_money}}/{{record?.payment}})</span>
+    </ng-template>
+    <!-- 联系方式 -->
+    <ng-template st-row="mobile" let-item>
+        <span>{{item?.payee?.is_company==0?item?.payee?.mobile:''}}</span>
+    </ng-template>
+    <!-- 开户所在地 -->
+    <ng-template st-row="region" let-item>
+        {{item?.payee?.province_name}}
+        <span *ngIf="item?.payee?.city_name">/</span>
+        {{item?.payee?.city_name}}
+        <span *ngIf="item?.payee?.district_name">/</span>
+        {{item?.payee?.district_name}}
+    </ng-template>
+    <ng-template #collectionsTpl let-s>
+        <tr>
+            <td [ngStyle]="{'font-weight':'bold'}" [nzLeft]="i==0 ? '0px' : null"
+                *ngFor="let c of columns; let i=index">
+                <span *ngIf="i==0">
+                    合计
+                </span>
+                <span *ngIf="c.statistical">
+                    {{s[c.key]?.text}}
+                </span>
+            </td>
+        </tr>
+    </ng-template>
+</st>

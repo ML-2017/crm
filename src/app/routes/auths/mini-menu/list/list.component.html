@@ -1,0 +1,82 @@
+<div class="list-wrap">
+    <div *ngIf="!data" class="mt-lg text-center">
+      <nz-spin nzTip='数据加载中请稍等...' nzSimple></nz-spin>
+    </div>
+    <nz-card *ngIf="data" class="menu-tree" [nzBordered]="false" [nzBodyStyle]="{'padding': '10px'}">
+      <div class="fun-group">
+        <button acl [acl-ability]="'menu.create'" nz-button nzType="primary" (click)="add()">新增</button>
+        <button nz-button class="ml-sm" nzType="default" (click)="getMenusData()">刷新</button>
+        <nz-popconfirm *ngIf="checkedItem.length" [nzTitle]="'确定要删除已选项？'" (nzOnConfirm)="batchRemove()">
+          <button nz-button nzType="danger" nz-popconfirm>删除</button>
+        </nz-popconfirm>
+        <span class="point">
+          已选择
+          <strong class="text-primary">{{checkedItem.length}}</strong>
+          人
+          <a *ngIf="checkedItem.length > 0" (click)="clearChecked()" class="ml-sm">清空</a>
+        </span>
+      </div>
+      <!--table-->
+      <nz-table #st nzBordered [nzData]="data" nzSize="small" [nzScroll]="{x:'1600px'}" [nzLoading]="isLoading" [nzShowPagination]="false">
+        <thead>
+          <tr>
+            <th nzLeft="0px" nzWidth="62px" nzShowCheckbox [(nzChecked)]="allChecked" [nzIndeterminate]="indeterminate" (nzCheckedChange)="checkAll($event)"></th>
+            <th nzLeft="62px" nzWidth="200px">标题</th>
+            <th class="col" *ngFor="let col of colunm; let i=index;">
+              <span nz-tooltip [nzTitle]="col?.desc">
+                {{col.title}}
+                <i nz-icon nzType="question-circle" theme="outline"></i>
+              </span>
+            </th>
+            <th class="text-center" nzWidth="60px" nzRight="0px">操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-template ngFor let-data [ngForOf]="st.data">
+            <ng-template ngFor let-item [ngForOf]="expandDataCache[data.id]">
+              <tr *ngIf="(item.parent&&item.parent.expand)||!(item.parent)">
+                <td nzLeft="0px" nzShowCheckbox [nzDisabled]="item.children" [(nzChecked)]="item.checked" (nzCheckedChange)="checkboxChange(item)"></td>
+                <td nzLeft="62px" [nzIndentSize]="item.level*20" [nzShowExpand]="!!item.children" [(nzExpand)]="item.expand" (nzExpandChange)="collapse(expandDataCache[data.id],item,$event)">{{item.text}}</td>
+                <td *ngFor="let col of colunm">
+                  <div class="icon" *ngIf="col.index == 'icon'; else tel">
+                    <span *ngIf="!item[col.index]">{{booleanTransform(item[col.index])}}</span>
+                    <span *ngIf="item[col.index]">
+                      <i nz-icon [nzType]="splitStr(item[col.index])"></i>
+                    </span>
+                  </div>
+                  <ng-template #tel>
+                    <span *ngIf="item[col.index] === true">
+                      <i nz-icon nzType="check" style="color:#52c41a"></i>
+                    </span>
+                    <span *ngIf="item[col.index] === false">
+                      <i nz-icon nzType="close" style="color:#797979"></i>
+                    </span>
+                    <span *ngIf="item[col.index] !== true && item[col.index] !== false && col.index !== 'img' && col.index !== 'acl' && col.index !== 'target'">
+                      {{booleanTransform(item[col.index])}}
+                    </span>
+                    <span *ngIf="col.index === 'img'">
+                      <img src="{{item[col.index]}}" width="40" />
+                    </span>
+                    <span class="acl" *ngIf="col.index === 'acl' && item[col.index]">
+                      <p nz-popover nzPlacement="left" [nzContent]="aclContent">
+                        详情
+                        <i nz-icon nzType="eye" theme="outline"></i>
+                      </p>
+                      <ng-template #aclContent>
+                        <div class="acl-content" [innerHTML]="item[col.index] | acl"></div>
+                      </ng-template>
+                    </span>
+                  </ng-template>
+                </td>
+                <td nzWidth="60px" nzRight="0px" class="operate">
+                  <span (click)="edit(item)">
+                    <i nz-icon nzType="edit" theme="outline"></i>
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </ng-template>
+        </tbody>
+      </nz-table>
+    </nz-card>
+  </div>

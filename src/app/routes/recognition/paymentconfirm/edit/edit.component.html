@@ -1,0 +1,78 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增电汇到款单</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>所属公司</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select formControlName="sys_company_id" [nzDisabled]="record.id>0" nzPlaceHolder="请选择所属公司"
+        (ngModelChange)="sysCompanyChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of companiesOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>结算科目</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="bank_id" [data]="bankList" [params]="bankConfig.params" [url]="bankConfig.url"
+        [filter_id]="bankConfig.filterId" [filter_name]="bankConfig.filterName" [attr_path]="bankConfig.attr"
+        [tableColumn]="bankConfig.columns" [showTable]="bankConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>对方名称</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="recipient" nz-input placeholder="请填写对方名称" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item> -->
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>配送公司</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="delivery_company_id" [data]="delivery_company" [params]="companyConfig.params"
+        [url]="companyConfig.url" [attr_path]="companyConfig.attr" [tableColumn]="companyConfig.columns"
+        [showTable]="companyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>交易日期</nz-form-label>
+    <nz-form-control [nzSpan]="20" nzErrorTip="必填项">
+      <nz-date-picker formControlName="jy_date" nzPlaceHolder="请选择交易日期"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>行标记</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="hbj" nz-input placeholder="请填写行标记" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>到款金额</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number formControlName="dk_money" nzPlaceHolder="请填写到款金额"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_paymentConfirmService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

@@ -1,0 +1,10 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">借支票折生成</div>
+</div>
+<st #st [data]="columnsData" [columns]="columns" [scroll]="{x: 'max-content'}" (change)="checkboxChange($event)"
+  [page]="STConfig.page">
+</st>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button type="submit" nzType="primary" (click)="save()">保存</button>
+</div>

@@ -1,0 +1,69 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered" class="main-list">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'apply_search')" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'manage_price.export'" nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="产品结算单价" [http-url]="exportUrl">导出</button>
+      <button nz-button class="ml-sm" nzType="primary" (click)="add()">新增</button>
+      <button nz-button class="ml-sm" nzType="default" (click)="batch_add()">批量生成单价</button>
+      <nz-popconfirm class="ml-sm" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st
+      [data]="url"
+      [columns]="columns" 
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size" 
+      [rowClassName]="STConfig.rowClassName" 
+      [res]="STConfig.res" 
+      [req]="STConfig.req" 
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page" 
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="STConfig.scroll"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)">
+      <!-- 年度 -->
+      <ng-template st-row="year" type="title" let-t>
+        <fs-select-filter key="year" [multiple]="false" [titleText]="t.title?.text" [data]="filterYearData" (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-select-filter>
+      </ng-template>
+      <!-- 部门表头 -->
+      <ng-template st-row="dept" type="title" let-t>
+        <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-dept-filter>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 pr-xs">{{item?.dept?.id}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 产品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 pr-xs">{{item?.goods?.id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <ellipsis *ngIf="item.memo" tooltip length="14">{{item.memo}}</ellipsis>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

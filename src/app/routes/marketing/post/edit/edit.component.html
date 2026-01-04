@@ -1,0 +1,136 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+      <span *ngIf="!record.id; else elseBlock">新增</span>
+      <ng-template #elseBlock>
+        <span>编辑 {{ record.id }} 信息</span>
+      </ng-template>
+    </div>
+  </div>
+  <nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+  <form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm(validateForm.value)">
+    <!-- 关联信息 -->
+    <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+    <ng-template #baseDivider>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      关联信息
+    </ng-template>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">客户</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <fs-select-table
+        formControlName="customer_id"
+        [data]="customer"
+        [url]="customerConfig.url" 
+        [params]="customerConfig.params"
+        [modalSize]="customerConfig.modalSize" 
+        [tableColumn]="customerConfig.columns" 
+        [showTable]="customerConfig.showTable"
+        (selectChange)="customerChange($event)"></fs-select-table>
+      </nz-form-control>
+    </nz-form-item>
+    <!-- 基础信息 -->
+    <nz-divider nzOrientation="left" [nzText]="billDivider"></nz-divider>
+    <ng-template #billDivider>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      基础信息
+    </ng-template>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4" nzRequired>快递公司</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <nz-select formControlName="company_id" nzPlaceHolder="请选择快递公司">
+          <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of (postOptions | async) "></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4" nzRequired>快递单号</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <input type="text" formControlName="express_no" nz-input placeholder="请填写快递单号" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">邮寄日期</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <nz-date-picker formControlName="mail_date"></nz-date-picker>
+      </nz-form-control>
+    </nz-form-item>
+    <!-- 收件人信息 -->
+    <nz-divider nzOrientation="left" [nzText]="consigneeDivider"></nz-divider>
+    <ng-template #consigneeDivider>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      收件人信息
+    </ng-template>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">联系人</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <fs-select-table
+        formControlName="contact_id"
+        [data]="contact"
+        [type]="'button'"
+        [url]="contactConfig.url" 
+        [params]="contactConfig.params"
+        [modalSize]="contactConfig.modalSize" 
+        [tableColumn]="contactConfig.columns"
+        (selectChange)="contactChange($event)"></fs-select-table>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">姓名</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <input type="text" formControlName="receiver" nz-input placeholder="请填写收件人姓名" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">电话</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <input type="text" formControlName="phone" nz-input placeholder="请填写收件人电话" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">地址</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <textarea rows="4" nz-input formControlName="address"  placeholder="请填写地址"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">通知客户</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <nz-radio-group formControlName="customer_informed">
+          <label nz-radio [nzValue]="0">不通知</label>
+          <label nz-radio [nzValue]="1">通知</label>
+        </nz-radio-group>
+      </nz-form-control>
+    </nz-form-item>
+    <!--  其他 -->
+    <nz-divider nzOrientation="left" [nzText]="otherDivider"></nz-divider>
+    <ng-template #otherDivider>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      其他
+    </ng-template>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4" nzRequired>重量类别</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <nz-select formControlName="weight_type" nzPlaceHolder="请选择重量类别">
+          <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of weightOptions"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">重量(kg)</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <input type="number" nz-input formControlName="weight" placeholder="超首重请填写重量" />
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="4">备注</nz-form-label>
+      <nz-form-control [nzSpan]="20">
+        <textarea rows="4" nz-input formControlName="memo" placeholder="请填写备注"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item class="submit-button">
+      <nz-form-control [nzSpan]="24">
+        <button nz-button nzType="primary" [disabled]="!validateForm.valid">提交</button>
+        <button nz-button (click)="resetForm($event)">重置</button>
+      </nz-form-control>
+    </nz-form-item>
+  </form>  

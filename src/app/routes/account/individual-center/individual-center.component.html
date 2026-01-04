@@ -1,0 +1,161 @@
+<div class="col-left">
+  <div class="avatar">
+    <nz-avatar nzIcon="user" [nzSrc]="dataSendService.userData"></nz-avatar>
+    <div class="name">{{settingService.user?.name}}</div>
+  </div>
+  <!-- 用户基础信息 -->
+  <div class="info">
+    <ul class="clearUlStyle">
+      <li>
+        <span>账号:</span>
+        <span>{{settingService.user?.username}}</span>
+      </li>
+      <li>
+        <span>部门:</span>
+        <span>{{settingService.user?.dept_name}}</span>
+      </li>
+      <li>
+        <span>职位:</span>
+        <span>{{settingService.user?.position}}</span>
+      </li>
+      <li>
+        <span>创建日期:</span>
+        <span>{{settingService.user?.created_at}}</span>
+      </li>
+      <li>
+        <span>更新日期:</span>
+        <span>{{settingService.user?.updated_at}}</span>
+      </li>
+    </ul>
+  </div>
+  <!-- 所属公司 -->
+  <div class="roles">
+    <div class="title">所属公司</div>
+    <ul class="clearUlStyle">
+      <li *ngFor="let item of settingService.user?.bind_sys_company">
+        {{item.name}}
+      </li>
+    </ul>
+  </div>
+  <!-- 用户角色 -->
+  <div class="roles">
+    <div class="title">拥有角色</div>
+    <ul class="clearUlStyle">
+      <li *ngFor="let role of settingService.user?.roles">
+        {{role.display_name}}
+      </li>
+    </ul>
+  </div>
+</div>
+<div class="col-right">
+  <nz-card [nzBodyStyle]="{padding: '2px 0'}" [nzBordered]="false">
+    <nz-tabset>
+      <nz-tab nzTitle="修改密码">
+        <form nz-form [formGroup]="passwordValidateForm" (ngSubmit)="submitPassword(passwordValidateForm.value)">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="7" nzRequired>旧密码</nz-form-label>
+            <nz-form-control [nzSpan]="12">
+              <input nz-input type="password" formControlName="old_password" placeholder="请输入旧密码">
+              <nz-form-explain
+                *ngIf="passwordValidateForm.get('old_password').dirty && passwordValidateForm.get('old_password').errors">
+                <ng-container *ngIf="passwordValidateForm.get('old_password').hasError('required')">
+                  请填写旧密码
+                </ng-container>
+              </nz-form-explain>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label [nzSpan]="7" nzRequired>新密码</nz-form-label>
+            <nz-form-control [nzSpan]="12">
+              <input nz-input type="password" formControlName="password" placeholder="请输入新密码"
+                (ngModelChange)="validateConfirmPassword()">
+              <nz-form-explain
+                *ngIf="passwordValidateForm.get('password').dirty && passwordValidateForm.get('password').errors">
+                <ng-container *ngIf="passwordValidateForm.get('password').hasError('required')">
+                  请填写密码
+                </ng-container>
+                <ng-container *ngIf="passwordValidateForm.get('password').hasError('minlength')">
+                  密码不能小于6位
+                </ng-container>
+                <ng-container *ngIf="passwordValidateForm.get('password').hasError('maxlength')">
+                  密码不能大于20位
+                </ng-container>
+              </nz-form-explain>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-label [nzSpan]="7" nzRequired>确认密码</nz-form-label>
+            <nz-form-control [nzSpan]="12">
+              <input nz-input type="password" formControlName="password_confirmation" placeholder="请输入确认密码">
+              <nz-form-explain
+                *ngIf="passwordValidateForm.get('password_confirmation').dirty && passwordValidateForm.get('password_confirmation').errors">
+                <ng-container *ngIf="passwordValidateForm.get('password_confirmation').hasError('required')">
+                  请填写密码
+                </ng-container>
+                <ng-container
+                  *ngIf="passwordValidateForm.get('password_confirmation').hasError('password_confirmation')">
+                  两次输入密码不一致
+                </ng-container>
+              </nz-form-explain>
+            </nz-form-control>
+          </nz-form-item>
+          <nz-form-item>
+            <nz-form-control [nzOffset]="7" [nzSpan]="12">
+              <button nz-button nzType="primary" [disabled]="!passwordValidateForm.valid">保存</button>
+              <button nz-button nzType="default" (click)="resetPasswordForm($event)">重置</button>
+            </nz-form-control>
+          </nz-form-item>
+        </form>
+      </nz-tab>
+      <nz-tab [nzTitle]="clerkTitle">
+        <ng-template #clerkTitle>
+          绑定文员 (<span>{{userData?.assistants?.length ? '已绑定' : '未绑定'}}</span>)
+        </ng-template>
+        <fs-select-table placeholder="请选择需要绑定的文员" [url]="clerkConfig.url" [tableColumn]="clerkConfig.columns"
+          [modalSize]="clerkConfig.modalSize" (selectChange)="clerkChange($event)"></fs-select-table>
+        <div class="text-right mt-sm">
+          <button nz-button nzType="primary" (click)="bindClerk()" [disabled]="clerkData.length === 0">绑定</button>
+        </div>
+        <!-- 当前绑定文员 -->
+        <div class="clerk">
+          <div class="title">当前所绑文员</div>
+          <div nz-row [nzGutter]="16" *ngIf="userData?.assistants?.length; else elseAsistant">
+            <div nz-col nzMd="24" nzLg="12" nzXl="8" *ngFor="let item of userData.assistants">
+              <div class="assistant-li mt-sm">
+                <span class="btn" nz-popconfirm nzTitle="确认解绑该文员吗?" (nzOnConfirm)="unboundClerk(item.id)">
+                  <a>解绑</a>
+                </span>
+                <div><span>帐号</span>:<span> {{item.id}}</span></div>
+                <div><span>姓名</span>:<span> {{item.name}}</span></div>
+                <div><span>部门</span>:<span> {{item.dept_name}}</span></div>
+              </div>
+            </div>
+          </div>
+          <ng-template #elseAsistant>
+            <div class="flex">
+              <p class="text-center pt-md pb-md gray-400">您还没有绑定文员</p>
+            </div>
+          </ng-template>
+        </div>
+      </nz-tab>
+      <nz-tab nzTitle="修改头像">
+        <div class="upload-wrapper">
+          <nz-upload [(nzFileList)]="fileList" [nzLimit]="1" [nzAccept]="fileType" [nzFileType]="fileType"
+            [nzBeforeUpload]="beforeUpload">
+            <button nz-button>
+              <i nz-icon nzType="upload"></i><span>选择图片, 限[.png, .jpg]格式</span>
+            </button>
+          </nz-upload>
+          <button class="upload-btn" nz-button nzType="primary" (click)="handleUpload()"
+            [disabled]="fileList.length === 0">
+            上传
+          </button>
+        </div>
+      </nz-tab>
+    </nz-tabset>
+  </nz-card>
+</div>
+<!-- 修改密码提示信息 -->
+<ng-template #msg>
+  密码修改成功, 将于{{t}}秒后返回登录页
+</ng-template>

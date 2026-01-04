@@ -1,0 +1,16 @@
+<div class="increase-input">
+    <sf-item-wrap [id]="id" 
+        [schema]="schema" 
+        [ui]="ui" 
+        [showError]="showError" 
+        [error]="error" 
+        [showTitle]="schema.title">
+        <fs-increase-input 
+            [disabled]="disabled"
+            [ngModel]="value"
+            [items]="data || null"
+            [placeholder]="ui.placeholder || null" 
+            [maxNum]="ui.maxNum || 0" 
+            (onChange)="change($event)"></fs-increase-input>
+    </sf-item-wrap>
+</div>

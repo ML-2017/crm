@@ -1,0 +1,37 @@
+<div class="list-wrap box-padding">
+  <div class="fun-group">
+    <button nz-button class="ml-sm" nzType="primary" (click)="add()">新增</button>
+    <nz-popconfirm [nzTitle]="'确定要删除已选项？'" (nzOnConfirm)="remove()">
+      <button [disabled]="selectedRows.length <= 0" nz-button nzType="danger" nz-popconfirm>删除</button>
+    </nz-popconfirm>
+  </div>
+  <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+    (error)="error($event)" (change)="checkboxChange($event)">
+    <!-- 付款金额标题 -->
+    <ng-template st-row="fkMoneyTitle" type="title" let-c>
+      <span class="pr-xs">{{c.title.text}}</span>
+      <span>({{st?._oldData?.total.payee_total}}/{{record.pay_total}})</span>
+    </ng-template>
+    <!-- 付款金额 -->
+    <ng-template st-row="fk_money" let-item let-i="index">
+      <fs-single-edit #single class="d-inline-block" (onchange)="editChange($event, item, single)" type="number"
+        [value]="item.fk_money"></fs-single-edit>
+    </ng-template>
+    <ng-template #bodyTpl let-s>
+      <tr>
+        <td [ngStyle]="{'font-weight':'bold'}" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+          <span *ngIf="i==0">
+            合计
+          </span>
+          <span *ngIf="c.statistical">
+            {{s[c.key]?.text}}
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+  </st>
+</div>

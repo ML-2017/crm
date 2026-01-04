@@ -1,0 +1,6 @@
+<sf #sf mode="edit" [schema]="schema" [ui]="ui" (formChange)="onchange($event)" button="none">
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="reset()">重置</button>
+    <button nz-button type="submit" nzType="primary" (click)="search(sf.value)" [disabled]="!sf.valid">搜索</button>
+  </div>
+</sf>

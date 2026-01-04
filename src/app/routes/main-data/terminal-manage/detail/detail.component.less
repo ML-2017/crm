@@ -1,0 +1,19 @@
+@import url('../../../../../styles/theme.less');
+.terminal-manage {
+    .total-statistics {
+        display: flex;
+        .item {
+            width: calc(100% / 4);
+            padding: 10px;
+            margin: 0 20px 20px 0;
+            border: solid 1px lighten(@gray-200, 8%);
+            &:last-child {
+                margin-right: 0;
+            }
+            .num {
+                color: @blue;
+                font-size: @font-size-lg + 6;
+            }
+        }
+    }
+}

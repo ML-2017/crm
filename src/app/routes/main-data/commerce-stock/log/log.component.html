@@ -1,0 +1,23 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+        日志-{{record.delivery_company_name}}({{record.goods_batch}})
+    </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+
+<ng-container *ngIf="i?.length > 0">
+    <nz-timeline class="log-time-line" *ngFor="let item of i">
+        <nz-timeline-item>
+            <div class="title">
+                {{item.name}}
+            </div>
+            <div class="content">
+                于<span class="text-blue">{{item.created_at}}</span>更新实时库存为<span class="text-blue">{{item.inventory}}</span>
+            </div>
+        </nz-timeline-item>
+    </nz-timeline>
+</ng-container>
+
+<ng-container *ngIf="i && i?.length < 1">
+    <nz-empty></nz-empty>
+</ng-container>

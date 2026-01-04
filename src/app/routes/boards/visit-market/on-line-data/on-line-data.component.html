@@ -1,0 +1,29 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>部门拜访参与率</span>
+  </div>
+  <div class="container">
+    <ul class="list" #list>
+      <li>
+        <div></div>
+        <div class="ft12">拜访参与人数/总人数</div>
+        <div class="ft12">拜访参与率</div>
+        <div class="ft12">昨日</div>
+      </li>
+      <li *ngFor="let item of dataList">
+        <div>
+          <p class="dept_name">{{item.big_dept}}</p>
+          <div class="bar">
+            <div class="inner-bar" [ngStyle]="{width: item.today_rate + '%'}"></div>
+          </div>
+          <!-- <p class="dept_name">{{item.big_dept}}</p> -->
+        </div>
+        <div>( <span>{{item.today_visit_num}}</span><span class="color_64d1dd">/{{item.total_num}}</span> )</div>
+        <div [class]="item.today_rate<=item.yesterday_rate?'text_ff3861':'color_64d1dd'">{{item.today_rate}}%</div>
+        <div class="color_64d1dd">{{item.yesterday_rate}}%</div>
+      </li>
+    </ul>
+  </div>
+</div>

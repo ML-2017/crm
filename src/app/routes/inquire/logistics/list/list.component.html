@@ -1,0 +1,73 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'saleagreement_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" [file-name]="nowTime"
+        [http-url]="exportUrl">
+        导出
+      </button>
+      <!-- <button nz-button class="ml-sm" nzType="primary" (click)="textpx()">
+        导出
+      </button> -->
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 销售申请单号 -->
+      <ng-template st-row="sale_request_id" let-item>
+        <a (click)="saleRequestView(item)">{{ item.sale_request_id }}</a>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="customer_name" let-item>
+        <span class="m-mr-5">{{ item?.sale_request?.customer_id }}</span>
+        <span>{{ item?.sale_request?.customer_name }}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="delivery_company_name" let-item>
+        <span class="m-mr-5">{{ item?.sale_request?.delivery_company_id }}</span>
+        <span>{{ item?.sale_request?.delivery_company_name }}</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept_name" let-item>
+        <span class="m-mr-5">{{ item?.sale_request?.dept_id }}</span>
+        <span>{{ item?.sale_request?.dept_name }}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="user_name" let-item>
+        <span class="m-mr-5">{{ item?.sale_request?.user_id }}</span>
+        <span>{{ item?.sale_request?.user_name }}</span>
+      </ng-template>
+      <!-- 物流单号 -->
+      <ng-template st-row="wld_code" let-item>
+        <button nz-button nzSize="small" nzType="default" *ngIf="item?.wld_code" [nzLoading]="isLoadingWld"
+          nzPopoverPlacement="left" nz-popover [nz-popover]="logistics" nz-tooltip nzTitle="物流单号">
+          <span>{{
+            item?.wld_code ? item?.wld_code : '/'
+            }}</span>
+          <ng-template #logistics>
+            <div style="height:420px;overflow-y: auto">
+              <nz-steps class="red" [nzCurrent]="0" nzProgressDot nzDirection="vertical" nzSize="small"
+                *ngIf="item?.wld_code">
+                <nz-step *ngFor="let lg of item?.wld_track" [nzTitle]="lg.track_info"
+                  [nzDescription]="lg.track_time"></nz-step>
+              </nz-steps>
+            </div>
+          </ng-template>
+        </button>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

@@ -1,0 +1,129 @@
+<!-- 左侧内容 -->
+<div class="leftCon" [ngStyle]="leftStyle" *ngIf="treeData">
+  <nz-tree #tree [nzData]="treeData" [nzMultiple]="treeConfig?.multiple" [nzExpandAll]="treeConfig?.expandAll"
+    [nzCheckable]="treeConfig?.checkable" [nzShowExpand]="treeConfig?.showExpand" [nzShowLine]="treeConfig?.showLine"
+    (nzClick)="treeClick($event)" (nzCheckBoxChange)="treeCheck($event)">
+  </nz-tree>
+</div>
+<!-- 右侧内容 -->
+<div class="rightCon" [ngStyle]="rightStyle">
+  <!-- 搜索-->
+  <div class="search-wrap">
+    <sf #sf *ngIf="searchSchema" [schema]="searchSchema" [ui]="searchUi" mode="search" (formSubmit)="searchFrom($event)"
+      (formReset)="searchReset(sf.value)"></sf>
+    <label class="ml-md mt-md" *ngIf="isShowFlow" nz-checkbox [(ngModel)]="isChecked"
+      (ngModelChange)="changeFlow()">从流向数据中选择</label>
+  </div>
+  <div class="search" *ngIf="!searchSchema && isShowSearch">
+    <nz-input-group nzSearch nzSize="md" [nzAddOnAfter]="suffixButton" style="width: 720px;">
+      <input #input id="select-table-search-input" type="text" nz-input placeholder="输入关键字查询" />
+    </nz-input-group>
+    <ng-template #suffixButton>
+      <button nz-button nzType="primary" nzSize="md" nzSearch>
+        <i nz-icon nzType="search"></i>
+      </button>
+    </ng-template>
+    <label class="ml-md" *ngIf="isShowFlow" nz-checkbox [(ngModel)]="isChecked"
+      (ngModelChange)="changeFlow()">从流向数据中选择</label>
+    <button class="refurbish" nz-button nzType="default" nzSize="md" (click)="getTableData()">
+      刷新
+    </button>
+  </div>
+  <!-- 表格 -->
+  <div class="table-wrap">
+    <div class="tag-group" *ngIf="checkedArr?.length && !isRadio()">
+      <div class="title">
+        <span>已选(<b class="blue">{{checkedArr?.length}}</b>)个</span>
+        <span class="btn" (click)="closeAll()">清除全部</span>
+      </div>
+      <nz-tag *ngFor="let tag of checkedArr" nzMode="closeable" (nzOnClose)="afterClose(tag)">{{deepGet(tag,
+        checkboxTagPath)}}</nz-tag>
+    </div>
+    <nz-spin nzSimple class="text-center" *ngIf="!tableData"></nz-spin>
+    <nz-table #table [style.display]="tableData?'':'none'" [(nzData)]="tableData" [nzBordered]="tableConfig?.bordered"
+      [nzFrontPagination]="tableConfig?.frontPagination" [nzTotal]="total" [nzLoading]="isLoading" [nzScroll]="scroll"
+      [nzShowPagination]="params.hidePage?'false':tableConfig?.showPagination"
+      [nzPageSizeOptions]="tableConfig?.pageSizeOptions" [nzShowQuickJumper]="tableConfig?.showQuickJumper"
+      [nzShowSizeChanger]="tableConfig?.showSizeChanges" [nzHideOnSinglePage]="tableConfig?.hideOnSinglePage"
+      [nzSize]="tableConfig?.size" [nzShowTotal]="totalTpl" [(nzPageSize)]="ps" [(nzPageIndex)]="pi"
+      [nzNoResult]="noResult" (nzPageSizeChange)="onPageSizeChange($event)"
+      (nzPageIndexChange)="onPageIndexChange($event)">
+      <thead>
+        <tr>
+          <th [nzLeft]="column._left" [nzRight]="column._right" [nzWidth]="column.width"
+            *ngFor="let column of tableColumn">
+            <ng-container [ngSwitch]="column.type">
+              <label *ngSwitchCase="'checkbox'" nz-checkbox class="st__checkall" [(ngModel)]="_allChecked"
+                [nzIndeterminate]="_indeterminate" (ngModelChange)="_checkAll()">{{column.title}}</label>
+              <span *ngSwitchDefault [innerHTML]="column.title | html"></span>
+            </ng-container>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- <tr [ngClass]="i%2 ? 'even' : ''" *ngFor="let item of table.data let i = index"> -->
+        <tr (dblclick)="trLdbclick(item)"
+          [ngClass]="rowClassName ? rowClassName(item, i) : defaultRowClassName(item, i)"
+          *ngFor="let item of table.data let i = index">
+          <td [nzLeft]="col._left" [nzRight]="col._right" *ngFor="let col of tableColumn">
+            <ng-container [ngSwitch]="col.type">
+              <label *ngSwitchCase="'checkbox'" nz-checkbox [nzDisabled]="item.disabled" [ngModel]="item.checked"
+                (ngModelChange)="_checkSelection(item, $event)">
+                <span class="text" [ngStyle]="{width: scroll?.x}">{{col.format ? col.format(item, col) : deepGet(item,
+                  col.index)}}</span>
+              </label>
+              <label *ngSwitchCase="'radio'" nz-radio [nzDisabled]="item.disabled" [ngModel]="item.checked"
+                (ngModelChange)="_refRadio($event, item)">
+                <span class="text" [ngStyle]="{width: scroll?.x ? scroll?.x : tbodyWidth}">{{col.format ?
+                  col.format(item, col) : deepGet(item,
+                  col.index)}}</span>
+              </label>
+              <span *ngSwitchDefault
+                [innerHTML]="(col.format ? col.format(item, col) : deepGet(item, col.index)) | html"></span>
+              <!-- 图标 -->
+              <i class="p-xs" [ngClass]="col?.icon?.color ? col?.icon?.color : 'orange'" *ngIf="col?.icon?.isShow(item)"
+                nz-icon [nzType]=" col?.icon?.iconName" theme="fill"></i>
+            </ng-container>
+          </td>
+        </tr>
+        <tr class="statistical" *ngIf="statisticalItem.length > 0">
+          <td *ngFor="let col of tableColumn; let i=index">
+            <div class="text" *ngIf="i==0">已选合计</div>
+            <div *ngIf="col.statistical">{{col.value}}</div>
+          </td>
+        </tr>
+      </tbody>
+      <ng-template #totalTpl let-range="range" let-total>总共<b>{{ total }}</b>条</ng-template>
+      <!-- 无数显示模板 -->
+      <ng-template #noResult>
+        <nz-empty [nzNotFoundFooter]="footerTpl">
+          <ng-template #footerTpl>
+            <button *ngIf="isNoResultAdd" nz-button nzType="primary" nzShape="round" (click)="noResultAdd()">
+              <i nz-icon nzType="plus-circle" nzTheme="outline"></i> 去新增
+            </button>
+          </ng-template>
+        </nz-empty>
+      </ng-template>
+    </nz-table>
+  </div>
+  <div class="footer">
+    <span class="red mr-sm" *ngIf="!saleRecordFlag">*请选择相同的推广人</span>
+    <button (click)="reset()" nz-button nzType="default">重置</button>
+    <button [disabled]="!logisticsTagsFlag||!commerceTagsFlag||!saleRecordFlag" (click)="confirm()"
+      [nzLoading]="isLoadingOne" nz-button nzType="primary">
+      确认
+    </button>
+    <!-- <button (click)="confirm()" [nzLoading]="isLoadingOne" nz-button nzType="primary"
+      *ngIf="pageType=='logistics-tags'; else confirm">
+      物流标签确认
+    </button>
+    <ng-template #confirm>
+      <button (click)="confirm()" [nzLoading]="isLoadingOne" nz-button nzType="primary">
+        确认
+      </button>
+    </ng-template> -->
+    <button *ngIf="isShowQueryBtn" (click)="confirmQueryFruit(params, this)" nz-button nzType="default">
+      按查询结果
+    </button>
+  </div>
+</div>

@@ -1,0 +1,118 @@
+<ng-template #title>
+  <div class="title">
+      <i nz-icon nzType="idcard" theme="fill"></i> #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+          <sv-container>
+            <sv-title>
+              <b>基础信息</b>
+              <span nz-tooltip *ngIf="i._auth?.edit" nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+                <i nz-icon nzType="edit" nzTheme="outline"></i>
+              </span>
+            </sv-title>
+            <fs-sv [columns]="basicColumns" [data]="i">
+              <ng-template sv-row="weight_type" let-item>
+                {{getSysDdlShowName(cacheService.getNone('ddl')['POST.WEIGHT_TYPE'], item.weight_type)}}
+              </ng-template>
+            </fs-sv>
+          </sv-container>
+        </div>
+        <!--邮寄细单-->
+        <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+          <nz-tab nzTitle="邮寄细单">
+            <nz-table #recordTable nzBordered [nzLoading]="_courierService.http.loading" nzSize="small" [nzData]="recordDtl">
+              <thead>
+                <tr>
+                  <th *ngFor="let item of recordColumns" [nzWidth]="item.width">{{item.title}}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of recordTable.data">
+                  <td *ngFor="let col of recordColumns">
+                    <span *ngIf="!col.buttons; else elseBlock">
+                      {{item[col.index]}}
+                    </span>
+                    <ng-template #elseBlock>
+                      <span class="mr-sm" *ngFor="let btn of col.buttons">
+                          <a class="red" *ngIf="btn.popconfirm && btn.type === 'del'" nz-popconfirm nzTitle="你确定要删除吗?" (nzOnConfirm)="btn.click && btn.click(item)">{{btn.text}}</a>
+                          <a *ngIf="btn.type === 'del' && !btn.popconfirm" (click)="btn.click && btn.click(item)" #elseDel>{{btn.text}}</a>
+                          <a (click)="btn.click && btn.click(item)" *ngIf="btn.type === 'edit'">{{btn.text}}</a>
+                      </span>
+                    </ng-template>
+                  </td>
+                </tr>
+              </tbody>
+            </nz-table>
+            <ng-template #extraAction>
+              <button nz-button class="ml-sm" nzSize="small" nzType="primary" (click)="createModal()">新增</button>
+            </ng-template>
+          </nz-tab>
+        </nz-tabset>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--快递-->
+      <div class="company">
+          <sv-container [col]="1">
+            <sv-title><b>快递</b></sv-title>
+            <fs-sv [columns]="companyColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+        <!--客户-->
+        <div class="customer">
+          <sv-container [col]="1">
+            <sv-title><b>客户</b></sv-title>
+            <fs-sv [columns]="customerColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+        <!--创建人-->
+        <div class="creator">
+          <sv-container [col]="1">
+            <sv-title><b>创建人</b></sv-title>
+            <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+        <!--最后修改人-->
+        <div class="updater">
+          <sv-container [col]="1">
+            <sv-title><b>最后修改人</b></sv-title>
+            <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>
+<ng-template #modelContent>
+    <form nz-form [formGroup]="recordForm" (ngSubmit)="recordSubmitForm(recordForm.value)">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="7" nzRequired>文档类型</nz-form-label>
+        <nz-form-control [nzSpan]="12">
+          <nz-select formControlName="doc_type" nzPlaceHolder="请选择文档类型">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of docType"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="7">单据号</nz-form-label>
+        <nz-form-control [nzSpan]="12">
+          <textarea formControlName="info" nz-input rows="2" placeholder="请填写单据号"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-label [nzSpan]="7">备注</nz-form-label>
+        <nz-form-control [nzSpan]="12">
+          <textarea formControlName="memo" nz-input rows="2" placeholder="请填写备注"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+      <nz-form-item>
+        <nz-form-control [nzOffset]="7" [nzSpan]="12">
+          <button nz-button nzType="primary" [disabled]="!recordForm.valid">保存</button>
+          <button nz-button (click)="recordFormReset($event)">重置</button>
+        </nz-form-control>
+      </nz-form-item>
+    </form>
+</ng-template>

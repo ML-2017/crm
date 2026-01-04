@@ -1,0 +1,8 @@
+<div class="part-border m-flex-column">
+  <div *ngIf="!notitle" class="title">
+    <ng-content select=".title-content"></ng-content>
+  </div>
+  <div class="m-flex-1 content" [ngClass]="{ 'no-title': notitle }">
+    <ng-content></ng-content>
+  </div>
+</div>

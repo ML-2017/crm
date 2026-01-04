@@ -1,0 +1,37 @@
+<st class="mt-xs mb-xs" #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+    [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+    [bordered]="STConfig.bordered" [page]="st?._data?.length > 10 ? STConfig.page : {show: false}"
+    [noResult]="STConfig.noResult" [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay"
+    [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+    [header]="STConfig.header" [body]="collectionsTpl" [footer]="STConfig.footer" (error)="error($event)"
+    (change)="checkboxChange($event)">
+    <!-- <ng-template st-row="message" let-item>
+        <span *ngIf="item?.message" class="pl-xs red">
+            <i class="icon pr-xs" nz-icon nzIconfont="icon-tixingshixin"></i>
+            <ellipsis length="15" tooltip>{{ item?.message }}</ellipsis>
+        </span>
+    </ng-template>
+    <ng-template st-row="itaxrate" let-item>
+        <span>{{item?.drug_flow?.fhd.itaxrate}}%</span>
+    </ng-template>
+    <ng-template st-row="completion_rate" let-item>
+        <span>{{item?.task_terminal?.task_terminal_ledger?.completion_rate}}%</span>
+    </ng-template>
+    <ng-template st-row="task_terminal" let-item>
+        <span class="blue">{{item?.task_terminal_id}}</span>/
+        <span>{{item?.task_terminal?.task.id}}</span>
+    </ng-template> -->
+    <ng-template #collectionsTpl let-s>
+        <tr>
+            <td [ngStyle]="{'font-weight':'bold'}" [nzLeft]="i==0 ? '0px' : null"
+                *ngFor="let c of columns; let i=index">
+                <span *ngIf="i==0">
+                    合计
+                </span>
+                <span *ngIf="c.statistical">
+                    {{s[c.key]?.text}}
+                </span>
+            </td>
+        </tr>
+    </ng-template>
+</st>

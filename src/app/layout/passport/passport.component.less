@@ -1,0 +1,113 @@
+@import '~@delon/theme/styles/default';
+@import url('../../../styles/theme.less');
+:host {
+  ::ng-deep {
+    .bjx-win-app-body {
+      padding-left: 20px!important;
+      padding-right: 20px!important;
+      .top {
+        margin: 48px 0 0 0;
+        .desc {
+          margin-bottom: 10px;
+        }
+      }
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      background: #f0f2f5;
+    }
+    .global-footer__links {
+      &-item {
+        color: @white;
+        margin-right: 20px;
+        &:hover {
+          color: @white;
+        }
+      }
+    }
+    .global-footer__copyright {
+      color: @white;
+    }
+    .wrap {
+      padding: 32px 0;
+      flex: 1;
+      background: darken(@blue, 22%);
+    }
+    .ant-form-item {
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: @screen-md-min) {
+      .container {
+        background-image: url('https://gw.alipayobjects.com/zos/rmsportal/TVYTbAXWheQpRcWDaDMu.svg');
+        background-repeat: no-repeat;
+        background-position: center 110px;
+        background-size: 100%;
+      }
+      .wrap {
+        padding: 132px 0 24px;
+      }
+    }
+    .top {
+      text-align: center;
+      margin-bottom: 90px;
+    }
+    .header {
+      height: 44px;
+      line-height: 44px;
+      a {
+        text-decoration: none;
+      }
+    }
+    .head {
+      margin: 20px 0;
+    }
+    .logo {
+      margin-right: 16px;
+      max-width: 56px;
+    }
+    .title {
+      font-size: 46px;
+      color: @white;
+      font-family: 'Myriad Pro', 'Helvetica Neue', Arial, Helvetica, sans-serif;
+      position: relative;
+      vertical-align: middle;
+      text-shadow: 0 2px 2px rgba(0,0,0,.4);
+    }
+    .desc {
+      font-size: @font-size-base;
+      margin-top: 12px;
+      margin-bottom: 40px;
+      color: @white;
+      font-size: 1.1rem;
+      text-shadow: 0 2px 2px rgba(0,0,0,.4);
+    }
+    global-footer {
+      position: fixed;
+      width: 100%;
+      bottom: 0;
+      margin: 0;
+      padding: 15px 0;
+      display: flex;
+      justify-content: center;
+      background: darken(@blue, 25%);
+      border-top: solid 1px darken(@blue, 32%);
+      a {
+        color: @white;
+      }
+      .links {
+        margin-bottom: 0;
+        a {
+          color: @white;
+        }
+      }
+      .copyright {
+        margin-left: 20px;
+        color: @white;
+      }
+    }
+  }
+}

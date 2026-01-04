@@ -1,0 +1,59 @@
+<div class="fun-group">
+  <sf #sf [schema]="searchSchema" mode="search" (formSubmit)="search(sf.value)" (formReset)="getLists()"></sf>
+  <span class="point">
+    已选择
+    <strong class="text-primary">{{selectedRows.length}}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+</div>
+<!--table-->
+<st #st
+  [data]="data"
+  [columns]="columns"
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName"
+  [res]="STConfig.res"
+  [req]="STConfig.req"
+  [bordered]="STConfig.bordered"
+  [page]="STConfig.page"
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [scroll]="STConfig.scroll"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [footer]="STConfig.footer"
+  (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 业务员 -->
+  <ng-template st-row="operator" let-item>
+    <span class="pr-xs gray-400">{{item?.operator?.id}}</span>
+    <span>{{item?.operator?.name}}</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="manager" let-item>
+    <span class="pr-xs gray-400">{{item?.manager?.id}}</span>
+    <span>{{item?.manager?.name}}</span>
+  </ng-template>
+  <!-- 部门 -->
+  <ng-template st-row="dept" let-item>
+    <span class="pr-xs gray-400">{{item?.dept?.id}}</span>
+    <span>{{item?.dept?.name}}</span>
+  </ng-template>
+  <!-- 审核状态 -->
+  <ng-template st-row="status" let-item>
+    <span *ngIf="item.cverifyer; else elseBlock">
+      <nz-tag nzColor="green">已审核</nz-tag>
+    </span>
+    <ng-template #elseBlock><nz-tag nzColor="">未审核</nz-tag></ng-template>
+  </ng-template>
+  <!-- 单位 -->
+  <ng-template st-row="company" let-item>
+    <span class="pr-xs gray-400">{{item?.delivery_company?.id}}</span>
+    <span>{{item?.delivery_company?.name}}</span>
+  </ng-template>
+</st>

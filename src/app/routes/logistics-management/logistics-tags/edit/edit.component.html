@@ -1,0 +1,20 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="record.id; else add">编辑 {{ record.id }} 信息</span>
+    <ng-template #add>新增物流标签</ng-template>
+  </div>
+</div>
+<nz-alert nzType="error" nzBanner [nzMessage]="alertMessageTpl" *ngIf="logisticsTagsPrintInstance?.error" [ngStyle]="{margin: '-15px -24px 10px -24px'}">
+  <ng-template #alertMessageTpl>
+    未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar" target="_blank">Lodop插件</a>后刷新页面
+  </ng-template>
+</nz-alert>
+
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<sf *ngIf="i" #sf mode="edit" [schema]="schema" [ui]="ui" [formData]="i" button="none">
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button nz-button type="submit" [nzType]="'primary'" (click)="save(sf.value)" [disabled]="!sf.valid" [nzLoading]="_logisticsManagementService.http.loading">保存</button>
+    <button *ngIf="!logisticsTagsPrintInstance?.error" nz-button type="submit" [nzType]="'primary'" (click)="save(sf.value, true)" [disabled]="!sf.valid || !sf.value?.number_of_prints" [nzLoading]="_logisticsManagementService.http.loading">{{!sf.value?.number_of_prints ? '打印份数不能为0' : '保存并打印'}}</button>
+  </div>
+</sf>

@@ -1,0 +1,118 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 商业公司ID#{{record.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [showPage]="false" (prev)="prev()" (next)="next()" [loading]="!i"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i" [isExpandRightCol]="false">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title><b>基础信息</b></sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 物流标签 -->
+            <ng-template sv-row="is_print_of_express" let-item>
+              <span>{{ item?.is_print_of_express == 0 ? '否' : '是' }}</span>
+            </ng-template>
+            <!-- 省市区县 -->
+            <ng-template sv-row="region" let-item>
+              <span *ngIf="item.province_name">{{ item?.province_name }}</span>
+              <span *ngIf="item.city_name">/{{ item?.city_name }}</span>
+              <span *ngIf="item.district_name">/{{ item?.district_name }}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--所属公司-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction"
+        (nzSelectedIndexChange)="tabsChange($event)">
+        <nz-tab nzTitle="所属公司">
+          <st #st [data]="dataDtl" [columns]="dataColumns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+            [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [body]="bodyTpl" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+            [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+            (change)="checkboxChange($event)">
+            <!-- 时间 -->
+            <ng-template st-row="end_at" let-item>
+              <span>{{ item.end_at?item.end_at.split(' ')[0]:'' }}</span>
+            </ng-template>
+            <!-- 风险预警 -->
+            <ng-template st-row="riskWarning" let-item>
+              <span [ngClass]="item.class" *ngFor="let item of item.risk_warning_text">
+                {{ item.text }}
+              </span>
+            </ng-template>
+          </st>
+        </nz-tab>
+        <nz-tab nzTitle="锁定货品">
+          <st #st [data]="goodsDtlUrl" [columns]="goodsColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [body]="bodyTpl" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+            [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+            (change)="checkboxChange($event)">
+            <!-- 时间 -->
+            <ng-template st-row="end_at" let-item>
+              <span>{{ item.end_at?item.end_at.split(' ')[0]:'' }}</span>
+            </ng-template>
+            <!-- 风险预警 -->
+            <ng-template st-row="riskWarning" let-item>
+              <span [ngClass]="item.class" *ngFor="let item of item.risk_warning_text">
+                {{ item.text }}
+              </span>
+            </ng-template>
+          </st>
+        </nz-tab>
+        <nz-tab nzTitle="地址管理">
+          <st #st [data]="addressDtlUrl" [columns]="addressColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [body]="bodyTpl" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+            [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+            (change)="checkboxChange($event)">
+            <ng-template st-row="status" let-item>
+              <nz-switch [nzDisabled]="!item._auth.change" [ngModel]="!!item.status" nzCheckedChildren="启用"
+                nzUnCheckedChildren="禁用" [nzLoading]="item.loading" (ngModelChange)="changeStatus(item)"></nz-switch>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction>
+        <div class="btn-group">
+          <nz-popconfirm acl [acl-ability]="'delivery-company.sys-company.sync'" *ngIf="currentTabIndex == 0"
+            [nzTitle]="'确定要同步数据吗？'" (nzOnConfirm)="synchronization()">
+            <button nzSize="small" nz-button nzType="default" nz-popconfirm>
+              同步
+            </button>
+          </nz-popconfirm>
+          <button acl [acl-ability]="'delivery-company.sys-company.operate'" *ngIf="currentTabIndex == 0" nzSize="small"
+            nz-button nzType="default" (click)="add()">
+            新增
+          </button>
+          <nz-popconfirm acl [acl-ability]="'delivery-company.sys-company.operate'" *ngIf="currentTabIndex == 0"
+            [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+            <button nzSize="small" nz-button nzType="danger" nz-popconfirm>
+              删除
+            </button>
+          </nz-popconfirm>
+          <button acl [acl-ability]="'delivery-company.lock-goods.operate'" *ngIf="currentTabIndex == 1" nzSize="small"
+            nz-button nzType="default" (click)="addGoods()">
+            新增
+          </button>
+          <nz-popconfirm acl [acl-ability]="'delivery-company.lock-goods.operate'" *ngIf="currentTabIndex == 1"
+            [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="removeGoods()">
+            <button nzSize="small" nz-button nzType="danger" nz-popconfirm>
+              删除
+            </button>
+          </nz-popconfirm>
+        </div>
+      </ng-template>
+    </fs-left-layout>
+  </fs-view-layout>
+</fs-view-container>

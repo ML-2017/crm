@@ -1,0 +1,90 @@
+<nz-modal nzClosable="false" [nzWidth]="width" [(nzVisible)]="Visible" [nzTitle]="getTitle()" [nzFooter]="modalFooter">
+  <nz-steps nzType="navigation" nzSize="small" [nzCurrent]="current">
+    <nz-step nzTitle="第一步：选择流向"></nz-step>
+    <nz-step nzTitle="第二步：生成结算细单"></nz-step>
+    <nz-step nzTitle="第三步：确认扣点/费用"></nz-step>
+    <nz-step nzTitle="第四步：选择收款人"></nz-step>
+  </nz-steps>
+  <div [hidden]="current!=0">
+    <!-- 流向 -->
+    <ng-template #flowList></ng-template>
+  </div>
+  <div [hidden]="current!=1">
+    <!-- 结算细单 -->
+    <ng-template #statementAccount></ng-template>
+  </div>
+  <div [hidden]="current!=2">
+    <ng-template #pointsCharges></ng-template>
+  </div>
+  <div [hidden]="current!=3">
+    <ng-template #payeeDetail></ng-template>
+  </div>
+  <div style="position: absolute; top: 20px; right: 18px; z-index: 1000;cursor: pointer;">
+    <i *ngIf="!isFullScreen" nz-tooltip nzTooltipTitle="全屏" style="font-size: 20px;" nz-icon nzType="fullscreen"
+      nzTheme="outline" (click)="fullScreen()"></i>
+    <i *ngIf="isFullScreen" nz-tooltip nzTooltipTitle="退出全屏" style="font-size: 20px;" nz-icon nzType="fullscreen-exit"
+      nzTheme="outline" (click)="fullScreen()"></i>
+    <i class="ml-md" nz-tooltip nzTooltipTitle="关闭" style="font-size: 20px;" nz-icon nzType="close" nzTheme="outline"
+      (click)="handleCancel(false)"></i>
+  </div>
+  <ng-template #modalFooter>
+    <div class="flex" [hidden]="current!=0">
+      <div>
+        <b>本次预计JS数量：<span class="red">{{flowListInstance?.instance?.calculateTotal().js_qty_total}}(盒)</span></b>
+        <b class="ml-md mr-md">本次预计JS金额(扣税率)：<span
+            class="red">{{flowListInstance?.instance?.calculateTotal().amount_total}}(元)</span></b>
+        <b>本次预计JS金额(不扣税率)：<span
+            class="red">{{flowListInstance?.instance?.calculateTotal().unrate_amount_total}}(元)</span></b>
+      </div>
+      <div>
+        <button nz-button type="button" (click)="handleCancel(false)">关闭</button>
+        <button nz-button nzType="primary" [nzLoading]="btnLoading"
+          [disabled]="flowListInstance?.instance?.getJsQtyData().length <= 0||!flowListInstance.instance.generateCode"
+          nz-button type="submit" nzType="primary" (click)="next(1)">下一步</button>
+      </div>
+    </div>
+    <div class="flex" [hidden]="current!=1">
+      <div>
+        <b>本次预计JS数量：<span class="red">{{statementAccountInstance?.instance?.js_qty_total}}(盒)</span></b>
+        <b class="ml-md mr-md">本次预计JS金额(不扣税率)：<span
+            class="red">{{statementAccountInstance?.instance?.js_amount_total}}(元)</span></b>
+      </div>
+      <div>
+        <span nz-popconfirm nzTitle="确认返回上一步吗?" (nzOnConfirm)="prev(0)" class="mr-sm">
+          <button nz-button>返回上一步</button>
+        </span>
+        <button nz-button type="submit" nzType="primary" (click)="next(2)">下一步</button>
+      </div>
+    </div>
+    <div class="flex" [hidden]="current!=2">
+      <div>
+        <b>最终金额：<span class="red">{{pointsChargesInstance?.instance?.validateForm?.value?.summary_total}}(元)</span></b>
+        <b class="ml-md mr-md">共付金额：<span
+            class="red">{{pointsChargesInstance?.instance?.validateForm?.value?.pay_total}}(元)</span></b>
+        <b class="ml-md mr-md">本单尾款：<span
+            class="red">{{pointsChargesInstance?.instance?.validateForm?.value?.rest_total}}(元)</span></b>
+      </div>
+      <div>
+        <span nz-popconfirm nzTitle="确认返回上一步吗?" (nzOnConfirm)="prev(1)" class="mr-sm">
+          <button nz-button>返回上一步</button>
+        </span>
+        <button nz-button type="submit" nzType="primary" (click)="next(3)">下一步</button>
+      </div>
+    </div>
+    <div class="flex" [hidden]="current!=3">
+      <div>
+        <b>本单共付金额：<span class="red">{{pointsChargesInstance?.instance?.validateForm?.value?.pay_total}}(元)</span></b>
+        <b class="ml-md mr-md">本单已关联付款金额：<span class="red">{{payeeDetailInstance?.instance?.payeeTotal}}(元)</span></b>
+        <b class="ml-md mr-md">本单未关联付款金额：<span class="red">{{payeeDetailInstance?.instance?.maxMoney ||
+            0}}(元)</span></b>
+      </div>
+      <div>
+        <span nz-popconfirm nzTitle="确认返回上一步吗?" (nzOnConfirm)="prev(2)" class="mr-sm">
+          <button nz-button>返回上一步</button>
+        </span>
+        <button nz-button type="submit" nzType="primary" [nzLoading]="btnLoading"
+          [disabled]="payeeDetailInstance?.instance?.maxMoney !== 0" (click)="save()">保存单据</button>
+      </div>
+    </div>
+  </ng-template>
+</nz-modal>

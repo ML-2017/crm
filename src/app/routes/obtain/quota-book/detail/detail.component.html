@@ -1,0 +1,79 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">{{record.id}}
+    {{record.type_name}}-{{record.dept?.name}}-{{record.company?.name}}-{{record.operator?.name}}</div>
+</div>
+<div class="fun-group">
+  <fs-input-search [isAdvancedSearch]="false" class="d-inline-block" [debounce]="ISConfig.debounce"
+    [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+    (onInput)="inputSearch($event)"></fs-input-search>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 原部门 -->
+  <ng-template st-row="oldDept" let-item>
+    <span class="gray-400 mr-sm">{{item.old_dept?.id}}</span>
+    <span>{{item.old_dept?.name}}</span>
+  </ng-template>
+  <!-- 现部门 -->
+  <ng-template st-row="newDept" let-item>
+    <span class="gray-400 mr-sm">{{item.new_dept?.id}}</span>
+    <span>{{item.new_dept?.name}}</span>
+  </ng-template>
+  <!-- 原配送公司 -->
+  <ng-template st-row="oldCompany" let-item>
+    <span class="gray-400 mr-sm">{{item.old_company?.id}}</span>
+    <span>{{item.old_company?.name}}</span>
+  </ng-template>
+  <!-- 现配送公司 -->
+  <ng-template st-row="newCompany" let-item>
+    <span class="gray-400 mr-sm">{{item.new_company?.id}}</span>
+    <span>{{item.new_company?.name}}</span>
+  </ng-template>
+  <!-- 原业务员 -->
+  <ng-template st-row="oldOperator" let-item>
+    <span class="gray-400 mr-sm">{{item.old_operator?.id}}</span>
+    <span>{{item.old_operator?.name}}</span>
+  </ng-template>
+  <!-- 现业务员 -->
+  <ng-template st-row="newOperator" let-item>
+    <span class="gray-400 mr-sm">{{item.new_operator?.id}}</span>
+    <span>{{item.new_operator?.name}}</span>
+  </ng-template>
+  <!-- 更新人 -->
+  <ng-template st-row="updater" let-item>
+    <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+  </ng-template>
+  <!-- 备注 -->
+  <ng-template st-row="remark" let-item>
+    <ellipsis *ngIf="item.remark" tooltip length="14">{{item.remark}}</ellipsis>
+  </ng-template>
+  <ng-template st-row="source_id" let-item>
+    <span (click)="handleId(1,item.source_id)" *ngIf="item.source_type===1" class="point blue">{{item.source_id}}</span>
+    <span (click)="handleId(2,item.source_id)" *ngIf="item.source_type===2" class="point blue">
+      <span>{{item.source_id}}</span>
+      <span class="pl-xs orange" *ngIf="item?.source_id_flow?.status == 1">● 审</span>
+      <span class="pl-xs" *ngIf="item?.source_id_flow?.status == 2">● 完</span>
+    </span>
+    <span *ngIf="item.source_type===3" class="point blue"><span
+        (click)="handleId(3,item.source_id)">{{item.source_id}}</span><span
+        (click)="handleId(2,item.source_id_hkhx)">({{item.source_id_hkhx}})</span></span>
+  </ng-template>
+  <!-- 合计 -->
+  <!-- body tpl-->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

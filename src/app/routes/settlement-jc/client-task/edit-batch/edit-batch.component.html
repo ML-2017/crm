@@ -1,0 +1,20 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>批量修改未达量系数</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<sf class="evection-form" *ngIf="i" #sf mode="edit" [schema]="schema" [ui]="ui" [formData]="i" button="none">
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button *ngIf="i.ids.length>0; else elseBlock" nz-button type="submit" nzType="primary" (click)="save(sf.value)"
+      [disabled]="!sf.valid" [nzLoading]="_settlementJcService.http.loading">保存</button>
+    <ng-template #elseBlock>
+      <button nz-button nzType="primary" [disabled]="!sf.valid" [nzLoading]="_settlementJcService.http.loading"
+        nz-popconfirm nzPopconfirmTitle="所有的记录都会被修改，是否继续执行?" (nzOnConfirm)="save(sf.value)" nzCancelText="否"
+        nzOkText='是'>
+        保存
+      </button>
+    </ng-template>
+  </div>
+</sf>

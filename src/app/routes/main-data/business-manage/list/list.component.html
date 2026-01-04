@@ -1,0 +1,67 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'business_manage_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <nz-button-group class="pl-sm">
+        <button nz-button [disabled]="!selectedRows.length" (click)="businessManageChange(1)">
+          启用
+        </button>
+        <button nz-button [disabled]="!selectedRows.length" (click)="businessManageChange(0)">
+          停用
+        </button>
+      </nz-button-group>
+      <nz-popconfirm acl [acl-ability]="'delivery-company.sys-company.batch-sync'" [nzTitle]="'确定要同步吗？'"
+        (nzOnConfirm)="handSync()">
+        <button nz-button nzType="primary" class="ml-sm" nz-popconfirm>同步</button>
+      </nz-popconfirm>
+      <button acl [acl-ability]="'delivery_company.import'" nz-button class="ml-sm" (click)="import()">导入停用日期</button>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 所属公司 -->
+      <ng-template st-row="bind_sys_companies" let-item>
+        <div *ngIf="item.bind_sys_companies.length>0">
+          <span *ngFor="let menu of item.bind_sys_companies">{{ menu?.sys_company.alias }} </span>
+        </div>
+      </ng-template>
+      <!-- 我的 -->
+      <ng-template st-row="favor" let-item>
+        <span class="cursor" (click)="favor(item.id)">
+          <i nz-popover [nzContent]="item.favor ? '已加入商业' : '未加入商业'" nz-icon nzType="heart"
+            [ngClass]="item.favor ? 'green' : ''" [theme]="item.favor ? 'fill' : 'outline'"></i>
+        </span>
+      </ng-template>
+      <!-- 省市区县 -->
+      <ng-template st-row="region" let-item>
+        <span *ngIf="item.province_name">{{ item?.province_name }}</span>
+        <span *ngIf="item.city_name">/{{ item?.city_name }}</span>
+        <span *ngIf="item.district_name">/{{ item?.district_name }}</span>
+      </ng-template>
+      <!-- 风险预警 -->
+      <ng-template st-row="riskWarning" let-item>
+        <span [ngClass]="item.class" *ngFor="let item of diffWarn(item.bind_sys_companies)">
+          {{ item.text }}
+        </span>
+      </ng-template>
+      <!-- 合同数-->
+      <ng-template st-row="agreements_count" let-item>
+        <a *ngIf="item.agreements_count" href="javascript:;" (click)="view(item)">{{ item.agreements_count }}</a>
+        <span *ngIf="!item.agreements_count">{{ item.agreements_count }}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

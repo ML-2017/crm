@@ -1,0 +1,74 @@
+@import url("../../../../styles/view.less");
+
+.basic-info {
+    .check-btn {
+        margin-top: 30px;
+        text-align: right;
+        border-top: solid 1px @gray-100;
+        padding-top: 15px;
+    }
+    ::ng-deep {
+        .check-signet {
+            position: absolute;
+            right: 15px;
+            bottom: 6px;
+        }
+    }
+}
+.basic-edit {
+    float: right;
+    padding: 0 10px;
+    cursor: pointer;
+    &:hover {
+        color: @blue;
+    }
+}
+.check-flow,
+.customer,
+.history,
+.creator,
+.updater {
+    &:empty {
+        padding: 0;
+        display: none;
+        border-bottom: none;
+    }
+    padding: 15px 0;
+    border-bottom: solid 1px @gray-100;
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    } 
+}
+.history {
+    ul {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        border-top: solid 1px lighten(@gray-200, 2%);
+        li {
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            list-style-type: none;
+            line-height: 32px;
+            min-height: 32px;
+            border-bottom: solid 1px @gray-100;
+            >span {
+                white-space: nowrap;
+                overflow-x: auto;
+            }
+            &:hover {
+                background: @gray-100;
+            }
+            &:first-child {
+                background: #e8f7ff;
+                border-top: solid 1px @white;
+                font-weight: bold;
+            }
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+    }
+}

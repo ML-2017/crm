@@ -1,0 +1,103 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'drugflowformal_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+      <a acl [acl-ability]="'drugflowformal.destroy'" nz-popconfirm class="pl-sm" [nzTitle]="'确定要批量删已选项？'"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>
+          删除
+        </button>
+      </a>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{ selectedRows.length }}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="is_over_scope" let-item>
+        <span class="{{ item.is_over_scope == '是' ? 'red' : '' }}">{{
+          item.is_over_scope
+          }}</span>
+      </ng-template>
+      <!-- JS应用 -->
+      <ng-template st-row="settlement" let-item>
+        <div style="display: flex;align-items: center;">
+          <nz-tag *ngIf="item?.fhd?.sale_request_dtl?.js_type!=0"
+            nzColor="cyan">{{item?.fhd?.sale_request_dtl?.js_type_text}}</nz-tag>
+          <div *ngIf="item.settlement_ids.length > 0">
+            <nz-tag *ngFor="let js_no of item.settlement_ids" nzColor="#108ee9" class="point"
+              (click)="settlementView(js_no,item?.fhd?.sale_request_dtl?.js_type)">{{ js_no }}</nz-tag>
+          </div>
+          <div *ngIf="item.centralized_procurement_settlement_ids.length > 0">
+            <nz-tag *ngFor="let js_no of item.centralized_procurement_settlement_ids" nzColor="#108ee9" class="point"
+              (click)="settlementView(js_no,item?.fhd?.sale_request_dtl?.js_type)">{{ js_no }}</nz-tag>
+          </div>
+          <div *ngIf="item.settlement_ids.length <= 0&&item.centralized_procurement_settlement_ids.length <= 0">
+            <nz-tag nzColor="#999999">未应用</nz-tag>
+          </div>
+        </div>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="customer" let-item>
+        <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="delivery_company" let-item>
+        <span class="gray-400 pr-xs">{{ item.delivery_company_id }}</span>
+        <span>{{ item.delivery_company }}</span>
+      </ng-template>
+      <!-- 终端名称 -->
+      <ng-template st-row="terminal_name" let-item>
+        <span class="gray-400 pr-xs">{{ item.terminal_id }}</span>
+        <ellipsis length="15" tooltip>{{item?.terminal_name}}</ellipsis>
+      </ng-template>
+      <!-- 省市区 -->
+      <ng-template st-row="region" let-item>
+        <span>{{ item.province }}</span>
+        <span>/{{ item.city }}</span>
+        <span>/{{ item.district }}</span>
+      </ng-template>
+      <!-- 货品名称 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 pr-xs">{{ item?.goods?.id }}</span>
+        <span>{{ item?.goods?.name }}</span>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i == 0 ? null : ''" [nzLeft]="i == 0 ? '0px' : null" *ngFor="let c of columns; let i = index">
+            <span *ngIf="i == 0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{ s[c.key]?.text }}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

@@ -1,0 +1,107 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'drugflowverify_search')" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'drugflowverify.create'" class="ml-sm" nz-button nzType="primary" (click)="add()">新增</button>
+      <a nz-popconfirm acl [acl-ability]="'drugflowverify.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm" nz-popconfirm>删除</button>
+      </a>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st
+      [data]="url"
+      [columns]="columns"
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName"
+      [res]="STConfig.res"
+      [req]="STConfig.req"
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page"
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="{x: 'max-content'}"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)">
+      <!-- id -->
+      <ng-template st-row="id" let-item>
+        <span class="blue point" (click)="viewPage(item)" acl [acl-ability]="'drugflowverify.show'">{{item.id}}</span>
+      </ng-template>
+      <!-- 核实时间筛选 -->
+      <ng-template st-row="verify_date" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="verify_date_from" endKey="verify_date_to" (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- 审批 -->
+      <ng-template st-row="flow_status" let-item>
+        <div class="flow-status">
+          <a (click)="check(item)">
+            <span>{{item?._flow?.process_name ? item._flow?.process_name : item?._flow?.status_name}}</span>
+            <span class="pl-xs orange" *ngIf="item?._flow?.status == 1 && item?._flow?.checker_id">● 审</span>
+            <span class="pl-xs" *ngIf="item?._flow?.status == 2">● 完</span>
+          </a>
+        </div>
+      </ng-template>
+      <!-- 客户 -->
+      <ng-template st-row="customer" let-item>
+        <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+      </ng-template>
+      <!-- 需要核实的终端 -->
+      <ng-template st-row="terminal" let-item>
+        <ellipsis *ngIf="item.terminal" tooltip length="14">{{item.terminal}}</ellipsis>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <ellipsis *ngIf="item.memo" tooltip length="14">{{item.memo}}</ellipsis>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+      <!-- 附件 -->
+      <ng-template st-row="attachment" let-item>
+        <div class="attachment" *ngIf="item.attach_files.length">
+          <a nz-popover nzPopoverTitle="附件" [nzPopoverContent]="attachmentFiles" nzPopoverPlacement="right">
+            <i nz-icon nzType="folder" nzTheme="outline"></i> [{{item?.attach_files.length}}]个附件
+          </a>
+          <ng-template #attachmentFiles>
+            <span class="d-block"
+            *ngFor="let file of item.attach_files; index as i">
+              <a class="d-block" *ngIf="!isImg(file?.file_name)" down-file [http-url]="file?.show_path" [file-name]="file?.file_name">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{file.file_name}}
+              </a>
+              <a class="d-block" *ngIf="isImg(file?.file_name)" (click)="viewAttach(item.attach_files, i, file)">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{file.file_name}}
+              </a>
+            </span>
+          </ng-template>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>
+<!-- 附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex" (hide)="viewerHide()"></fs-viewer>

@@ -1,0 +1,83 @@
+@import url('../../../../styles/theme.less');
+
+.search {
+    // border-bottom: solid 1px @gray-100;
+    // padding-bottom: 10px;
+    // margin-bottom: 10px;
+    text-align: center;
+    .sf {
+        height: 50px;
+        overflow: hidden;
+    }
+
+    &.deploy {
+        text-align: left;
+        display: block;
+        justify-content: flex-start;
+        
+        ::ng-deep {
+            .ant-form {
+                .ant-row {
+                    justify-content: flex-start;
+                }
+            }
+            .sf {
+                height: auto;
+                overflow: visible;
+            }
+        }
+    }
+
+    .btn-down, 
+    .btn-up {
+        text-align: center;
+        
+        >i {
+            cursor: pointer;
+        }
+    }
+
+    ::ng-deep {
+        .ant-form-item {
+            margin-bottom: 10px;
+        }
+        sf-cascader {
+            text-align: left;
+        }
+        .sf-btns {
+            text-align: right;
+            margin-bottom: 8px;
+            width: 140px!important;
+            .ant-form-item-control-wrapper {
+                display: flex;
+                width: 100%;
+                justify-content: flex-end;
+                margin-left: 0!important;
+                .ant-form-item-control {
+                    >button {
+                        width: 45%
+                    }
+                }
+            }
+        }
+        .ant-form {
+            display: flex;
+            justify-content: flex-end;
+            >sf-item {
+                width: 90%;
+            }
+            >nz-form-item {
+                width: 160px;
+            }
+            .ant-row {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+              >div {
+                  display: inline-block;
+                  float: none;
+              }  
+            }
+        }
+    } 
+}

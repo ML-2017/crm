@@ -1,0 +1,199 @@
+<div class="print-wraper">
+  <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+    <ng-template #message>
+      未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar"
+        target="_blank">Lodop插件</a>后刷新页面
+    </ng-template>
+  </nz-alert>
+  <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+    <ng-template #checkedLodop>
+      <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境,
+      请稍后...
+    </ng-template>
+  </nz-alert>
+
+  <!-- 打印区 -->
+  <div class="print" *ngIf="!error && isLoadLodop">
+    <div class="fun-bar" *ngIf="dtlData.length > 0; else elseBlock">
+      <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)">
+        打印预览{{idCode}}
+      </button>
+      <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()">
+        直接打印
+      </button>
+      <nz-select style="min-width: 128px;" class="paper-size" [(ngModel)]="paperSize" nzPlaceHolder="请选择纸张大小">
+        <nz-option nzValue="a4" nzLabel="A4纸"></nz-option>
+        <nz-option nzValue="a5" nzLabel="信纸"></nz-option>
+      </nz-select>
+      <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+        <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+      </nz-select>
+    </div>
+    <ng-template #elseBlock>
+      <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+      <div class="text-center red" *ngIf="!loading">
+        {{ dtlData.length === 0 ? '没有可打印的数据' : '' }}
+      </div>
+    </ng-template>
+  </div>
+  <!-- 打印记录 -->
+  <div class="print-history">
+    <st #print_st [data]="printUrl" size="small" [req]="{ params: printParams }"
+      [res]="{ reName: { list: 'data', total: 'count' } }" [columns]="printColumns"></st>
+  </div>
+  <!-- 生成二维码 -->
+  <div id="qriousImg" style="display: none;">
+    <qr-code [value]="codeValue" [size]="80"></qr-code>
+  </div>
+</div>
+<style type="text/css">
+  .print-tpl {
+    display: none;
+  }
+</style>
+<ng-container *ngIf="mainData?.id">
+  <div class="print-tpl" id="print-tpl-head">
+    <table width="98%" style="font-family: '宋体'; font-size: 12px; border-top: none; border-collapse:collapse;"
+      border="1" cellspacing="0" cellpadding="3">
+      <tbody>
+        <tr>
+          <td style="border: none;" [attr.colspan]="7">
+            <div style="position: relative;padding-top: 10px;">
+              <h1 style="font-size: 30px; text-align: center;">营销发货申请单({{mainData.sys_company?.full_name}})</h1>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="border: none; border-bottom: solid 1px #000;" [attr.colspan]="7">
+            <div class="extra"
+              style="display: flex; justify-content: space-between; font-size: 16px; padding: 0 0 6px 0;">
+              <span>申请时间:{{ mainData.created_at }}</span>
+              <span>客户:{{ mainData.customer?.name }}-{{
+                mainData.customer?.province_name
+                }}-{{ mainData.customer?.city_name }}</span>
+              <span>单号:<b style="font-size: 20px; padding-right: 10px;">{{
+                  mainData.id
+                  }}</b></span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td style="white-space: nowrap; font-size: 13px;" align="center">
+            配送公司
+          </td>
+          <td>{{ mainData?.company?.name }}</td>
+          <td style="white-space: nowrap; font-size: 13px;" align="center">
+            电话
+          </td>
+          <td style="font-size: 20px; font-weight: bold;" [attr.colspan]="4">
+            {{ mainData.sendto_phone }}
+          </td>
+        </tr>
+        <tr>
+          <td style="white-space: nowrap; font-size: 13px;" align="center">
+            详细地址
+          </td>
+          <td>{{ mainData.sendto_address }}</td>
+          <td style="white-space: nowrap; font-size: 13px;" align="center">
+            收货人
+          </td>
+          <td>{{ mainData.sendto_name }}</td>
+          <td style="white-space: nowrap; font-size: 13px;" align="center">
+            运输方式
+          </td>
+          <td [attr.colspan]="2">{{ mainData.trans_method_name }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <!-- 打印模板 -->
+  <div class="print-tpl" id="print-tpl-body">
+    <table width="98%" style="font-family: '宋体'; font-size: 14px; border-top: none; border-collapse:collapse;"
+      border="1" cellspacing="0" cellpadding="3">
+      <thead>
+        <tr style="white-space: nowrap; font-size: 14px; text-align: center; font-weight: bold;">
+          <td>货品名称</td>
+          <td>规格</td>
+          <td>单位</td>
+          <td>数量</td>
+          <td>单价</td>
+          <td>金额</td>
+          <td>件数</td>
+          <td>建议批号</td>
+        </tr>
+      </thead>
+      <tbody style="font-size: 14px; line-height: 18px;">
+        <tr *ngFor="let item of dtlData">
+          <td>{{ item?.goods.name }}</td>
+          <td>{{ item?.goods.type }}</td>
+          <td align="center">{{ item?.goods.unit }}</td>
+          <td align="right">{{ item?.quantity }}</td>
+          <td align="right">{{ item?.unit_price }}</td>
+          <td align="right">{{ item?.total }}</td>
+          <td align="right">{{ item?.amount }}</td>
+          <td align="right">{{ item?.suggest_batch }}</td>
+        </tr>
+        <tr style="white-space: nowrap;">
+          <td [attr.colspan]="3">
+            <div style="display: flex;align-items: center;justify-content: space-between;padding-right: 10px;">
+              <span>总金额:{{ mainData?.total | parsefloat | n2c
+                }}<span *ngIf="mainData?.total % 1 != 0">整</span> ({{
+                mainData?.total | parsefloat
+                }})
+              </span>
+              <span>| 总折扣:{{mainData?.total_discount}}</span>
+            </div>
+          </td>
+          <td [attr.colspan]="5">
+            <span class="pr-sm">打款金额:{{ mainData.bill_amount }}</span>&nbsp;&nbsp;
+            <span class="pr-sm">打款时间:{{ mainData.bill_date }}</span>
+            <span>方式:{{ mainData.payment_type_name }}</span>
+          </td>
+        </tr>
+        <tr>
+          <td width="100">备注</td>
+          <td [attr.colspan]="5">
+            {{ mainData.memo }}
+          </td>
+          <td [attr.colspan]="2">
+            <div>是否开发票:{{ mainData.invoice_need ? '是' : '否' }}</div>
+            <div>是否票货同行:{{ mainData.invoice_follow ? '是' : '否' }}</div>
+            <div *ngIf="mainData.uf_remark == 'JSL'">JSL</div>
+          </td>
+        </tr>
+        <tr *ngIf="flowCheckerMsg">
+          <td>审批</td>
+          <td [attr.colspan]="7">{{flowCheckerMsg}}</td>
+        </tr>
+        <tr style="white-space: nowrap;">
+          <td [attr.colspan]="4">
+            <span>区域经理:{{ mainData?.creator?.name }}-{{ mainData?.dept?.name }}-{{
+              mainData.creator_parent_dept_name
+              }}</span>
+          </td>
+          <td [attr.colspan]="2">
+            <span>部门经理:{{ deptManager }}</span>
+          </td>
+          <td [attr.colspan]="2">
+            <span>营销中心:{{ marketingCenter }}</span>
+          </td>
+        </tr>
+        <tr style="white-space: nowrap;">
+          <td [attr.colspan]="4">
+            <span>额度审批:{{ edUsers }}</span>
+          </td>
+          <td [attr.colspan]="4">
+            <span>财务:{{finance}}</span>
+          </td>
+        </tr>
+        <tr style="white-space: nowrap;">
+          <td [attr.colspan]="8">
+            <span>总重量:{{ totalWeight.toFixed(4) }}kg 总体积:{{
+              totalVolume.toFixed(4)
+              }}立方米</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>

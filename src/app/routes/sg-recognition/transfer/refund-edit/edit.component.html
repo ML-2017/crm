@@ -1,0 +1,63 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增退款申请</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>代理区域</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="region" nz-input placeholder="请填写代理区域">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">操作品种</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="goods_id" [data]="goodsData" [url]="goodsDataConfig.url"
+        [checkboxTagPath]="goodsDataConfig.checkboxTagPath" [params]="goodsDataConfig.params"
+        [scroll]="goodsDataConfig.scroll" [rowClassName]="goodsDataConfig.rowClassName"
+        [modalSize]="goodsDataConfig.modalSize" [tableColumn]="goodsDataConfig.columns"
+        [showTable]="goodsDataConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>付款单位开户名</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="bank_account" nz-input placeholder="请填写付款单位开户名">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>付款单位开户行</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="bank_deposit" nz-input placeholder="请填写付款单位开户行">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>付款单位银行账号</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="bank_no" maxlength="20" nz-input placeholder="请填写付款单位银行账号">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">付款原因</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填写付款原因"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_sgRecognitionService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

@@ -1,0 +1,103 @@
+<div class="organization-page">
+  <div class="container">
+    <!-- 左侧组件架构树 -->
+    <div class="left-tree">
+      <nz-spin nzTip="加载中..." [nzSpinning]="isLoading">
+        <div class="fun-group">
+          <button nzSize="small" acl [acl-ability]="'dept.create'" nz-button nzType="primary"
+            (click)="add()">新增</button>
+          <button nzSize="small" nz-button nzType="default" (click)="getTreeData()">刷新</button>
+          <nz-popconfirm [nzTitle]="'确定要删除已选项？'" (nzOnConfirm)="batchRemove()">
+            <button nzSize="small" [disabled]="!checkBoxKeys?.length" nz-button nzType="danger"
+              nz-popconfirm>删除</button>
+          </nz-popconfirm>
+        </div>
+        <nz-tree #organizTree [nzData]="nodes" [nzSelectedKeys]="[1]" [nzCheckable]="true" [nzShowExpand]="true"
+          [nzShowLine]="true" [nzExpandAll]="true" (nzCheckBoxChange)="checkBoxChange($event)"
+          (nzClick)="activeNode($event)">
+          <ng-template #nzTreeTemplate let-node>
+            <div class="item d-inline-block" [class.active]="activedNode?.key==node.key">
+              <!--title-->
+              <span class="custom-node" draggable="false" aria-grabbed="true">
+                <span *ngIf="node?.children?.length" [class.shine-animate]="node.origin.isLoading">
+                  <i nz-icon nzType="folder" nzTheme="outline" *ngIf="!node.isExpanded" (click)="openFolder(node)"></i>
+                  <i nz-icon nzType="folder-open" nzTheme="outline" *ngIf="node.isExpanded"
+                    (click)="openFolder(node)"></i>
+                  <span class="folder-name">
+                    <span class="pr-xs">({{node.key}})</span>
+                    {{node.title}}
+                  </span>
+                </span>
+                <span *ngIf="!node?.children?.length">
+                  <i nz-icon nzType="file" nzTheme="outline"></i>
+                  <span class="folder-name">
+                    <span class="pr-xs">({{node.key}})</span>
+                    {{node.title}}
+                  </span>
+                </span>
+                <span *ngIf="node.origin.is_independent==1"><i nz-icon nzType="check" nzTheme="outline"></i></span>
+                <!-- 编辑 -->
+                <div class="operate">
+                  <span (click)="edit($event, node)" nz-tooltip nzTitle="修改">
+                    <i nz-icon nzType="edit" nzTheme="outline"></i>
+                  </span>
+                </div>
+              </span>
+            </div>
+          </ng-template>
+        </nz-tree>
+      </nz-spin>
+    </div>
+    <!-- 右侧表格 -->
+    <div class="right-table">
+      <nz-tabset [nzAnimated]="false">
+        <nz-tab nzTitle="下级部门({{currentSelectNodeData?.depts?.length}})">
+          <nz-table [nzFrontPagination]="false" nzSize="small" [nzBordered]="true"
+            [nzScroll]="{y: 'calc(100vh - 210px)'}" [nzData]="currentSelectNodeData.depts">
+            <thead>
+              <tr>
+                <th [nzWidth]="col.width" *ngFor="let col of childrenColumns">{{col.title}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of currentSelectNodeData?.depts">
+                <td *ngFor="let col of childrenColumns">{{data[col.index]}}</td>
+              </tr>
+            </tbody>
+          </nz-table>
+        </nz-tab>
+        <nz-tab nzTitle="NCC部门({{crrentNccDepts?.length}})">
+          <nz-table [nzFrontPagination]="false" nzSize="small" [nzBordered]="true"
+            [nzLoading]="nccService?.http?.loading" [nzScroll]="{y: 'calc(100vh - 210px)'}" [nzData]="crrentNccDepts">
+            <thead>
+              <tr>
+                <th [nzWidth]="col.width" *ngFor="let col of nccColumns">{{col.title}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of crrentNccDepts">
+                <td *ngFor="let col of nccColumns">{{data[col.index]}}</td>
+              </tr>
+            </tbody>
+          </nz-table>
+        </nz-tab>
+        <nz-tab nzTitle="负责区域({{currentProvinces?.length}})">
+          <nz-table [nzFrontPagination]="false" [nzShowPagination]="true" nzSize="small" [nzBordered]="true"
+            [nzLoading]="regionService?.http?.loading" [nzScroll]="{y: 'calc(100vh - 210px)'}"
+            [nzData]="currentProvinces">
+            <thead>
+              <tr>
+                <th [nzWidth]="col.width" *ngFor="let col of regionColumns">{{col.title}}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let data of currentProvinces">
+                <td *ngFor="let col of regionColumns">{{data[col.index]}}</td>
+              </tr>
+            </tbody>
+          </nz-table>
+        </nz-tab>
+      </nz-tabset>
+    </div>
+  </div>
+</div>

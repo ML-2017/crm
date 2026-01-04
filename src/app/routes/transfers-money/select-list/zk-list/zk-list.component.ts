@@ -1,0 +1,143 @@
+import { Component, OnInit, Injector } from '@angular/core';
+import { STColumn, STChange } from '@delon/abc';
+import { SFSchema } from '@delon/form';
+import { uniqBy, remove, merge } from 'lodash';
+import { TableBasis } from '../../../table-basis';
+import { TransfersService } from '../../../../service/transfers.service';
+
+@Component({
+  selector: 'app-transfers-money-select-list-zk-list',
+  templateUrl: './zk-list.component.html',
+})
+export class TransfersMoneySelectListZkListComponent extends TableBasis implements OnInit {
+  url: string = '/transfer/zk_payment_select';
+  data: any[] = [];
+
+  searchSchema: SFSchema = {
+    properties: {
+      id: {
+        type: 'string',
+        title: '行号',
+        ui: {
+          placeholder: '请输入行号',
+        },
+      },
+      // customer_name: {
+      //   type: 'string',
+      //   title: '业务员',
+      //   ui: {
+      //     placeholder: '请输入业务员名称',
+      //   },
+      // },
+      // company_name: {
+      //   type: 'string',
+      //   title: '客户',
+      //   ui: {
+      //     placeholder: '请输入客户名称',
+      //   },
+      // },
+      date_from: {
+        type: 'string',
+        title: '开始日期',
+        ui: { widget: 'date', end: 'date_to', format: 'YYYY-MM-DD' },
+      },
+      date_to: {
+        type: 'string',
+        title: '结束日期',
+        ui: { widget: 'date', format: 'YYYY-MM-DD' }
+      },
+    }
+  };
+
+  columns: STColumn[] = [
+    { title: 'ID', index: 'id', type: 'checkbox', fixed: 'left' },
+    { title: 'ID', index: 'id', fixed: 'left', sort: {default: 'descend'} },
+    { title: '款项类型', index: 'ckxtype_name' },
+    { title: '到款方式', index: 'dk_type_name' },
+    { title: '转款类型', index: 'req_type_name' },
+    { title: '申请日期', index: 'created_at', type: 'date', dateFormat: 'YYYY-MM-DD' },
+    { title: '单位', index: 'delivery_company.name', render: 'delivery_company' },
+    { title: '区域经理', index: 'manager.name', render: 'manager' },
+    { title: '部门', index: 'dept.name', render: 'dept' },
+    { title: '金额', index: 'amount' },
+  ];
+
+  constructor(private _injector: Injector,
+    private _transfersService: TransfersService) {
+    super(_injector);
+  }
+
+  ngOnInit(): void {
+    this.STConfig.scroll = {};
+    this.STConfig.page = {front: true};
+    this.STConfig.loading = true;
+    this.getLists();
+  }
+
+  /**
+   * 列表查询
+   * @param {any} params
+   */
+  getLists(params?: any): void {
+    this._transfersService.zkPaymentSelect(merge({}, this.getParams(), params)).subscribe((res) => {
+      this.STConfig.loading = false;
+      if (res.code === 0) {
+        this.data = res.data;
+      }
+    });
+  }
+
+  /**
+   * 列表查询
+   * @param {any} values
+   * @returns {void}
+   */
+  search(value: any): void {
+    this.getLists(value);
+  }
+
+  /**
+   * 设置选中项
+   * @returns {void}
+   */
+  setCheckedItem(): void {
+    this.st._data.forEach((item) => {
+      if (this.selectedRows.filter(v => v).map(m => m.id).includes(item.id)) {
+        item.checked = true;
+      }
+    });
+  }
+
+  /**
+   * 删除指定选中项
+   * @param {any} item
+   * @returns {void}
+   */
+  removeCheckedItem(item: any): void {
+    remove(this.selectedRows, (o) => {
+      return o.id == item.id;
+    });
+    this.st.load(this.st.pi);
+  }
+
+  /**
+   * checkbox变化时回调，参数为当前所选清单
+   * @param {Object} list
+   */
+  checkboxChange(list: STChange): void {
+    if (list.type === 'checkbox') {
+      this.selectedRows = uniqBy(this.selectedRows.concat(list.checkbox), (o) => {
+        return o.id;
+      });
+      // 移除未勾选项
+      this.st._data.filter(v => !v.checked).forEach((item) => {
+        if (this.selectedRows.map(m => m.id).includes(item.id)) {
+          remove(this.selectedRows, (v) => {
+            return v.id == item.id;
+          });
+        }
+      });
+    }
+    this.setCheckedItem();
+  }
+}

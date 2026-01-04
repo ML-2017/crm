@@ -1,0 +1,91 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">抵扣票折</div>
+</div>
+<!-- 标签页 -->
+<nz-tabset>
+  <nz-tab *ngFor="let tab of tabs" [nzTitle]="tabTitle" (nzSelect)="tabReset(tab)">
+    <div class="flex mb20">
+      <input class="ml-sm mr-sm" [ngStyle]="{ width: '200px' }" nz-input placeholder="请输入终端名称"
+        [(ngModel)]="params.terminal_name" />
+      <nz-range-picker [ngStyle]="{ width: '220px' }" [nzAllowClear]="true" [(ngModel)]="dateRange"
+        (ngModelChange)="onChangeDate($event)"></nz-range-picker>
+      <button class="ml-sm" nz-button nzType="primary" (click)="tabSearchFrom(tab)">搜索</button>
+      <button class="ml-sm" nz-button nzType="default" (click)="tabReset(tab)">重置</button>
+    </div>
+    <div style="height: 470px; overflow: auto;" *ngIf="tab == 'bargain'">
+      <st #st size="small" [loading]="STConfig.loading" [page]="{ front: true, size: 10, show: true }" [bordered]="true"
+        [data]="bargainDiscountData" [columns]="sale_columns" (change)="bargainChange($event)">
+        <!-- 商业名称 -->
+        <ng-template st-row="company" let-item>
+          <span class="gray-400 mr-sm">{{item?.ticket_discount_ledger?.company?.id}}</span>
+          <ellipsis length="10" tooltip>{{item?.ticket_discount_ledger?.company?.name}}</ellipsis>
+        </ng-template>
+        <!-- 货品 -->
+        <ng-template st-row="goods" let-item>
+          <span class="gray-400 pr-xs">{{item?.ticket_discount_ledger?.goods?.id}}</span>
+          <ellipsis length="10" tooltip>{{item?.ticket_discount_ledger?.goods?.name}}</ellipsis>
+          <ellipsis length="10" tooltip>/{{item?.ticket_discount_ledger?.goods?.type}}</ellipsis>
+        </ng-template>
+        <!-- 终端 -->
+        <ng-template st-row="terminal" let-item>
+          <span class="gray-400 mr-sm ml-sm">{{item?.terminal?.id}}</span>
+          <ellipsis length="10" tooltip>{{item?.terminal?.name}}</ellipsis>
+        </ng-template>
+        <!-- 本次抵扣 -->
+        <ng-template st-row="now_deduct_amount" let-item>
+          <fs-single-edit style="width: 100px;" #single class="d-inline-block"
+            (onchange)="nowDeductAmountChange($event, item, single, 'bargain')" type="number"
+            [value]="item.now_deduct_amount"></fs-single-edit>
+        </ng-template>
+      </st>
+    </div>
+    <div style="height: 470px; overflow: auto;" *ngIf="tab == 'compensation'">
+      <st #st size="small" [loading]="STConfig.loading" [page]="{ front: true, size: 10, show: true }" [bordered]="true"
+        [data]="compensationReservationData" [columns]="hospital_columns" (change)="compensationChange($event)">
+        <!-- 商业名称 -->
+        <ng-template st-row="company" let-item>
+          <span class="gray-400 mr-sm">{{item?.ticket_discount_ledger?.company?.id}}</span>
+          <ellipsis length="10" tooltip>{{item?.ticket_discount_ledger?.company?.name}}</ellipsis>
+        </ng-template>
+        <!-- 货品 -->
+        <ng-template st-row="goods" let-item>
+          <span class="gray-400 pr-xs">{{item?.ticket_discount_ledger?.goods?.id}}</span>
+          <ellipsis length="10" tooltip>{{item?.ticket_discount_ledger?.goods?.name}}</ellipsis>
+          <ellipsis length="10" tooltip>/{{item?.ticket_discount_ledger?.goods?.type}}</ellipsis>
+        </ng-template>
+        <!-- 终端 -->
+        <ng-template st-row="terminal" let-item>
+          <span class="gray-400 mr-sm ml-sm">{{item?.terminal?.id}}</span>
+          <ellipsis length="10" tooltip>{{item?.terminal?.name}}</ellipsis>
+        </ng-template>
+        <!-- 本次抵扣 -->
+        <ng-template st-row="now_deduct_amount" let-item>
+          <fs-single-edit style="width: 100px;" #single class="d-inline-block"
+            (onchange)="nowDeductAmountChange($event, item, single, 'compensation')" type="number"
+            [value]="item.now_deduct_amount"></fs-single-edit>
+        </ng-template>
+      </st>
+    </div>
+    <ng-template #tabTitle>
+      {{ tab == 'bargain' ? '二次议价' : '库存补差' }}
+      <span *ngIf="tab == 'bargain'">({{ bargainCount }})</span>
+      <span *ngIf="tab == 'compensation'">({{ compensationCount }})</span>
+    </ng-template>
+  </nz-tab>
+</nz-tabset>
+<!-- 脚 -->
+<div class="modal-footer flex m-justify-content-between">
+  <div class="flex">
+    二次议价抵扣：<b class="blue mr-md">{{bargainAmount}}（元）</b>
+    库存补差抵扣：<b class="blue mr-md">{{compensationAmount}}（元）</b>
+    总计：<b class="red mr-md">{{totalAmount}}（元）</b>
+  </div>
+  <div>
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button nz-button type="submit" [disabled]="!isChecked()" [nzLoading]="loadingBtn" nzType="primary"
+      (click)="submit()">
+      保存
+    </button>
+  </div>
+</div>

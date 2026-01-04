@@ -1,0 +1,93 @@
+@import url("../../../../styles/view.less");
+::ng-deep {
+    .header {
+        .title {
+            .prev,
+            .next {
+                background: @white;
+                padding: 3px 8px;
+                border: solid 1px @gray-200;
+                box-shadow: 0 1px 1px rgba(225,225,225,.8);
+                font-size: @font-size-base - 1;
+                border-radius: @radiusSmall - 2;
+                cursor: pointer;
+                font-weight: normal;
+                margin: 0 3px;
+                &:hover {
+                    color: @blue;
+                }
+            }
+        }
+    }
+    .ant-table-default .ant-table .ant-table-body>table>thead>tr>th,
+    .ant-table-default .ant-table .ant-table-body>table>tbody>tr>td {
+        display: table-cell!important;
+    }
+
+    .type-tag {
+      color: #ffffff;
+      i {
+        font-style: normal; font-size: 10px; margin-left: 6px; border-radius: 4px; padding: 1px 3px;
+        &.back {
+          background: #f5222d;
+        }
+        &.repair {
+          background: #008dde;
+        }
+        &.barter {
+          background: #ff9000;
+        }
+      }
+    }
+}
+
+.titleGroup {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.basic-edit {
+    float: right;
+    padding: 0 10px;
+    cursor: pointer;
+    &:hover {
+        color: @blue;
+    }
+}
+.basic-info {
+    padding-bottom: 10px!important;
+    .check-btn {
+        margin-top: 30px;
+        text-align: right;
+        border-top: solid 1px @gray-100;
+        padding-top: 15px;
+    }
+    ::ng-deep {
+        .check-signet {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+    }
+}
+.dtl,
+.check-flow,
+.creator,
+.updater {
+    &:empty {
+        padding: 0;
+        display: none;
+        border-bottom: none;
+    }
+    padding: 15px 0;
+    border-bottom: solid 1px @gray-100;
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+}
+.insufficient{
+    border: 1px solid red;
+    border-radius: 15%;
+    padding: 1px 3px;
+}

@@ -1,0 +1,90 @@
+<div class="print-wraper">
+    <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+        <ng-template #message>
+            未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar" target="_blank">Lodop插件</a>后刷新页面
+        </ng-template>
+    </nz-alert>
+    <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+        <ng-template #checkedLodop>
+            <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境, 请稍后...
+        </ng-template>
+    </nz-alert>
+    
+    <!-- 打印区 -->
+    <div *ngIf="!error && isLoadLodop" class="print">
+        <div class="fun-bar" *ngIf="data.length > 0; else elseBlock">
+            <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)">打印预览</button>
+            <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()">直接打印</button>
+            <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+                <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+            </nz-select>
+        </div>
+        <ng-template #elseBlock>
+            <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+            <div class="text-center red" *ngIf="!loading">{{data.length === 0 ? '没有可打印的数据' : ''}}</div>
+        </ng-template>
+    </div>
+    <!-- 打印记录列表 -->
+    <div class="print-history">
+        <st #print_st [data]="printUrl" size="small" [req]="{params: printParams}" [res]="{reName:{list: 'data',  total: 'count'}}" [columns]="printColumns"></st>
+    </div>
+</div>
+<style type="text/css">
+    .print-tpl { display: none; }
+</style>
+<div class="print-tpl" id="print-tpl-head">
+    <table align="center" style="font-family: '黑体'; border: none; border-collapse:collapse;" border='1' cellspacing="0" cellpadding="3">
+        <tbody>
+            <tr>
+                <td align="center" style="border: none; font-size: 26px; padding: 20px 0 44px 0;">
+                    <b>{{extraData?.main?.dept_name}} {{extraData?.main?.year}} 年 {{extraData?.main?.month}} 月费用明细表</b>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<!-- 打印模板 -->
+<div class="print-tpl" id="print-tpl-body">
+    <table style="font-family: '黑体'; font-size: 14px; border-top: none; border-collapse:collapse;" border='1' cellspacing="0" cellpadding="6">
+        <thead>
+            <tr style="white-space: nowrap; font-size: 15px; text-align: center; font-weight: bold;">
+                <td width="20%" bgcolor="#dddddd">项目</td>
+                <td width="15%" bgcolor="#dddddd">公司承担费用</td>
+                <td width="15%" bgcolor="#dddddd">事业部承担费用</td>
+                <td width="15" bgcolor="#dddddd">费用承担情况</td>
+                <td width="35%" bgcolor="#dddddd">备注</td>
+            </tr>
+        </thead>
+        <tbody style="font-size: 14px;">
+            <tr *ngFor="let item of extraData?.dtl">
+                <td>{{item?.type_name}}</td>
+                <td align="right">{{item?.company_fee | formatCash}}</td>
+                <td align="right">{{item?.dept_fee | formatCash}}</td>
+                <td>{{item?.fee_memo}}</td>
+                <td style="white-space: pre-wrap;" [innerHTML]="item?.remark"></td>
+            </tr>
+            <tr>
+                <td>合计</td>
+                <td align="right">{{sumTotal(extraData?.dtl, 'company_fee') | formatCash}}</td>
+                <td align="right">{{sumTotal(extraData?.dtl, 'dept_fee') | formatCash}}</td>
+                <td></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td [attr.colspan]="5">
+                    备注：{{extraData?.main?.remark}}
+                </td>
+            </tr>
+            <!-- footer -->
+            <tr><td [attr.colspan]="5" style="border: none;"></td></tr>
+            <tr>
+                <td style="border: none; padding: 20px 0px;" [attr.colspan]="3">制表：{{extraData?.main?.creator?.name}}</td>
+                <td style="border: none; padding: 20px 0px;" [attr.colspan]="2">工资审核：</td>
+            </tr>
+            <tr>
+                <td style="border: none;" [attr.colspan]="3">费用审核：</td>
+                <td style="border: none;" [attr.colspan]="2">五险一金审核：</td>
+            </tr>
+        </tbody>
+    </table>
+</div>

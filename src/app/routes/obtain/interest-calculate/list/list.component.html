@@ -1,0 +1,38 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" style="left: 244px"
+    [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search [isAdvancedSearch]="false" class="d-inline-block" [debounce]="ISConfig.debounce"
+        [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"></fs-input-search>
+      <nz-select [(ngModel)]="filterSysCompanyId" class="pl-sm" [nzDropdownMatchSelectWidth]="false"
+        [ngStyle]="{width: '80px'}" nzPlaceHolder="请选择所属公司" (ngModelChange)="sysCompanyChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of sysCompanyOptions"></nz-option>
+      </nz-select>
+      <nz-select [(ngModel)]="uploadYear" class="pl-sm" [nzDropdownMatchSelectWidth]="false"
+        [ngStyle]="{width: '100px'}" nzPlaceHolder="请选择年份" (ngModelChange)="yearChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of uploadYearOptions"></nz-option>
+      </nz-select>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [multiSort]="STConfig.multiSort" [scroll]="STConfig.scroll"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+    </st>
+  </nz-card>
+</div>

@@ -1,0 +1,130 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>窜货方</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>货品名称</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="goods_id" [data]="goodsData" [url]="goodsDataConfig.url"
+        [checkboxTagPath]="goodsDataConfig.checkboxTagPath" [params]="goodsDataConfig.params"
+        [scroll]="goodsDataConfig.scroll" [rowClassName]="goodsDataConfig.rowClassName"
+        [modalSize]="goodsDataConfig.modalSize" [tableColumn]="goodsDataConfig.columns"
+        [showTable]="goodsDataConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>批号</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="batch_no" nz-input placeholder="请填写批号">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>箱码</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="s_batch_no" nz-input placeholder="请填写箱码">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>盒码</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="box_code" nz-input placeholder="请填写盒码">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">曾经处理</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <nz-select formControlName="is_handle_once" nzPlaceHolder="请选择曾经处理">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of yesornoOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">曾经处理结果</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="handle_once_result" nz-input placeholder="请填写曾经处理结果">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>发货单号</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="sale_request_id" [data]="saleRequestData" [url]="saleRequestoodsConfig.url"
+        [checkboxTagPath]="saleRequestoodsConfig.checkboxTagPath" [params]="saleRequestoodsConfig.params"
+        [filter_name]="saleRequestoodsConfig.filterName" [scroll]="saleRequestoodsConfig.scroll"
+        [rowClassName]="saleRequestoodsConfig.rowClassName" [modalSize]="saleRequestoodsConfig.modalSize"
+        [tableColumn]="saleRequestoodsConfig.columns" [showTable]="saleRequestoodsConfig.showTable"
+        (selectChange)="saleRequestChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>发货日期</nz-form-label>
+    <nz-form-control [nzSpan]="17" nzErrorTip="必填项">
+      <nz-date-picker formControlName="ddate" nzPlaceHolder="请选择发货日期">
+      </nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>JS价</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="deal_price" nz-input placeholder="请填写JS价">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货部门</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <nz-tree-select [nzDropdownStyle]="{'overflow-y': 'auto', 'max-height': '60vh'}" nzShowSearch nzAllowClear
+        style="width: 250px" formControlName="dept_id" nzPlaceHolder="请选择部门" [nzDefaultExpandAll]="true"
+        [nzNodes]="deptOptions"></nz-tree-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货区域经理</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="user_id" [data]="userData" [url]="userConfig.url" [params]="userConfig.params"
+        [modalSize]="userConfig.modalSize" [tableColumn]="userConfig.columns"
+        [showTable]="userConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货业务员</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="customer_id" [data]="customerData" [url]="userConfig.url"
+        [params]="userConfig.params" [modalSize]="userConfig.modalSize" [tableColumn]="userConfig.columns"
+        [showTable]="userConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货商业公司</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="delivery_company_id" [data]="deliveryCompanyData" [url]="companyConfig.url"
+        [params]="companyConfig.params" [rowClassName]="companyConfig.rowClassName"
+        [modalSize]="companyConfig.modalSize" [tableColumn]="companyConfig.columns" [showTable]=""></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货协议区域</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="area" nz-input placeholder="请填写窜货协议区域">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">窜货近半年内月均销售(盒)</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="sales_month" nz-input placeholder="请填写窜货近半年内月均销售(盒)">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_fleeingGoodsService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

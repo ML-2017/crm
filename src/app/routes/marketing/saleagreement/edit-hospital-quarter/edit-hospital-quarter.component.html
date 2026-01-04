@@ -1,0 +1,34 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>编辑</span>
+  </div>
+</div>
+<form class="agreement-edit-wrap" *ngIf="id" nz-form [formGroup]="validateForm" (ngSubmit)="sumbit(validateForm.value)">
+  <!-- 医院季度开发任务 -->
+  <nz-divider nzOrientation="left" nzText="医院季度开发任务"></nz-divider>
+  <div formArrayName="agreement_h_season_tasks">
+    <div *ngFor="let h_season of hSeasonArray.controls; let j = index">
+      <nz-form-item [formGroupName]="j">
+        <nz-form-label [nzSpan]="6">{{h_season.value.hospital_level | chinesNum}}级医院</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <div nz-row [nzGutter]="16">
+            <div nz-col nzSpan="6"><input type="text" formControlName="s1" nz-input placeholder="1季度" />
+            </div>
+            <div nz-col nzSpan="6"><input type="text" formControlName="s2" nz-input placeholder="2季度" />
+            </div>
+            <div nz-col nzSpan="6"><input type="text" formControlName="s3" nz-input placeholder="3季度" />
+            </div>
+            <div nz-col nzSpan="6"><input type="text" formControlName="s4" nz-input placeholder="4季度" />
+            </div>
+          </div>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </div>
+
+  <div class="submit-buttons">
+    <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+      [nzLoading]="_saleagreementService.http.loading">保存</button>
+    <button nz-button (click)="resetForm($event)">重置</button>
+  </div>
+</form>

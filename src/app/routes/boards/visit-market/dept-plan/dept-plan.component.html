@@ -1,0 +1,53 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>各部门计划拜访达成率</span>
+  </div>
+  <div class="container">
+    <ul class="list" #list>
+      <li class="bg_0c1532">
+        <div class="w18">部门名称</div>
+        <div>当日计划提报人数/总人数</div>
+        <div>当日计划量</div>
+        <div>当日完成量</div>
+        <div>当日达成率</div>
+        <div>当月计划量</div>
+        <div>当月完成量</div>
+        <div>当月达成率</div>
+        <div class="w18">当月累计计划数</div>
+        <div class="w18">当月累计完成率</div>
+      </li>
+      <li *ngFor="let item of dataList">
+        <div class="color_64d1dd w18">{{item.big_dept}}</div>
+        <div
+          [class]="item.today_total_num>100?'text-green ft19':item.today_total_num<50?'text_ff3861 ft19':'color_64d1dd ft19'">
+          {{item.today_total_num}}/{{item.total_num}}</div>
+        <div
+          [class]="item.today_count>100?'text-green ft19':item.today_count<50?'text_ff3861 ft19':'color_64d1dd ft19'">
+          {{item.today_count}}</div>
+        <div
+          [class]="item.today_visited_count>100?'text-green ft19':item.today_visited_count<50?'text_ff3861 ft19':'color_64d1dd ft19'">
+          {{item.today_visited_count}}</div>
+        <div
+          [class]="item.today_completed_rate>100?'text-green ft19':item.today_completed_rate<50?'text_ff3861 ft19':'color_64d1dd ft19'">
+          {{item.today_completed_rate}}%</div>
+        <div
+          [class]="item.this_month_count>100?'text-green ft19':item.this_month_count<50?'text_ff3861 ft19':'color_64d1dd ft19'">
+          {{item.this_month_count}}</div>
+        <div
+          [class]="item.this_month_visited_count>100?'text-green ft19':item.this_month_visited_count<50?'text_ff3861 ft19':'color_64d1dd ft19'">
+          {{item.this_month_visited_count}}</div>
+        <div
+          [class]="item.this_month_completed_rate>100?'text-green ft19':item.this_month_completed_rate<50?'text_ff3861 ft19':'color_64d1dd ft19'">
+          {{item.this_month_completed_rate}}%</div>
+        <div
+          [class]="item.this_month_intended_visited_count>100?'text-green ft19 w18':item.this_month_intended_visited_count<50?'text_ff3861 ft19 w18':'color_64d1dd ft19 w18'">
+          {{item.this_month_intended_visited_count}}</div>
+        <div
+          [class]="item.this_month_accumulated_completed_rate>100?'text-green ft19 w18':item.this_month_accumulated_completed_rate<50?'text_ff3861 ft19 w18':'color_64d1dd ft19 w18'">
+          {{item.this_month_accumulated_completed_rate}}%</div>
+      </li>
+    </ul>
+  </div>
+</div>

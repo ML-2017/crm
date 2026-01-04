@@ -1,0 +1,149 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i>医院协访 #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [loading]="!i" (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div style="padding:20px" class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>
+            <nz-divider nzOrientation="left" [nzText]="baseDivider1"></nz-divider>
+            <ng-template #baseDivider1>
+              <i nz-icon nzType="profile" theme="outline"></i>
+              基础信息
+            </ng-template>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <ng-template sv-row="creator_name" let-item>
+              <span class="p-xs">{{ item?.creator_id}}</span>
+              <span>{{ item?.creator_name }}</span>
+            </ng-template>
+            <ng-template sv-row="academic_specialist_name" let-item>
+              <span class="gray-400 mr-sm">{{item?.academic_specialist_id>0?item?.academic_specialist_id:''}}</span>
+              <span>{{ item?.academic_specialist_name }}</span>
+            </ng-template>
+            <ng-template sv-row="is_apply_material" let-item>
+              <span>{{ item?.is_apply_material&&item?.is_apply_material==1?'是':'否' }}</span>
+            </ng-template>
+            <ng-template sv-row="is_summary_material" let-item>
+              <span>{{ item?.is_summary_material&&item?.is_summary_material==1?'是':'否' }}</span>
+            </ng-template>
+          </fs-sv>
+          <sv-title></sv-title>
+          <nz-divider nzOrientation="left" [nzText]="baseDivider2"></nz-divider>
+          <ng-template #baseDivider2>
+            <i nz-icon nzType="profile" theme="outline"></i>
+            协访详情
+          </ng-template>
+          <fs-sv [columns]="agreementColumns" [data]="i">
+            <ng-template sv-row="hospital_department_list" let-item>
+              <span *ngFor="let item of item.hospital_department_list">{{ item?.dept_name }} </span>
+            </ng-template>
+            <ng-template sv-row="goods_list" let-item>
+              <span *ngFor="let item of item.goods_list">{{ item?.name }} </span>
+            </ng-template>
+            <ng-template sv-row="collaborative_target" let-item>
+              <div style="width: 300px;">
+                <ellipsis lines="2" tooltip>{{item.collaborative_target}}</ellipsis>
+              </div>
+            </ng-template>
+          </fs-sv>
+          <sv-title></sv-title>
+          <nz-divider nzOrientation="left" [nzText]="baseDivider3"></nz-divider>
+          <ng-template #baseDivider3>
+            <i nz-icon nzType="profile" theme="outline"></i>
+            协访总结
+          </ng-template>
+          <fs-sv [columns]="summarizeColumns" [data]="i">
+            <ng-template sv-row="prescription_department" let-item>
+              <span *ngFor="let item of item?.prescription_department">{{ item?.dept_name }}　</span>
+            </ng-template>
+            <ng-template sv-row="prescription_doctor" let-item>
+              <span *ngFor="let item of item?.prescription_doctor">{{ item?.doctor_name }}　</span>
+            </ng-template>
+            <ng-template sv-row="undeveloped_department" let-item>
+              <span *ngFor="let item of item?.undeveloped_department">{{ item?.dept_name }}　</span>
+            </ng-template>
+            <ng-template sv-row="target_department" let-item>
+              <span *ngFor="let item of item?.target_department">{{ item?.dept_name }}　</span>
+            </ng-template>
+            <ng-template sv-row="target_doctor" let-item>
+              <span *ngFor="let item of item?.target_doctor">{{ item?.doctor_name }}　</span>
+            </ng-template>
+            <ng-template sv-row="next_plan" let-item>
+              <div style="width: 300px;">
+                <ellipsis lines="2" tooltip>{{item.next_plan}}</ellipsis>
+              </div>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--tab-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction"
+        [(nzSelectedIndex)]="tabSelectedIdx">
+        <nz-tab nzTitle="领料信息">
+          <div class="head" *ngIf="i?._auth?.edit">
+            <div class="btn-group mb-sm">
+              <button class="ml-sm" nz-button nzType="primary" nzSize="small" (click)="addMaterial('1')">新增</button>
+            </div>
+          </div>
+          <st #st [data]="applyMaterialData" [columns]="materialColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)"></st>
+        </nz-tab>
+        <nz-tab nzTitle="补领料信息">
+          <div class="head" *ngIf="i?._auth?.summarise">
+            <div class="btn-group mb-sm">
+              <button class="ml-sm" nz-button nzType="primary" nzSize="small" (click)="addMaterial('2')">新增</button>
+            </div>
+          </div>
+          <st #st [data]="summaryMaterialData" [columns]="materialSummaryColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)"></st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction>
+        <div class="btn-group">
+          <nz-popconfirm [nzTitle]="'确定要申请提交OA吗？'" (nzOnConfirm)="submitOaExamine()">
+            <button [disabled]="!i?._auth?.audit" nz-button class="ml-sm" nzSize="small" nzType="default" nz-popconfirm>
+              申请提交OA
+            </button>
+          </nz-popconfirm>
+          <button [disabled]="!i?._auth?.conclusion" nz-button class="ml-sm" nzSize="small" nzType="default"
+            (click)="summariseHospital()">
+            协访总结
+          </button>
+          <nz-popconfirm [nzTitle]="'确定要总结提交OA吗？'" (nzOnConfirm)="submitOaSummary()">
+            <button [disabled]="!i?._auth?.summarise" nz-button class="ml-sm" nzSize="small" nzType="default"
+              nz-popconfirm>
+              总结提交OA
+            </button>
+          </nz-popconfirm>
+        </div>
+      </ng-template>
+      <!-- 占位符 -->
+      <div class="page-seat"></div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

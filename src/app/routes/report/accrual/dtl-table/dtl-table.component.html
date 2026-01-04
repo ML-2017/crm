@@ -1,0 +1,50 @@
+<div class="mb-sm" nz-row nzType="flex" nzJustify="end">
+  <button nz-button nzType="primary" [nzLoading]="isLoadingOne" (click)="rebuildData()">
+    重新生成
+  </button>
+  <button
+    nz-button
+    down-file
+    nzType="primary"
+    [file-name]="title"
+    [http-url]="exportUrl"
+  >
+    导出
+  </button>
+</div>
+<nz-table
+  #table
+  nzShowSizeChanger
+  [style.display]="tableData ? '' : 'none'"
+  [(nzData)]="tableData"
+  nzBordered
+  [nzLoading]="isLoading"
+  [nzScroll]="{ x: '840px' }"
+  [nzSize]="'small'"
+  [nzShowTotal]="totalTpl"
+>
+  <thead>
+    <tr>
+      <th *ngFor="let column of tableColumn">
+        {{ column }}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- <tr [ngClass]="i%2 ? 'even' : ''" *ngFor="let item of table.data let i = index"> -->
+    <tr
+      [ngClass]="
+        rowClassName ? rowClassName(item, i) : defaultRowClassName(item, i)
+      "
+      *ngFor="let item of table.data; let i = index"
+    >
+      <td *ngFor="let col of item">
+        {{ col }}
+      </td>
+    </tr>
+  </tbody>
+  <ng-template #totalTpl let-range="range" let-total
+    >总共<b>{{ total }}</b
+    >条</ng-template
+  >
+</nz-table>

@@ -1,0 +1,65 @@
+<div class="list-wrap">
+  <nz-card class="main-list" [nzBordered]="isCardBordered">
+    <div class="fun-bar">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'searchCustomerManagement')"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <div class="ml-sm fun-group">
+        <button acl [acl-ability]="'promoterCmaf.add'" nz-button nzType="primary" (click)="add()">
+          新增
+        </button>
+        <span acl [acl-ability]="'promoterCmaf.delete'" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?"
+          (nzOnConfirm)="remove()">
+          <button [disabled]="!selectedRows.length" nz-button nzType="danger">
+            删除
+          </button>
+        </span>
+        <span class="point">
+          已选择
+          <strong class="text-primary">{{ selectedRows.length }}</strong>
+          项
+          <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+        </span>
+        <nz-button-group class="pl-sm">
+          <button acl [acl-ability]="'promoterCmaf.add'" nz-button (click)="importFile()">
+            导入
+          </button>
+        </nz-button-group>
+      </div>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="favor" let-item>
+        <span class="cursor" (click)="favor(item.id)">
+          <i nz-popover [nzContent]="item.favor ? '已加入客户' : '未加入客户'" nz-icon nzType="heart"
+            [ngClass]="item.favor ? 'green' : ''" [theme]="item.favor ? 'fill' : 'outline'"></i>
+        </span>
+      </ng-template>
+      <ng-template st-row="formal" let-item>
+        <span class="pr-xs" *ngFor="let data of item.salesmans">{{
+          data?.sys_company?.name
+          }}</span>
+      </ng-template>
+      <!-- ERP业务员 -->
+      <ng-template st-row="uf_name" let-item>
+        <span class="gray-400 pr-sm">{{ item?.uf_code }}</span>
+        <span>{{ item?.uf_name }}</span>
+      </ng-template>
+      <!-- 状态 -->
+      <ng-template st-row="status" let-item>
+        <!-- [nzDisabled]="!item._auth.edit" -->
+        <nz-switch [ngModel]="!!item.status" (ngModelChange)="statusChange($event, item)" nzCheckedChildren="启用"
+          nzUnCheckedChildren="停用" [nzLoading]="item.loading"></nz-switch>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="remarks" let-item>
+        <ellipsis length="20" tooltip>{{item?.remarks }}</ellipsis>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

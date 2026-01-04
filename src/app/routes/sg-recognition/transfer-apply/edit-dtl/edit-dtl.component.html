@@ -1,0 +1,84 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">新增细单</div>
+</div>
+<!-- 标签页 -->
+<nz-tabset (nzSelectChange)="tabsChange($event)">
+  <nz-tab *ngFor="let tab of tabs" [nzTitle]="tabTitle">
+    <div style="display: flex;margin-bottom: 20px;">
+      <input style="width: 160px;" nz-input placeholder="请输入关键字搜索" [(ngModel)]="this.params.keyword" />
+      <button class="ml-sm" nz-button nzType="primary" (click)="searchFrom(tab)">搜索</button>
+      <button class="ml-sm" nz-button nzType="default" (click)="searchReset(tab)">重置</button>
+    </div>
+    <div *ngIf="tab == 'SG认款'">
+      <st size="small" [loading]="loading" [bordered]="true" [ps]="10" [data]="rk" [columns]="rk_columns"
+        (change)="rkChange($event)">
+        <ng-template st-row="payer" let-item>
+          <span class="pr-xs gray-400">{{ item?.payment?.payer_id }}</span>
+          <span>{{ item?.payment?.payer?.name }}</span>
+        </ng-template>
+        <ng-template st-row="operator" let-item>
+          <span class="pr-xs gray-400">{{ item?.operator?.id }}</span>
+          <span>{{ item?.operator?.name }}</span>
+        </ng-template>
+        <!-- 区域经理 -->
+        <ng-template st-row="manager" let-item>
+          <span class="pr-xs gray-400">{{ item.manager_id }}</span>
+          <span>{{ item?.manager?.name }}</span>
+        </ng-template>
+        <!-- 部门 -->
+        <ng-template st-row="dept" let-item>
+          <span class="pr-xs gray-400">{{ item.dept_id }}</span>
+          <span>{{ item?.dept?.name }}</span>
+        </ng-template>
+      </st>
+    </div>
+    <div *ngIf="tab == 'SG期初'">
+      <st size="small" [loading]="loading" [bordered]="true" [ps]="100" [page]="{ show: false }" [data]="qc"
+        [columns]="qc_columns" [body]="bodyTpl" (change)="qcChange($event)">
+        <ng-template st-row="payer" let-item>
+          <span class="pr-xs gray-400">{{ item.payer_id }}</span>
+          <span>{{ item?.payer?.name }}</span>
+        </ng-template>
+        <ng-template st-row="dept" let-item>
+          <span class="pr-xs gray-400">{{ item?.dept?.id }}</span>
+          <span>{{ item?.dept?.name }}</span>
+        </ng-template>
+      </st>
+    </div>
+    <div *ngIf="tab == 'SG转款'">
+      <st size="small" [loading]="loading" [bordered]="true" [ps]="100" [page]="{ show: false }" [data]="zk"
+        [columns]="zk_columns" [body]="bodyTpl" (change)="zkChange($event)">
+        <!-- 区域经理 -->
+        <ng-template st-row="manager" let-item>
+          <span class="pr-xs gray-400">{{ item.manager_id }}</span>
+          <span>{{ item?.manager?.name }}</span>
+        </ng-template>
+        <!-- 部门 -->
+        <ng-template st-row="dept" let-item>
+          <span class="pr-xs gray-400">{{ item.dept_id }}</span>
+          <span>{{ item?.dept?.name }}</span>
+        </ng-template>
+        <!-- 单位 -->
+        <ng-template st-row="delivery_company" let-item>
+          <span class="pr-xs gray-400">{{ item.delivery_company_id }}</span>
+          <span>{{ item?.delivery_company?.name }}</span>
+        </ng-template>
+      </st>
+    </div>
+    <ng-template #tabTitle>
+      {{ tab }}
+      <span *ngIf="tab == 'SG认款'">({{ rk.length }})</span>
+      <span *ngIf="tab == 'SG期初'">({{ qc.length }})</span>
+      <span *ngIf="tab == 'SG转款'">({{ zk.length }})</span>
+    </ng-template>
+  </nz-tab>
+</nz-tabset>
+<!-- 脚 -->
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button type="submit" [disabled]="!isChecked()" [nzLoading]="loadingBtn" nzType="primary"
+    (click)="submit()">
+    保存
+  </button>
+</div>

@@ -1,0 +1,28 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>Top10省份排行</span>
+  </div>
+  <!-- 省份列表 -->
+  <div class="province-list" #provinceList>
+    <div class="item" *ngFor="let item of provinceData; let i = index">
+      <div [ngClass]="item.no == 1 ? 'icon active' : 'icon'">{{item.no}}</div>
+      <div class="name">{{item.name}}</div>
+      <div class="percent">
+        <div class="amount">
+          <div class="bar">
+            <div class="inner-bar" [ngStyle]="{width: item.amount.percent + '%'}"></div>
+          </div>
+          <span class="value">{{item.amount.value}}({{item.amount.unit}})</span>
+        </div>
+        <div class="point">
+          <div class="bar">
+            <div class="inner-bar" [ngStyle]="{width: item.volume.percent + '%'}"></div>
+          </div>
+          <span class="value">{{item.volume.value}}({{item.volume.unit}})</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

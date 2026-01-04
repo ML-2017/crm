@@ -1,0 +1,49 @@
+<div class="import-file-wrapper">
+  <div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">导入-{{ title }}</div>
+  </div>
+  <div class="content">
+    <div class="extra-content-tpl" *ngIf="extraContentTpl">
+      <ng-template [ngTemplateOutlet]="extraContentTpl"></ng-template>
+    </div>
+    <nz-upload [(nzFileList)]="fileList" [nzBeforeUpload]="beforeUpload" [nzAccept]="accept" [nzLimit]="limit"
+      [nzSize]="size" [nzFileType]="fileType" [nzMultiple]="multiple" [nzName]="name"
+      (nzChange)="changeCallback($event)">
+      <button nz-button>
+        <i nz-icon nzType="upload"></i><span>请选择文件，限.xls, .xlsx</span>
+      </button>
+    </nz-upload>
+    <div class="btn-group">
+      <a down-file [http-data]="tempParams" [http-url]="tempUrl" [file-name]="fileName">下载导入模板</a>
+      <div>
+        <button nz-button [nzType]="'primary'" [nzLoading]="uploading" [disabled]="fileList.length == 0"
+          (click)="startUpload()">
+          上传
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 导出结果 -->
+<ng-template #importResultTpl>
+  <div [ngStyle]="{ 'padding': '30px 0 30px 0' }">
+    <div>
+      <span>{{ resultParams.successTitle }}：</span>
+      <span>{{ resultData.success_total }}条</span>
+    </div>
+    <div>
+      <span>{{ resultParams.failTitle }}：</span>
+      <span>{{ resultData.fail_total }}条 </span>
+      <button nz-button down-file nzSize="small" class="ml-sm" nzType="primary" [http-data]="exportParams"
+        file-name="{{resultParams.downloadTitle}}" [http-url]="exportUrl" [disabled]="resultData.fail_total <= 0"
+        *ngIf="!resultData.url">
+        导出失败结果
+      </button>
+      <button nzSize="small" class="ml-sm" nzType="primary" *ngIf="resultData.url" class="ml-sm"
+        [disabled]="resultData.fail_total <= 0" nz-button (click)="downloadFail(resultData.url)">
+        导出失败结果
+      </button>
+    </div>
+    <div *ngIf="resultData.failed_city&&resultData.failed_city!=''" class="red mt-sm">*出发地或目的地的城市（ {{resultData.failed_city}}）错误，请在界面修正!</div>
+  </div>
+</ng-template>

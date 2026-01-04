@@ -1,0 +1,44 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'searchGoods')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'terminal_target.add'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <button acl [acl-ability]="'terminal_target.add'" [disabled]="selectedRows.length <= 0" nz-button class="ml-sm"
+        nzType="primary" (click)="editPerson()">修改责任人</button>
+      <button acl [acl-ability]="'terminal_target.add'" nz-button class="ml-sm" nzType="primary"
+        (click)="import()">导入</button>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="终端开发指标列表"
+        [http-url]="exportUrl">导出</button>
+      <span acl [acl-ability]="'terminal_target.add'" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm">删除</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="goods_class" let-item>
+        <span class="gray-400 pr-sm">{{item?.goods_class?.id}}</span>
+        <span>{{item?.goods_class?.name}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

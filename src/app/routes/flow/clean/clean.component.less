@@ -1,0 +1,86 @@
+@import url('../import/import.component.less');
+
+::ng-deep {
+  .flows-clean-page {
+    margin: 16px -10px;
+    background: @white;
+    padding-bottom: 50px;
+    .input-search {
+      margin: 15px;
+    }
+    .steps-info {
+      .steps-mixins;
+    }
+    .clean-step {
+      position: relative;
+      background: @white;
+      display: flex;
+      padding: 40px 0 94px 0;
+      background: lighten(@gray-200, 14%);
+      justify-content: space-between;
+      &:after {
+        content: '';
+        position: absolute;
+        display: inline-block;
+        height: 1px;
+        width: 100%;
+        background: @gray-200;
+      }
+      .item {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        width: calc(100% / 4);
+        &.active {
+          .num {
+            color: @blue;
+            border-color: @blue;
+          }
+        }
+        .num {
+          position: absolute;
+          text-align: center;
+          line-height: 38px;
+          top: -21px;
+          z-index: 1;
+          border-radius: 50%;
+          background: @white;
+        }
+        .ant-progress-status-success {
+          border: solid 2px @gray-200;
+          border-radius: 50%;
+          .ant-progress-circle {
+            margin: -3px;
+          }
+        }
+        .ant-progress-text {
+          color: @blue;
+        }
+        .text {
+          padding-top: 28px;
+          position: absolute;
+          left: 39.8%;
+        }
+        .statistic {
+          position: absolute;
+          top: 54px;
+          left: 39.8%;
+          color: @gray-400;
+          >span {
+            cursor: pointer;
+          }
+        }
+      }
+    }
+    .action-btn {
+      .action-btn-mixins
+    }
+    .clean-step-btn {
+      display: flex;
+      justify-content: flex-end;
+      padding: 10px 20px;
+      background: lighten(@gray-200, 14%);
+      border-bottom: solid 1px lighten(@gray-200, 6%);
+    }
+  }
+}

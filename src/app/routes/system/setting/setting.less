@@ -1,0 +1,107 @@
+@import url('../../../../styles/theme.less');
+:host {
+    .tag-list {
+        margin-bottom: 20px;
+        .item {
+            cursor: pointer;
+            display: inline-block;
+            padding: 3px 16px;
+            margin: 2px;
+            border-radius: @radiusSmall;
+            border: solid 1px @gray-200;
+            &.active {
+                color: @white;
+                background: @blue;
+                border-color: @blue;
+            }
+            &:first-child,
+            &:last-child {
+                margin: 2px 0;
+            }
+        }
+    }
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+    /deep/ .ant-badge {
+        margin-left: 6px;
+        .ant-badge-count {
+            background: @white;
+            color: @primary-color;
+            box-shadow: 0 0 0 1px @gray-200 inset;
+        }
+    }
+    .synchro {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        .item {
+            padding: 12px 16px;
+            border: solid 1px @gray-100;
+            border-radius: @radiusSmall;
+            // cursor: pointer;
+            transition: .2s;
+            width: 24%;
+            margin: 6px 0;
+            .name {
+                display: flex;
+                justify-content: space-between;
+                color: @blue;
+                font-weight: bold;
+                margin-bottom: 8px;
+                font-size: @font-size-md;
+            }
+            .button-group {
+                display: flex;
+                button {
+                    font-size: @font-size-base - 1;
+                }
+            }
+            &:hover {
+                // background: @gray-100;
+                border-color: @gray-200;
+            }
+        }
+    }
+    .cache {
+        margin: 0 -10px;
+        .ant-checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            /deep/ .ant-checkbox-wrapper {
+                width: ~"calc((100% / 5) - 20px)";
+                padding: 10px;
+                margin: 10px;
+                border: solid 1px @gray-100;
+                border-radius: @radiusSmall;
+                &[ng-reflect-nz-checked="true"] {
+                    background: @primary-color;
+                    color: @white;
+                    box-shadow: 0 2px 2px darken(@primary-color, 10) inset;
+                }
+            }
+        }
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            border-top: solid 1px @gray-100;
+            padding: 10px;
+            margin-top: 20px;
+        }
+    }
+    ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-wrap: wrap;
+
+        >li {
+            width: ~"calc(100% / 6)";
+        }
+    }
+}
+.date-picker {
+    margin: 10px 0;
+}

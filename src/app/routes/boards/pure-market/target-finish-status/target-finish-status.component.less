@@ -1,0 +1,113 @@
+@import url('../../../../../styles/theme.less');
+@import url('../../pure-market/mixins.less');
+
+.page-box {
+  position: relative;
+  .title {
+    width: 100%;
+    height: 36px;
+    margin: 0 auto 12px;
+    background: url('../../../../../assets/board/title_bg_.png');
+    background-size: auto 100%;
+    background-repeat: no-repeat;
+    padding-left: 18px;
+    box-sizing: border-box;
+    line-height: 36px;
+    font-size: 18px;
+    color: #f6f9fe;
+  }
+  .top-data {
+    width: 100%;
+    height: 58px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    & > div {
+      width: 48%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      .left-rotate {
+        width: 58px;
+        height: 58px;
+      }
+      .right-data {
+        width: calc(100% - 90px);
+        position: relative;
+        text-align: center;
+        font-family: futuraMedium;
+        background-image: linear-gradient(to bottom, #123f5c, transparent, #123f5c);
+        >div {
+          position: relative;
+          z-index: 6;
+        }
+        &:before {
+          position: absolute;
+          content: '';
+          display: inline-block;
+          width: 34px;
+          height: 100%;
+          left: 0;
+          top: 0;
+          background-image: linear-gradient(to right, #080b1b, transparent);
+        }
+        &:after {
+          position: absolute;
+          content: '';
+          display: inline-block;
+          width: 34px;
+          height: 100%;
+          right: 0;
+          top: 0;
+          background-image: linear-gradient(to left, #080b1b, transparent);
+        }
+      }
+    }
+  }
+  .dept-list {
+    padding: 0 10px;
+    height: 100%;
+    overflow-y: hidden;
+    .item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: #1b3276;
+      border-radius: 4px;
+      padding: 4px 6px 4px 42px;
+      margin: 5px 0;
+      height: calc(100% / 6 - 6px);
+      &:nth-child(2n) {
+        background: #0c1532;
+      }
+      .icon {
+        position: absolute;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        left: 6px;
+        font-size: @font-size-lg;
+        font-family: futuraMedium;
+        background-image: url('../../../../../assets/board/rank-7.png');
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        &.active {
+          background-image: url('../../../../../assets/board/rank-6.png');
+        }
+      }
+      .name {
+        width: 80px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .percent {
+        .percent-bar-mixin;
+      }
+    }
+  }
+}

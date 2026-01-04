@@ -1,0 +1,32 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">{{record?.company?.name}} </div>
+</div>
+<div class="terminal-manage set-divider-color">
+  <st #st [data]="url" [columns]="dtlColumns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="footerTpl" (error)="error($event)">
+    <ng-template #footerTpl>
+      <div class="table-footer">
+        <!-- 借支金额 -->
+        <div class="jsTotal">
+          <div class="title">借支金额(元)</div>
+          <div class="content">
+            <span>{{st?._oldData?.sum_isum | formatCash}}</span>
+          </div>
+        </div>
+        <!-- 欠款金额 -->
+        <div class="payTotal">
+          <div class="title">欠款金额(元)</div>
+          <div class="content">
+            <span>{{st?._oldData?.sum_jz_qiankuan | formatCash}}</span>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </st>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

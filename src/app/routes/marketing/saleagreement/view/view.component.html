@@ -1,0 +1,240 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 协议表 #{{ record?.id }}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [loading]="!i" (prev)="prev()" (next)="next()" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+            <a class="pl-xs" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+              [nzPopoverContent]="attachContent">
+              [<i nz-icon nzType="paper-clip" theme="outline"></i>附件]
+              <ng-template #attachTitle>附件{{ i?.attach_files.length }}个</ng-template>
+              <ng-template #attachContent>
+                <div class="attachment" *ngIf="i.attach_files">
+                  <span class="d-block" *ngFor="let item of i.attach_files; index as idx">
+                    <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                      [file-name]="item?.file_name">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                    <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(i.attach_files, idx, item)">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                  </span>
+                </div>
+              </ng-template>
+            </a>
+            <span *ngIf="i?._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="上传" (click)="basicUpload($event)" class="basic-edit">
+              <i nz-icon nzType="upload" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 客户 -->
+            <ng-template sv-row="customer" let-item>
+              <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+            </ng-template>
+            <!-- 商业公司 -->
+            <ng-template sv-row="company" let-item>
+              <span class="gray-400 pr-sm">{{ item?.company?.uf_code }}</span>
+              <span>{{ item?.company?.name }}</span>
+              <i class="icon pl-xs red" nz-tooltip nzTooltipTitle="配送公司与备案所属公司不相符" nz-icon
+                nzIconfont="icon-tixingshixin" *ngIf="!item.company_is_correct"></i>
+            </ng-template>
+            <!-- 协议类型 -->
+            <ng-template sv-row="type_name" let-item>
+              <span>{{ item.type_name }}</span>
+              <span class="red">（允许发货次数：{{item.type_number_of_shipments}}）</span>
+            </ng-template>
+            <ng-template sv-row="is_date_valid" let-item>
+              <span *ngIf="item.is_date_valid" class="blue">是</span>
+              <span *ngIf="!item.is_date_valid" class="red">否</span>
+            </ng-template>
+            <ng-template sv-row="verify_code" let-item>
+              <fs-single-edit #single [isEdit]="i?._auth?.edit_verify_code"
+                (onchange)="editVerifyChange($event, item, single)" type="text"
+                [value]="item?.verify_code"></fs-single-edit>
+            </ng-template>
+            <ng-template sv-row="pay_type" let-item>
+              <span *ngIf="item.pay_type==1">电汇</span>
+              <span *ngIf="item.pay_type==2">承兑</span>
+              <span *ngIf="item.pay_type==3">电汇+承兑</span>
+            </ng-template>
+
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!-- 授信协议信息 -->
+      <div class="basic-info" *ngIf="i?.type == 3">
+        <sv-container [col]="3">
+          <sv-title>
+            <b>授信协议信息</b>
+          </sv-title>
+          <fs-sv [columns]="creditColumns" [data]="i.agreement_credit">
+            <!-- 委托书有效日 -->
+            <ng-template sv-row="entrust" let-item>
+              {{ item?.entrust_start }}至{{ item?.entrust_end }}
+            </ng-template>
+            <!-- 授信申请表 -->
+            <ng-template sv-row="sx_table" let-item>
+              {{ item?.sx_table == 1 ? '有' : '无' }}
+            </ng-template>
+            <!-- 商业公司调查表 -->
+            <ng-template sv-row="company_table" let-item>
+              {{ item?.company_table == 1 ? '有' : '无' }}
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!-- 购销合同信息 -->
+      <div class="basic-info" *ngIf="i?.type == 2 || i?.type == 6">
+        <sv-container [col]="3">
+          <sv-title>
+            <b>购销合同</b>
+          </sv-title>
+          <fs-sv [columns]="sellColumns" [data]="i.agreement_buysell"></fs-sv>
+        </sv-container>
+      </div>
+      <div class="flex mt-sm">
+        <div *ngFor="let key of checkKeys">
+          <label *ngIf="checkOptions[key].show" nz-checkbox [(ngModel)]="checkOptions[key].checked">{{
+            checkOptions[key].name }}</label>
+        </div>
+      </div>
+      <!--协议细单-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+        <nz-tab nzTitle="协议细单">
+          <st #st [data]="'/agreement/dtl/list?agreement_id=' + record?.id" [columns]="dtlColumns" [pi]="STConfig.pi"
+            [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+            [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <!-- 货品 -->
+            <ng-template st-row="goods" let-item>
+              <span class="pr-sm gray-400">{{ item?.goods?.id }}</span>
+              <span>{{ item?.goods?.name }}</span>
+            </ng-template>
+            <!-- 供货价 -->
+            <ng-template st-row="price" let-item>
+              <fs-single-edit #single [isEdit]="i?._auth?.edit"
+                (onchange)="editDtlChange({ price: $event }, item, single)" type="number"
+                [value]="item.price"></fs-single-edit>
+            </ng-template>
+            <!-- 借支协议ID -->
+            <ng-template st-row="agreement" let-item>
+              <a *ngIf="item?.loan_agreement" [routerLink]="['/marketing/borrowing-agreement']"
+                [queryParams]="{id: item?.loan_agreement?.id}">#{{item?.loan_agreement?.id}}</a>
+            </ng-template>
+            <!-- 不含税金额 -->
+            <ng-template st-row="buysell_exclude_tax" let-item>
+              <fs-single-edit #single [isEdit]="i?._auth?.edit" (onchange)="
+                  editDtlChange({ buysell_exclude_tax: $event }, item, single)
+                " type="number" [value]="item.buysell_exclude_tax"></fs-single-edit>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction>
+        <div class="btn-group">
+          <!-- 增加Excel导入&同步价格申请 -->
+          <button *ngIf="i?._auth?.edit" nz-button class="ml-sm" nzSize="small" nzType="default" nz-tooltip
+            nzTitle="Excel模板同下方的协议细单表格" (click)="importFile()">
+            导入Excel
+            <i nz-icon nzType="question-circle"></i>
+          </button>
+          <button *ngIf="i?._auth?.edit" nz-button class="ml-sm" nzSize="small" nzType="default" (click)="addGoods()">
+            选择价格货品
+          </button>
+          <button *ngIf="i?.type == 10" nz-button class="ml-sm" nzSize="small" nzType="default" (click)="addHQuarter()">
+            医院季度开发任务
+          </button>
+          <button *ngIf="i?._auth?.edit" nz-button class="ml-sm" nzSize="small" nzType="default"
+            (click)="addDtl('all')">
+            新增
+          </button>
+          <button *ngIf="i?._auth?.edit" nz-button class="ml-sm" nzSize="small" nzType="default"
+            (click)="addDtl('dept')">
+            部门新增
+          </button>
+          <button *ngIf="i?._auth?.edit" (click)="batchAddDetail()" nzSize="small" nz-button nzType="default">
+            批量新增细单
+          </button>
+          <span class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="removeDtl()">
+            <button [disabled]="!auth.delete" nz-button nzSize="small" nzType="danger">
+              删除
+            </button>
+          </span>
+        </div>
+      </ng-template>
+      <!--月任务量-->
+      <div class="mt-lg" *ngIf="checkOptions?.mothTask?.checked">
+        <app-marketing-saleagreement-moth-task [data]="dtlListReq"></app-marketing-saleagreement-moth-task>
+      </div>
+      <!--季度开发进度-->
+      <div class="mt-lg" *ngIf="checkOptions?.quarterQrogress?.checked">
+        <app-marketing-saleagreement-quarter-progress [data]="dtlListReq"
+          [columns]="quarterQrogressColumns"></app-marketing-saleagreement-quarter-progress>
+      </div>
+      <!--医院推广销量-->
+      <div class="mt-lg" *ngIf="checkOptions?.hospitalPromote?.checked">
+        <app-marketing-saleagreement-hospital-promote
+          [data]="dtlListReq"></app-marketing-saleagreement-hospital-promote>
+      </div>
+      <!--医院季度开发进度-->
+      <div class="mt-lg" *ngIf="checkOptions?.hospitalQuarter?.checked">
+        <app-marketing-saleagreement-hospital-quarter
+          [data]="i.agreement_h_season_tasks"></app-marketing-saleagreement-hospital-quarter>
+      </div>
+      <!-- 占位符 -->
+      <div class="page-seat"></div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="
+            i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id
+          ">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i>
+          已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

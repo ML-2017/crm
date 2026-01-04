@@ -1,0 +1,75 @@
+<div class="weight-product-page m-flex-column">
+  <app-boards-component-scale-page (resizePage)="pageResize()">
+    <app-boards-menu [title]="'重点产品销量情况'" [showBack]="true"></app-boards-menu>
+    <div class="m-flex-1 m-flex">
+      <!-- 左边 -->
+      <div class="page-left m-flex-column">
+        <div class="m-pb-20">
+          <mai-part-box [notitle]="true">
+            <mai-time-box></mai-time-box>
+          </mai-part-box>
+        </div>
+        <div class="m-flex-1">
+          <div class="m-pb-20" style="height: 35%;">
+            <mai-part-box>
+              <div class="title-content">
+                <div>重点产品销量占比</div>
+                <div class="title-link" routerLink="/boards/kernel">
+                  全部产品<i
+                    nz-icon
+                    nzType="double-right"
+                    nzTheme="outline"
+                  ></i>
+                </div>
+              </div>
+              <app-boards-weight-product-sale-percent
+                #percent
+              ></app-boards-weight-product-sale-percent>
+            </mai-part-box>
+          </div>
+          <div style="height: 65%;">
+            <mai-part-box>
+              <div class="title-content">重点产品销量情况</div>
+              <app-boards-component-boards-key-product
+                #keyProductList
+                [url]="keyProducteUrl"
+              ></app-boards-component-boards-key-product>
+            </mai-part-box>
+          </div>
+        </div>
+      </div>
+      <!-- 中间 -->
+      <div class="page-center m-flex-1 m-flex-column">
+        <mai-map-card #mapCard></mai-map-card>
+        <div class="m-flex-1">
+          <mai-map-chart
+            #map
+            [params]="mapData"
+            [colors]="['#313695', '#4575b4', '#74add1','#5030a2']"
+            (onChange)="getMapAreaData($event)"
+          ></mai-map-chart>
+        </div>
+      </div>
+      <!-- 右边 -->
+      <div class="page-right">
+        <div class="m-pb-20" style="height: 55%;">
+          <mai-part-box>
+            <div class="title-content">重点产品销售部门分布</div>
+            <app-boards-weight-product-sale-department
+              #department
+            ></app-boards-weight-product-sale-department>
+          </mai-part-box>
+        </div>
+        <div style="height: 45%;">
+          <mai-part-box>
+            <div class="title-content">重点产品销售地区排行Top5</div>
+            <app-boards-component-boards-rank
+              #rank
+              [url]="rankUrl"
+            ></app-boards-component-boards-rank>
+          </mai-part-box>
+        </div>
+      </div>
+    </div>
+  </app-boards-component-scale-page>
+</div>

@@ -1,0 +1,86 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">查看流向</div>
+</div>
+<nz-tabset [(nzSelectedIndex)]="tabIndex" [nzTabBarStyle]="{'margin-bottom': '8px'}" nzSize="small">
+  <nz-tab [nzTitle]="tab.name" *ngFor="let tab of tabs"></nz-tab>
+</nz-tabset>
+<div [hidden]="tabIndex!=0">
+  <div class="mb-sm">
+    <span class="ml-sm">销售日期：</span>
+    <nz-month-picker style="width: 100px;" [nzDisabledDate]="startDisabledDate" class="mr-sm" [(ngModel)]="start"
+      [nzAllowClear]="false" (ngModelChange)="onChangeMonth()"></nz-month-picker>
+    <span>至</span>
+    <nz-month-picker style="width: 100px;" [nzDisabledDate]="endDisabledDate" class="ml-sm" [(ngModel)]="end"
+      [nzAllowClear]="false" (ngModelChange)="onChangeMonth()"></nz-month-picker>
+    <!-- <button class="ml-sm" nz-button nzType="primary" (click)="search()">查询</button> -->
+  </div>
+  <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+    (error)="error($event)" (change)="checkboxChange($event)">
+    <!-- 合计 -->
+    <ng-template #bodyTpl let-s>
+      <tr class="sum">
+        <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+          <span *ngIf="i==0">
+            合计
+          </span>
+          <span *ngIf="c.statistical">
+            {{s[c.key]?.text | formatCash}}
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+  </st>
+</div>
+<div [hidden]="tabIndex!=1" style="padding: 10px 20px;">
+  <sv-container [col]="1">
+    <fs-sv [columns]="formColumns" [data]="tbFlowData">
+      <ng-template sv-row="terminal" let-item>
+        <span class="gray-400 mr-sm">{{item?.terminal?.id}}</span>
+        <span>{{item?.terminal?.name}}</span>
+      </ng-template>
+      <ng-template sv-row="total_number" let-item>
+        <span>{{irecord?.total_number}}</span>
+      </ng-template>
+      <ng-template sv-row="month_avg_number" let-item>
+        <span>{{record?.month_avg_number}}</span>
+      </ng-template>
+      <ng-template sv-row="attach_files" let-item>
+        <a class="pl-xs mr-sm" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+          [nzPopoverContent]="attachContent">
+          <i nz-icon nzType="folder" nzTheme="outline"></i>
+          [<i nz-icon nzType="paper-clip" theme="outline"></i>{{attach_files.length}}个附件]
+          <ng-template #attachTitle>附件{{ attach_files.length }}个</ng-template>
+          <ng-template #attachContent>
+            <div class="attachment" *ngIf="attach_files">
+              <span class="d-block" *ngFor="let item of attach_files; index as idx">
+                <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                  [file-name]="item?.file_name">
+                  <i nz-icon nzType="paper-clip" theme="outline"></i>
+                  {{ item.file_name }}
+                </a>
+                <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(attach_files, idx, item)">
+                  <i nz-icon nzType="paper-clip" theme="outline"></i>
+                  {{ item.file_name }}
+                </a>
+              </span>
+            </div>
+          </ng-template>
+        </a>
+      </ng-template>
+    </fs-sv>
+  </sv-container>
+  <st #st1 [data]="tbFlowDataTable" [columns]="monthColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+    [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+    [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+    (change)="checkboxChange($event)">
+  </st>
+</div>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

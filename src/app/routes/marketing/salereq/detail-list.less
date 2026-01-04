@@ -1,0 +1,60 @@
+@import url('../../../../styles/theme.less');
+
+::ng-deep {
+  .bacth-select {
+    .ant-modal-body {
+      padding: 70px 0 !important;
+    }
+    .salereq-batch-select {
+      display: block;
+      width: 1360px;
+    }
+    .modal-footer {
+      bottom: -54px !important;
+    }
+  }
+  /** 此代码块为手动隐藏表格展开行图标 */
+  .detail-table {
+    .underline {
+      border-bottom: dashed 1px darken(@gray-400, 16%);
+      padding-bottom: 1px;
+    }
+    .ant-table {
+      .ant-table-body {
+        > table {
+          > thead > :not(.ant-table-expanded-row) > th:nth-child(1) {
+            display: none;
+          }
+          > tbody {
+            > tr > td.ant-table-row-expand-icon-cell {
+              display: none;
+            }
+            > tr > td:nth-child(1) {
+              display: none;
+            }
+          }
+          > colgroup {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+  .stripe-list {
+    margin: -8px;
+    .font-weight {
+      font-weight: bold;
+    }
+    .stripe-item {
+      height: 28px;
+      line-height: 28px;
+      padding: 0 8px;
+      &.even {
+        background: @white;
+      }
+      &.odd {
+        background: @gray-100;
+      }
+    }
+  }
+}

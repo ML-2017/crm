@@ -1,0 +1,75 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'price_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'price_adjust.create'" nz-button class="ml-sm" nzType="primary"
+        (click)="priceAdjustment()">
+        调价
+      </button>
+      <button acl [acl-ability]="'price_adjust.index'" nz-button class="ml-sm" nzType="primary"
+        (click)="priceAdjustmentLog()">
+        调价日志
+      </button>
+      <span acl [acl-ability]="'price.destroy'" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger">删除</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!-- table -->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 客户 -->
+      <ng-template st-row="customer" let-item>
+        <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+      </ng-template>
+      <!-- 部门表头 -->
+      <ng-template st-row="dept" type="title" let-t>
+        <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)"
+          (reset)="filterReset($event)"></fs-dept-filter>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="pr-xs gray-400">{{item?.dept_goods?.goods_dept?.id}}</span>
+        <span>{{item?.dept_goods?.goods_dept?.name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods?.id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 价格类型 -->
+      <ng-template st-row="price_type" let-item>
+        {{item.price_type_name}}
+        <span class="p-xs" *ngIf="item.price_type == 1">({{item.price_expire}})</span>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

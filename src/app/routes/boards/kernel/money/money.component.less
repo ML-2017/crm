@@ -1,0 +1,55 @@
+.navs {
+  display: flex;
+  justify-content: center;
+  .nav-li {
+    padding: 0 5px;
+    // border: 1px solid #0099cc;
+    margin-right: 6px;
+    margin-bottom: 5px;
+    color: #0099cc;
+    cursor: pointer;
+    &.act {
+      color: #ffffff;
+      // border: 1px solid #ffffff;
+    }
+  }
+}
+
+.percent-box {
+  height: 90px;
+  user-select: none;
+  font-size: 17px;
+  color: #ffffff;
+  .p-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 22px;
+    transform: translate(-50%, -50%);
+    z-index: 1100;
+  }
+  .p-title {
+    font-size: 17px;
+    color: #64d1dd;
+    font-weight: 600;
+  }
+}
+
+.rotate-animte {
+  animation: rotate 6s linear infinite;
+}
+
+//旋转
+@keyframes rotate {
+  0% {
+    transform: rotate(0);
+  }
+
+  50% {
+    transform: rotate(180deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}

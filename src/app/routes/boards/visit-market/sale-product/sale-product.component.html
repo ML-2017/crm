@@ -1,0 +1,24 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>重点产品销售额TOP5</span>
+  </div>
+  <div class="container" *ngIf="dataList.length>0">
+    <ul class="list" #list>
+      <li class="bg_0c1532">
+        <div>所属公司</div>
+        <div>产品名称</div>
+        <div>销售额（万元）</div>
+      </li>
+      <li *ngFor="let item of dataList; let i = index">
+        <div>
+          <span [ngClass]="i == 0 ? 'icon active' : 'icon'">{{i+1}}</span>
+          {{item.company}}
+        </div>
+        <div>{{item.name}}</div>
+        <div>{{item.total_amount}}</div>
+      </li>
+    </ul>
+  </div>
+</div>

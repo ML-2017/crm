@@ -1,0 +1,76 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    推广人变动
+  </div>
+</div>
+<nz-spin *ngIf="loading" class="modal-spin"></nz-spin>
+<div *ngIf="!loading" class="fun-group" style="display: flex;align-items: center">
+  <span>状态：</span>
+  <nz-select style="width: 80px;" [nzAllowClear]="true" [(ngModel)]="params.status" nzPlaceHolder="状态">
+    <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of statusType"></nz-option>
+  </nz-select>
+  <span class="ml-sm">业务员：</span>
+  <input type="text" style="width: 100px;" nz-input [(ngModel)]="params.customer_name" placeholder="业务员">
+  <span class="ml-sm">推广人：</span>
+  <input type="text" style="width: 100px;" nz-input [(ngModel)]="params.promoter_name" placeholder="推广人">
+  <span class="ml-sm">区域经理：</span>
+  <input type="text" style="width: 100px;" nz-input [(ngModel)]="params.manager_name" placeholder="区域经理">
+  <span class="ml-sm">终端：</span>
+  <input type="text" style="width: 100px;" nz-input [(ngModel)]="params.terminal_name" placeholder="终端">
+  <button class="ml-sm" nz-button nzType="primary" (click)="search()">搜索</button>
+  <button nz-button nzType="primary" (click)="reset()">重置</button>
+</div>
+<st #st [ngStyle]="{display: loading ? 'none' : ''}" [data]="data" [columns]="columns" [pi]="STConfig.pi"
+  [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+  [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 业务员 -->
+  <ng-template st-row="customer" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_record?.customer_id}}</span>
+    <span>{{item?.sale_record?.customer_name}}</span>
+  </ng-template>
+  <!-- 推广人 -->
+  <ng-template st-row="promoter" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_record?.promoter?.id}}</span>
+    <span>{{item?.sale_record?.promoter?.name}}</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="creator" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_record?.creator?.id}}</span>
+    <span>{{item?.sale_record?.creator?.name}}</span>
+  </ng-template>
+  <!-- 品规 -->
+  <ng-template st-row="goods" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_record_dtl?.goods_id}}</span>
+    <ellipsis length="12" tooltip>{{item?.sale_record_dtl?.goods?.name}}</ellipsis>
+    <ellipsis length="20" tooltip>/{{item?.sale_record_dtl?.goods?.type}}</ellipsis>
+  </ng-template>
+  <!-- 终端 -->
+  <ng-template st-row="terminals" let-item>
+    <div *ngIf="item?.intersect_terminals.length > 0">
+      <div class="pr-xs">
+        <span class="gray-400 pr-xs">{{ item?.intersect_terminals[0]?.id }}</span>
+        <nz-tag *ngIf="item?.intersect_terminals[0]?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+        <nz-tag *ngIf="item?.intersect_terminals[0]?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+        <span>[{{item?.intersect_terminals[0]?.type_name}}]
+          {{item?.intersect_terminals[0]?.name}}</span>
+        <a class="ml-sm" *ngIf="item?.intersect_terminals.length > 1"
+          (click)="openTerminalModal(item?.intersect_terminals)">更多({{
+          item?.intersect_terminals.length}})</a>
+      </div>
+    </div>
+  </ng-template>
+</st>
+<nz-modal [(nzVisible)]="isVisible" nzTitle="终端明细" nzCancelText="关闭" [nzOkText]="null" (nzOnCancel)="handleCancel()">
+  <div *ngFor="let item of currentTerminal; index as idx">
+    <div class="mb-sm">
+      <span class="gray-400" class="mr-sm">{{ item?.id }}</span>
+      <nz-tag *ngIf="item?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+      <nz-tag *ngIf="item?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+      <span class="mr-sm">[{{item?.type_name}}]</span>
+      <span>{{item?.name}}</span>
+    </div>
+  </div>
+</nz-modal>

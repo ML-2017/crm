@@ -1,0 +1,77 @@
+<st
+  #st
+  [data]="url"
+  [columns]="columns"
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName"
+  [res]="STConfig.res"
+  [req]="STConfig.req"
+  [bordered]="STConfig.bordered"
+  [page]="STConfig.page"
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [scroll]="STConfig.scroll"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [body]="bodyTpl"
+  [footer]="STConfig.footer"
+  (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 唯一编号 -->
+  <ng-template st-row="identifier" let-item>
+    <!-- 是否电汇 -->
+    <div *ngIf="item.dh_id">
+      <nz-tag nzColor="#87d068">电汇认款单</nz-tag>
+      <a (click)="dhclick(item.dh_id)">{{item.dh_id}}</a>
+    </div>
+    <!-- 是否承兑 -->
+    <div *ngIf="item.cd_id">
+      <nz-tag nzColor="#f50">承兑认款单</nz-tag>
+      <a (click)="cdclick(item.cd_id)">{{item.cd_id}}</a>
+    </div>
+    <!-- 是否期初 -->
+    <div *ngIf="item.qc_id">
+      <nz-tag nzColor="#2db7f5">期初数据</nz-tag>
+      <span *ngIf="item.type == 1; else elseBlock"><nz-tag nzColor="#87d068">电汇</nz-tag></span>
+      <ng-template #elseBlock><nz-tag nzColor="#f50">承兑</nz-tag></ng-template>
+      <a (click)="qcclick(item.qc_id)">{{item.qc_id}}</a>
+    </div>
+    <!-- 转款 -->
+    <div *ngIf="item.zk_id">
+      <nz-tag nzColor="#722ed1">转款单</nz-tag>
+      <a (click)="zkclick(item.zk_id)">{{item.zk_id}}</a>
+    </div>
+  </ng-template>
+  <!-- 部门 -->
+  <ng-template st-row="dept" let-item>
+    <span class="gray-400 mr-sm">{{item?.source?.dept_id}}</span>
+    <span>{{item?.source?.dept_name}}</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="manager" let-item>
+    <span class="gray-400 mr-sm">{{item?.source?.manager_id}}</span>
+    <span>{{item?.source?.manager_name}}</span>
+  </ng-template>
+  <!-- 可使用金额 item?._auth?.edit-->
+  <ng-template st-row="amount" let-item>
+    <fs-single-edit #single (onchange)="editDtlChange({ amount: $event },item.id)" type="number"
+      [value]="item.amount" [isEdit]="false"></fs-single-edit>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

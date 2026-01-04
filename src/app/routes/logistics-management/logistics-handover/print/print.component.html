@@ -1,0 +1,93 @@
+<div class="print-wraper">
+  <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+    <ng-template #message>
+      未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar"
+        target="_blank">Lodop插件</a>后刷新页面
+    </ng-template>
+  </nz-alert>
+  <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+    <ng-template #checkedLodop>
+      <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境,
+      请稍后...
+    </ng-template>
+  </nz-alert>
+
+  <!-- 打印区 -->
+  <div class="print" *ngIf="!error && isLoadLodop">
+    <div class="fun-bar">
+      <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()">
+        直接打印
+      </button>
+      <nz-select style="min-width: 128px;" class="paper-size" [(ngModel)]="paperSize" nzPlaceHolder="请选择纸张大小">
+        <nz-option nzValue="a4" nzLabel="A4纸"></nz-option>
+      </nz-select>
+      <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+        <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+      </nz-select>
+    </div>
+  </div>
+</div>
+<style type="text/css">
+  .print-tpl {
+    display: none;
+  }
+  .phone-col {
+    width: 80px !important;
+    min-width: 80px !important;
+    max-width: 80px !important;
+    word-wrap: break-word !important;
+    word-break: break-all !important;
+  }
+</style>
+<ng-container>
+  <!-- 打印模板 -->
+  <div class="print-tpl" #printTplBody id="print-tpl-body">
+    <table width="98%" style="font-family: '宋体'; font-size: 14px; border-top: none; border-collapse:collapse; table-layout: fixed;"
+      border="1" cellspacing="0" cellpadding="3">
+      <colgroup>
+        <col style="width: 14%;">
+        <col style="width: 16%;">
+        <col style="width: 36%;">
+        <col style="width: 100px;">
+        <col style="width: 16%;">
+        <col style="width: 8%;">
+      </colgroup>
+      <thead>
+        <tr>
+          <td style="border: none;" [attr.colspan]="6">
+            <div style="position: relative;padding-top: 10px;">
+              <h1 style="font-size: 30px; text-align: center;">{{data.name}}物流交接单</h1>
+            </div>
+          </td>
+        </tr>
+        <tr style="white-space: nowrap; font-size: 14px; text-align: center; font-weight: bold;">
+          <td>销售申请单ID</td>
+          <td>收货人</td>
+          <td>收货地址</td>
+          <td class="phone-col">收货电话</td>
+          <td>品名</td>
+          <td>件数</td>
+        </tr>
+      </thead>
+      <tbody style="font-size: 14px; line-height: 18px;">
+        <tr *ngFor="let item of data.list">
+          <td align="center">{{ item.sale_request_id }}</td>
+          <td align="left">{{ item.sendto_name }}</td>
+          <td align="left">{{ item.sendto_address }}</td>
+          <td align="left" class="phone-col">{{ formatPhoneWithBr(item.sendto_phone) }}</td>
+          <td align="left">{{ item.goods_class_name }}</td>
+          <td align="center">{{ item.amount_sum }}</td>
+        </tr>
+        <tr style="white-space: nowrap;">
+          <td [attr.colspan]="5">
+            <b>合计：</b>
+          </td>
+          <td align="center">
+            <b>{{(data.totalQuantity).toFixed(2)}}</b>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+</ng-container>

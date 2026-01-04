@@ -1,0 +1,57 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'rest_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-export-xlsx class="pl-sm" [url]="url" [params]="exportParams" [columns]="columns"
+        [fileName]="'剩余尾款'"></fs-export-xlsx>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" (error)="error($event)"
+      (change)="checkboxChange($event)">
+      <!-- 部门表头 -->
+      <ng-template st-row="dept" type="title" let-t>
+        <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)"
+          (reset)="filterReset($event)"></fs-dept-filter>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 pr-xs">{{item.dept_id}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 推广人 -->
+      <ng-template st-row="promoter" let-item>
+        <span class="pr-xs gray-400">{{item.promoter_id}}</span>
+        <span>{{item?.promoter?.name}}</span>
+        <a class="pl-xs blue" acl [acl-ability]="'promoter.show'"
+          (nzVisibleChange)="promoterInfo($event, item.promoter_id)" nz-popover nzPopoverPlacement="rightTop"
+          nzPopoverTitle="推广人资料" nzPopoverTrigger="click" [nzPopoverContent]="contentTemplate" nz-icon nzType="user"
+          nzTheme="outline"></a>
+        <ng-template #contentTemplate>
+          <nz-spin *ngIf="!promoterData && promoterData != 1" nzSimple></nz-spin>
+          <div *ngIf="promoterData && promoterData!=1">
+            <div *ngFor="let col of promoterColumn">
+              <span style="width: 200px; font-weight: bold;">{{col.title}}</span>：
+              <span>{{deepGet(promoterData, col.index)}}</span>
+            </div>
+          </div>
+          <div class="gray-400 text-center" *ngIf="promoterData == 1">没有查询权限</div>
+        </ng-template>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

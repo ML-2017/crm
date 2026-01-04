@@ -1,0 +1,37 @@
+<div class="flow-import-page">
+  <!-- 步骤标签 -->
+  <div class="steps-info">
+    <div class="item" [ngClass]="{'active': step === 1}">
+      <i class="count">01</i>导入商业票折
+      <span class="arrow"></span>
+    </div>
+    <div class="item" [ngClass]="{'active': step === 2}">
+      <i class="count">02</i>确认票折
+      <span class="arrow"></span>
+    </div>
+    <div class="item" [ngClass]="{'active': step === 3}">
+      <i class="count">03</i>生成票折
+    </div>
+  </div>
+  <!-- 导入商业票折 -->
+  <div [hidden]="step!=1">
+    <ng-template #importTicketDiscount></ng-template>
+  </div>
+  <!-- 确认票折 -->
+  <div [hidden]="step!=2">
+    <ng-template #affirmTicketDiscount></ng-template>
+  </div>
+  <!-- 计入台账 -->
+  <div [hidden]="step!=3">
+    <ng-template #recordLedger></ng-template>
+  </div>
+  <!-- 按钮组 -->
+  <div class="action-btn">
+    <button nz-button nzType="primary" [disabled]="importTicketDiscountInstance?.instance?.is_import_finished != 1"
+      (click)="nextStep(2)" *ngIf="step === 1">下一步</button>
+    <button nz-button nzType="primary" (click)="prevStep(1)" *ngIf="step === 2">上一步</button>
+    <button nz-button nzType="primary" (click)="nextStep(3)" *ngIf="step === 2">下一步</button>
+    <button nz-button nzType="primary" (click)="prevStep(2)" *ngIf="step === 3">上一步</button>
+    <button nz-button nzType="primary" (click)="handleRecordLedger()" *ngIf="step === 3">计入台账</button>
+  </div>
+</div>

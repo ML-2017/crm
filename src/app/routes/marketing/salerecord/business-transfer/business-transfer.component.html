@@ -1,0 +1,208 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>业务转移</span>
+  </div>
+</div>
+<div *ngIf="i">
+  <div class="basic-info">
+    <fs-check-signet [status]="i?.check_result"></fs-check-signet>
+    <sv-container>
+      <!-- <sv-title>
+        <b>基础信息</b>
+      </sv-title> -->
+      <nz-divider nzText="基础信息" nzOrientation="left"></nz-divider>
+      <fs-sv [columns]="basicColumns" [data]="i">
+        <!-- 备案日期 -->
+        <ng-template sv-row="record_date" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.record_date"
+            [old]="deepGet(item._change, 'record_date')"></fs-change-tooltip>
+        </ng-template>
+        <!-- 业务员 -->
+        <ng-template sv-row="customer" let-item>
+          <span class="pr-sm gray-400">{{
+            item.customer_id ? item.customer_id : ''
+            }}</span>
+          <span class="pr-sm">{{ item?.customer_name }}</span>
+        </ng-template>
+        <!-- 推广人重复PX -->
+        <ng-template sv-row="promoter" let-item>
+          <span class="pr-sm gray-400">{{ item?.promoter?.id }}</span>
+          <fs-change-tooltip *ngIf="item?.repeat_info?.have_repeat_name == 0" class="d-inline-block"
+            [visible]="isChangeVisible" [value]="item.promoter?.name"
+            [old]="deepGet(item._change, 'promoter.name')"></fs-change-tooltip>
+          <span class="red point" *ngIf="item?.repeat_info?.have_repeat_name == 1">{{ item.promoter?.name }}</span>
+          <!-- 判断号重和号码变更 -->
+          <span class="pl-sm red point" *ngIf="
+              item?.promoter?.have_change_mobile == 1 ||
+                item?.repeat_info?.have_repeat_mobile == 1;
+              else elseTemp
+            ">{{ item?.promoter_mobile }}</span>
+          <ng-template #elseTemp>
+            <span class="pl-sm">{{ item?.promoter_mobile }}</span>
+          </ng-template>
+        </ng-template>
+        <!-- 老客户 -->
+        <ng-template sv-row="is_old" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.is_old_name" [old]="
+              deepGet(item._change, 'is_old') === undefined
+                ? undefined
+                : item._change.is_old == 1
+                ? '是'
+                : '否'
+            "></fs-change-tooltip>
+        </ng-template>
+        <!-- 是否需流向 -->
+        <ng-template sv-row="need_flow" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.need_flow_name" [old]="
+              deepGet(item._change, 'need_flow') === undefined
+                ? undefined
+                : item._change.need_flow == 1
+                ? '是'
+                : '否'
+            "></fs-change-tooltip>
+        </ng-template>
+        <!-- 客户类型 -->
+        <ng-template sv-row="customer_type_name" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.customer_type_name"
+            [old]="deepGet(item._change, 'customer_type_name')"></fs-change-tooltip>
+        </ng-template>
+        <!-- 客户模式 -->
+        <ng-template sv-row="customer_pattern_name" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.customer_pattern_name"
+            [old]="deepGet(item._change, 'customer_pattern_name')"></fs-change-tooltip>
+        </ng-template>
+        <!-- 销售级别 -->
+        <ng-template sv-row="sale_level_name" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.sale_level_name"
+            [old]="deepGet(item._change, 'sale_level_name')"></fs-change-tooltip>
+        </ng-template>
+        <!-- 省份 -->
+        <ng-template sv-row="province" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.province?.name"
+            [old]="deepGet(item._change, 'city.province_name')"></fs-change-tooltip>
+        </ng-template>
+        <!-- 市区 -->
+        <ng-template sv-row="city" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.city?.name"
+            [old]="deepGet(item._change, 'city.name')"></fs-change-tooltip>
+        </ng-template>
+        <!-- 备注 -->
+        <ng-template sv-row="memo" let-item>
+          <fs-change-tooltip [visible]="isChangeVisible" [value]="item.memo"
+            [old]="deepGet(item._change, 'memo')"></fs-change-tooltip>
+        </ng-template>
+      </fs-sv>
+    </sv-container>
+  </div>
+  <nz-divider nzText="接收人信息" nzOrientation="left"></nz-divider>
+  <div style="display:flex;align-items: center;">
+    <div style="display:flex;align-items: center;">
+      <span><span style="color:#ff3861">*</span> 接收人：</span>
+      <fs-select-table [data]="currentUsersData" [params]="excludingCurrentUsersConfig.params"
+        [url]="excludingCurrentUsersConfig.url" [modalSize]="excludingCurrentUsersConfig.modalSize"
+        [tableColumn]="excludingCurrentUsersConfig.columns" [showTable]="excludingCurrentUsersConfig.showTable"
+        (selectChange)="currentUsersChange($event)"></fs-select-table>
+    </div>
+    <div *ngIf="promoterData?.id" style="margin-left:20px">
+      推广人：{{ promoterData?.id }} {{ promoterData?.name }}
+      {{ promoterData?.mobile }}
+    </div>
+  </div>
+  <nz-divider nzText="备案明细单" nzOrientation="left"></nz-divider>
+  <st #st [ngClass]="isChangeVisible ? 'change_color' : ''" [data]="reference" [columns]="referenceColumns"
+    [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName"
+    [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page"
+    [noResult]="STConfig.noResult" [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay"
+    [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+    [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange1($event)">
+    <!-- 医院 | 药店 | 不定终端 -->
+    <ng-template st-row="terminals" let-item>
+      <div class="terminals_item" *ngIf="item.hy_terminals.length > 0 && item.specific_terminal == 1">
+        <div>
+          <label (ngModelChange)="checkAll($event,item.hy_terminals)" nz-checkbox
+            [(ngModel)]="item.check_all">全选</label>
+          <div class="list" *ngFor="let hyItem of item.hy_terminals; index as idx">
+            <label nz-checkbox [(ngModel)]="hyItem.check" class="pr-xs">
+              <span class="gray-400 pr-xs">{{ hyItem?.terminal?.id }}</span>
+              <span [ngClass]="
+                  hyItem._change && hyItem._change.new && isChangeVisible
+                    ? 'bg-green'
+                    : ''
+                ">
+                <span [ngClass]="hyItem?.terminal?.type === -1 ? 'text-red' : ''">[{{ hyItem?.terminal?.type_name }}]
+                  {{ hyItem?.terminal?.name }}</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="terminals_item" *ngIf="item.custom_terminals.length > 0 && item.specific_terminal == 1">
+        <div>
+          <div class="list" *ngFor="let custom of item.custom_terminals; index as idx">
+            <label nz-checkbox [(ngModel)]="custom.check" class="pr-xs">
+              <span [ngClass]="
+                  custom._change && custom._change.new && isChangeVisible
+                    ? 'bg-green'
+                    : ''
+                ">
+                <span [ngClass]="custom?.terminal?.type === -1 ? 'text-red' : ''">[{{ custom?.terminal?.type_name }}]
+                  {{ custom?.terminal?.name }}</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="terminals_item" *ngIf="item.specific_terminal == 2">
+        {{ item.terminal_name }}
+      </div>
+    </ng-template>
+  </st>
+  <nz-divider nzText="收款人" nzOrientation="left"></nz-divider>
+  <st #payee_st [ngClass]="isChangeVisible ? 'change_color' : ''" [data]="payee" [columns]="payeeColumns"
+    [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName"
+    [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page"
+    [noResult]="STConfig.noResult" [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay"
+    [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+    [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+    <!-- 收款人名重复PX -->
+    <ng-template st-row="name" let-item>
+      <span *ngIf="!item.is_old" class="green-samll-block mr-sm"></span>
+      <fs-change-tooltip *ngIf="
+          item.repeat_info.have_repeat_payee == 1 ||
+            item.repeat_info.have_repeat_company == 1;
+          else isRepeat
+        " class="d-inline-block red" [visible]="isChangeVisible" [value]="item?.name"
+        [old]="deepGet(item._change, 'name')"></fs-change-tooltip>
+      <ng-template #isRepeat>
+        <fs-change-tooltip class="d-inline-block" [visible]="isChangeVisible" [value]="item?.name"
+          [old]="deepGet(item._change, 'name')"></fs-change-tooltip>
+      </ng-template>
+    </ng-template>
+    <!-- 开户所在地 -->
+    <ng-template st-row="district" let-item>
+      {{ item.province_name }}<span *ngIf="item">/</span>{{ item.city_name
+      }}<span *ngIf="item.city_name">/</span>{{ item.district_name }}
+    </ng-template>
+    <!-- 开户行 -->
+    <ng-template st-row="bank_deposit" let-item>
+      <fs-change-tooltip [visible]="isChangeVisible" [value]="item?.bank_deposit"
+        [old]="deepGet(item._change, 'bank_deposit')"></fs-change-tooltip>
+    </ng-template>
+    <!-- 银行账号 -->
+    <ng-template st-row="bank_account" let-item>
+      <fs-change-tooltip [visible]="isChangeVisible" [value]="item?.bank_account"
+        [old]="deepGet(item._change, 'bank_account')"></fs-change-tooltip>
+    </ng-template>
+    <!-- 备注 -->
+    <ng-template st-row="memo" let-item>
+      <fs-change-tooltip [visible]="isChangeVisible" [value]="item?.memo"
+        [old]="deepGet(item._change, 'memo')"></fs-change-tooltip>
+    </ng-template>
+  </st>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button type="submit" nzType="primary" [nzLoading]="isLoading" (click)="save()">
+    转移
+  </button>
+</div>

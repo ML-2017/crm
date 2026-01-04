@@ -1,0 +1,55 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 还款单#{{record.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [showPage]="false" (prev)="prev()" (next)="next()" [loading]="!i"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title><b>基础信息</b></sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 配送公司 -->
+            <ng-template sv-row="company" let-item>
+              <span class="gray-400 mr-sm">{{item.company.id}}</span>
+              <span>{{item.company.name}}</span>
+            </ng-template>
+            <!-- 业务员 -->
+            <ng-template sv-row="operator" let-item>
+              <span class="gray-400 mr-sm">{{item?.operator_id&&item?.operator_id>0?item?.operator_id:null}}</span>
+              <span class="mr-sm">{{item?.operator?.name}}</span>
+              <span>{{item?.operator?.uf_dept_name}}</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="gray-400 mr-sm">{{item?.dept_id&&item?.dept_id>0?item?.dept_id:null}}</span>
+              <span>{{item?.dept?.name}}</span>
+            </ng-template>
+            <!-- 区域经理 -->
+            <ng-template sv-row="user" let-item>
+              <span class="gray-400 mr-sm">{{item?.manager_id&&item?.manager_id>0?item?.manager_id:null}}</span>
+              <span>{{item?.manager?.name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+        <nz-divider></nz-divider>
+        <sv-container>
+          <fs-sv [columns]="basicMoneyColumns" [data]="i">
+          </fs-sv>
+        </sv-container>
+      </div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

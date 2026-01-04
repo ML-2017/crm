@@ -1,0 +1,106 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.value)">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>所属公司</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-select formControlName="sys_company_id" nzPlaceHolder="请选择所属公司">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of companiesOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>部门</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-tree-select nzShowSearch nzAllowClear [nzDropdownStyle]="{'overflow-y': 'auto', 'max-height': '60vh'}"
+        style="width: 250px" formControlName="dept_id" nzPlaceHolder="请选择部门" [nzDefaultExpandAll]="true"
+        [nzNodes]="depts"></nz-tree-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>年月</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-month-picker nzAllowClear formControlName="time" nzPlaceHolder="请选择月度"></nz-month-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">费用支持</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-number formControlName="support_fee" [nzMin]="0" nzPlaceHolder="请填写费用支持"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">费用支持备注</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea formControlName="support_fee_remark" nz-input placeholder="请填写费用支持备注"
+        [nzAutosize]="{ minRows: 3, maxRows: 5 }"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">扣除发货未回款</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-number formControlName="uncollected_money" [nzMin]="0" nzPlaceHolder="请填写扣除发货未回款"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">扣除发货未回款备注</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea formControlName="uncollected_money_remark" nz-input placeholder="请填写扣除发货未回款备注"
+        [nzAutosize]="{ minRows: 3, maxRows: 5 }"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">应扣除提成</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-number formControlName="commission" [nzMin]="0" nzPlaceHolder="请填写应扣除提成"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">应扣除提成备注</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea formControlName="commission_remark" nz-input placeholder="请填写应扣除提成备注"
+        [nzAutosize]="{ minRows: 3, maxRows: 5 }"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">承兑扣点</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-number formControlName="deduct_point" [nzMin]="0" nzPlaceHolder="请填写承兑扣点"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">其他</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-number formControlName="other_fee" nzPlaceHolder="请填写其他"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">其他备注</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea formControlName="other_fee_remark" nz-input placeholder="请填写其他备注"
+        [nzAutosize]="{ minRows: 3, maxRows: 5 }"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">备注</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea formControlName="remark" nz-input placeholder="请填写备注"
+        [nzAutosize]="{ minRows: 3, maxRows: 5 }"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_settlementApplyBgzService.http.loading">提交</button>
+      <button nz-button (click)="resetForm($event)">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

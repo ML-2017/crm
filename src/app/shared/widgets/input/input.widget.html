@@ -1,0 +1,13 @@
+<sf-item-wrap [id]="id" [schema]="schema" [ui]="ui" [showError]="showError" [error]="error" [showTitle]="schema.title">
+    <div class="input-wrap" #input>
+        <input nz-input 
+            [ngModel]="value"
+            (oninput)="change($event)"
+            [type]="schema.type || 'text'"
+            [placeholder]="ui.placeholder || ''"
+            [disabled]="ui.disabled || false" />
+        <div class="unit">
+            {{ui?.unit}}
+        </div>
+        </div>
+</sf-item-wrap>

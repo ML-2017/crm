@@ -1,0 +1,26 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    查看票折明细 #{{ record.id }}
+    <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+  </div>
+
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 终端 -->
+  <ng-template st-row="terminal" let-item>
+    <span class="gray-400 mr-sm">{{item?.terminal?.id}}</span>
+    <span>{{item?.terminal?.name}}</span>
+  </ng-template>
+  <ng-template st-row="creator" let-item>
+    <!-- 创建人 -->
+    <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+  </ng-template>
+</st>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

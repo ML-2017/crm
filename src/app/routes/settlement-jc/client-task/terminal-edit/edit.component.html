@@ -1,0 +1,134 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span *ngIf="!isTransfer">编辑 {{ record.id }} 信息</span>
+      <span *ngIf="isTransfer">终端转移 ({{ mainData?.goods?.type }})</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>医院名称</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table [disabled]="isTransfer" formControlName="hospital_id" [data]="hospitalData"
+        [params]="terminalConfig.params" [url]="terminalConfig.url" [attr_path]="terminalConfig.attr"
+        [tableColumn]="terminalConfig.columns" [showTable]="terminalConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="isTransfer">
+    <nz-form-label [nzSpan]="4" nzRequired>任务表</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="task_id" [data]="centralizedProcurementData"
+        [params]="centralizedProcurementConfig.params" [url]="centralizedProcurementConfig.url"
+        [attr_path]="centralizedProcurementConfig.attr" [filter_name]="centralizedProcurementConfig.filterName"
+        [tableColumn]="centralizedProcurementConfig.columns"
+        [showTable]="centralizedProcurementConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>生效月度</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-month-picker formControlName="effective_month" [nzAllowClear]="false"
+        (ngModelChange)="dataChange('effective_month')" nzPlaceHolder="请选择生效月度"></nz-month-picker>
+    </nz-form-control>
+    <span style="margin-left: 190px;">可选月份范围{{this.mMainData.effective_month}}~{{this.mMainData.validated_month}}</span>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>失效月度</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-month-picker [nzDisabled]="isTransfer" formControlName="validated_month" [nzAllowClear]="false"
+        (ngModelChange)="dataChange('validated_month')" nzPlaceHolder="请选择失效月度"></nz-month-picker>
+    </nz-form-control>
+    <span style="margin-left: 190px;">可选月份范围{{this.mMainData.effective_month}}~{{this.mMainData.validated_month}}</span>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>保证金(元)</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-number formControlName="bond" placeholder="请填写保证金(元)" [nzPrecision]="2"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>基础销量(盒)</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-number formControlName="basis_sales_volume" [nzPrecision]="0" [nzMin]="0"
+        (nzBlur)="calculateSalesTotal()"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>推广增量(盒)</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-number formControlName="promotion_sales_volume" [nzPrecision]="0" [nzMin]="0"
+        (nzBlur)="calculateSalesTotal()"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>合计量(盒)</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" [disabled]="true" formControlName="sales_total" nz-input placeholder="请填写合计量(盒)">
+    </nz-form-control>
+    <span style="margin: -10px 0 0 190px;"
+      *ngIf="validateForm.value.sales_total<12">当前和计量：{{currennt_sales_total}}</span>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>未达量JS系数</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-number formControlName="rat" [nzPrecision]="4" [nzMin]="0" [nzMax]="1"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button *ngIf="monthNum==validateForm.value.sales_total" nz-button nzType="primary"
+        [disabled]="!validateForm.valid" [nzLoading]="_settlementJcService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>
+<!-- 任务分解 -->
+<nz-divider nzOrientation="left" [nzText]="billDivider"></nz-divider>
+<ng-template #billDivider>
+  <i nz-icon nzType="profile" theme="outline"></i>
+  任务分解
+</ng-template>
+<!-- 任务分解 -->
+<div class="months">
+  <div class="mb-sm" style='display: flex;align-items: center;justify-content: flex-end;'>
+    <div style='display: flex;align-items: center;'>
+      <div *ngIf="validateForm.value.sales_total">
+        <span *ngIf="monthNum>validateForm.value.sales_total" class="red">(任务分解数量不能大于和计量!请重新输入!)</span>
+        <span *ngIf="monthNum<validateForm.value.sales_total" class="red">(任务分解数量不能小于和计量!请重新输入!)</span>
+        <span
+          [class]="monthNum<validateForm.value.sales_total?'red ml-sm':'ml-sm'">({{monthNum}}</span><span>/{{validateForm.value.sales_total}})
+        </span>
+      </div>
+      <button nzSize="small" nz-button nzType="primary" class="ml-sm" [disabled]="!validateForm.value.sales_total"
+        (click)="average()">
+        均分
+      </button>
+    </div>
+  </div>
+  <nz-table [nzBordered]="true" [nzData]="[{}]" [nzFrontPagination]="false">
+    <thead>
+      <tr>
+        <ng-container *ngFor="let n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; index as i">
+          <th *ngIf="i<monthsApart">{{n}}月</th>
+        </ng-container>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td [ngStyle]="{ padding: '0px' }" *ngFor="let k of monthFields; index as i">
+          <nz-input-number [ngModel]="month_data[k]" (ngModelChange)="monthModelChange($event, k)"
+            [nzFormatter]="monthFormatter"></nz-input-number>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>

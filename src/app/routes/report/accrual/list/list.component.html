@@ -1,0 +1,105 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <app-report-components-month-search
+        [isAdvancedSearch]="false"
+        class="d-inline-block"
+        placeholder="请选择计提月度"
+        [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"
+      >
+      </app-report-components-month-search>
+      <button
+        acl
+        [acl-ability]="'report.plan_withdraw.export'"
+        nz-button
+        down-file
+        class="ml-sm"
+        nzType="primary"
+        [http-data]="exportParams"
+        file-name="推广计提明细表"
+        [http-url]="exportUrl"
+        http-method="POST"
+      >
+        导出
+      </button>
+      <button
+        acl
+        [acl-ability]="'report.plan_withdraw.generate'"
+        nz-button
+        class="ml-sm"
+        nzType="default"
+        (click)="showExport()"
+      >
+        生成
+      </button>
+    </div>
+    <!--table-->
+    <st
+      #st
+      [data]="url"
+      [columns]="columns"
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName"
+      [res]="STConfig.res"
+      [req]="STConfig.req"
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page"
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="STConfig.scroll"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)"
+    >
+      <!-- ID -->
+      <ng-template st-row="id" let-item>
+        <a (click)="view(item)">{{ item.id }}</a>
+      </ng-template>
+      <!-- 未结算金额  *ngIf="getModalVisible('unsettled',item);else elseBlock"-->
+      <ng-template st-row="unsettled" let-item>
+        <span class="blue point" (click)="tdClickHandle(item, 'unsettled')">{{
+          item.unsettled
+        }}</span>
+        <!-- <ng-template #elseBlock>
+          <span>{{item.unsettled}}</span>
+        </ng-template> -->
+      </ng-template>
+      <!-- 入职应发工资金额  *ngIf="getModalVisible('salary', item); else elseBlock" -->
+      <ng-template st-row="salary" let-item>
+        <span class="blue point" (click)="tdClickHandle(item, 'salary')">{{
+          item.salary
+        }}</span>
+        <!-- <ng-template #elseBlock>
+          <span>{{ item.salary }}</span>
+        </ng-template> -->
+      </ng-template>
+      <!-- 待计提推广费   *ngIf="getModalVisible('promotion', item); else elseBlock"-->
+      <ng-template st-row="promotion" let-item>
+        <span class="blue point" (click)="tdClickHandle(item, 'promotion')">{{
+          item.promotion
+        }}</span>
+        <!-- <ng-template #elseBlock>
+          <span>{{ item.promotion }}</span>
+        </ng-template> -->
+      </ng-template>
+      <!-- 已审未付款金额  *ngIf="getModalVisible('audited_unpaid', item); else elseBlock"-->
+      <ng-template st-row="audited_unpaid" let-item>
+        <span
+          class="blue point"
+          (click)="tdClickHandle(item, 'audited_unpaid')"
+          >{{ item.audited_unpaid }}</span
+        >
+        <!-- <ng-template #elseBlock>
+          <span>{{ item.audited_unpaid }}</span>
+        </ng-template> -->
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

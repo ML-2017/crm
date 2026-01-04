@@ -1,0 +1,54 @@
+.title {
+  width: 100%;
+  height: 34px;
+  margin: 0 auto 0;
+  background: url('../../../../../assets/board/title_bg_.png');
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+  padding-left: 18px;
+  box-sizing: border-box;
+  line-height: 36px;
+  font-size: 18px;
+  color: #f6f9fe;
+}
+
+.container {
+  padding: 0 14px;
+  overflow-y: hidden;
+  .list {
+    .bg_0c1532 {
+      background: #0c1532;
+    }
+    > li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      line-height: 30px;
+      height: 30px;
+      border-bottom: solid 1px #213d90;
+      > div {
+        width: 33%;
+        text-align: center;
+        position: relative;
+        .icon {
+          display: inline-block;
+          position: absolute;
+          width: 28px;
+          height: 28px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          left: 6px;
+          font-size: 12px;
+          font-family: futuraMedium;
+          background-image: url('../../../../../assets/board/rank-7.png');
+          background-repeat: no-repeat;
+          background-size: 100% 100%;
+          &.active {
+            background-image: url('../../../../../assets/board/rank-6.png');
+          }
+        }
+      }
+    }
+  }
+}

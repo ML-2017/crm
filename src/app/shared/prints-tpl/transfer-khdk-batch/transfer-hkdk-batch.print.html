@@ -1,0 +1,91 @@
+<div class="print-wraper">
+    <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+        <ng-template #message>
+            未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar" target="_blank">Lodop插件</a>后刷新页面
+        </ng-template>
+    </nz-alert>
+    <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+        <ng-template #checkedLodop>
+            <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境, 请稍后...
+        </ng-template>
+    </nz-alert>
+    
+    <!-- 打印区 -->
+    <div *ngIf="!error && isLoadLodop" class="print">{{papers}}
+        <div class="fun-bar" *ngIf="data.length > 0; else elseBlock">
+            <nz-select class="paper-size" [(ngModel)]="paperSize" nzPlaceHolder="请选择纸张大小">
+                <nz-option nzValue="a4" nzLabel="A4纸"></nz-option>
+                <nz-option nzValue="a5" nzLabel="A5纸"></nz-option>
+            </nz-select>
+            <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)" [nzLoading]="transfersService?.http?.loading">打印预览</button>
+            <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()" [nzLoading]="transfersService?.http?.loading">直接打印</button>
+            <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+                <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+            </nz-select>
+        </div>
+        <ng-template #elseBlock>
+            <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+            <div class="text-center red" *ngIf="!loading">{{data.length === 0 ? '没有可打印的数据' : ''}}</div>
+        </ng-template>
+    </div>
+    <!-- 打印记录列表 -->
+    <div class="print-history">
+        <st #print_st [data]="printUrl" size="small" [req]="{params: printParams}" [res]="{reName:{list: 'data',  total: 'count'}}" [columns]="printColumns"></st>
+    </div>
+</div>
+<style type="text/css">
+    .print-tpl { display: none; }
+</style>
+<!-- 打印模板 -->
+<div class="print-tpl" id="print-tpl-body">
+    <table width="100%" style="font-family: '黑体'; font-size: 14px; border: none; border-collapse:collapse;" border='1' cellspacing="0" cellpadding="6">
+        <thead>
+            <tr>
+                <td colspan="9" align="center" style="border: none; font-size: 20px; padding-top: 40px;">
+                    <b>客户到款通知单</b>
+                </td>
+            </tr>
+        </thead>
+        <tbody *ngFor="let item of dtlData" style="font-size: 12px;">
+            <tr>
+                <td colspan="3" align="left" style="border: none; padding: 8px 0; font-size: 16px;">
+                    通知日期：{{format(item?.created_at, 'YYYY年MM月DD日')}}
+                </td>
+                <td colspan="3" align="left" style="border: none; padding: 8px 0; font-size: 16px;">
+                    区域经理：{{item?.creator?.name}}
+                </td>
+                <td colspan="3" align="right" style="border: none; padding: 8px 28px 8px 0; font-size: 16px;">
+                    编号：{{item.id}}
+                </td>
+            </tr>
+            <tr style="white-space: nowrap; font-size: 14px; text-align: center; font-weight: bold;">
+                <td bgcolor="#dddddd">业务经办人</td>
+                <td bgcolor="#dddddd">单位名称</td>
+                <td bgcolor="#dddddd">区域</td>
+                <td bgcolor="#dddddd">汇款日期</td>
+                <td bgcolor="#dddddd">汇入行</td>
+                <td bgcolor="#dddddd">汇入金额</td>
+                <td bgcolor="#dddddd">汇款人(或单位)</td>
+                <td bgcolor="#dddddd">部门</td>
+                <td bgcolor="#dddddd">备注</td>
+            </tr>
+            <tr>
+                <td>{{item?.operator_name}}</td>
+                <td>{{item?.delivery_company_name}}</td>
+                <td>{{item?.province?.name}}</td>
+                <td>{{item?.deal_time}}</td>
+                <td>{{item?.bank_name}}</td>
+                <td align="right">{{item?.money | parsefloat:2 | formatCash}}</td>
+                <td>{{item?.real_payee}}</td>
+                <td>{{item?.dept_name}}</td>
+                <td>{{item?.memo}}</td>
+            </tr>
+            <tr>
+                <td colspan="9" align="right" style="border: none; font-size: 14px;">
+                    {{item?.dk_code}} {{item?.updater?.name}}
+                </td>
+            </tr>
+            <tr [ngStyle]="{height: paperSize == 'a5' ? '310px' : '550px'}"></tr>
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,60 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search class="d-inline-block" (advanced)="advancedSearch(searchSchema, 'quota_book_search')"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'jz.quota.book.create'" nz-button nzType="primary" (click)="add()"
+        class="ml-sm">新增</button>
+      <span nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button acl [acl-ability]="'jz.quota.book.destroy'" [disabled]="!selectedRows.length" nz-button nzType="danger"
+          class="ml-sm mr-sm">删除</button>
+      </span>
+      <button nz-button class="ml-sm" nzType="primary" (click)="import()">导入</button>
+      <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 mr-sm">{{item.dept_id}}</span>
+        <span>{{item.dept?.name}}</span>
+      </ng-template>
+      <!-- 公司 -->
+      <ng-template st-row="delivery_company" let-item>
+        <span class="gray-400 mr-sm">{{item.delivery_company_id}}</span>
+        <span>{{item.delivery_company?.name}}</span>
+      </ng-template>
+      <ng-template st-row="remarks" let-item>
+        <ellipsis *ngIf="item.remarks" tooltip length="30">{{item.remarks}}</ellipsis>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

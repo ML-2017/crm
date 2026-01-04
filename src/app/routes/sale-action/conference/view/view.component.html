@@ -1,0 +1,331 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 学术会议 #{{ record?.id }}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [loading]="!i" (prev)="prev()" (next)="next()" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!--会议主信息-->
+      <div class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>
+            <b>会议主信息</b>
+            <span *ngIf="i?._auth?.canEdit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv *ngIf="i.type==0" [columns]="meetingColumnsMsg1" [data]="i">
+            <ng-template sv-row="sign_file" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary?.sign_file; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.sign_file, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="site_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary.site_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.site_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="qrcode" let-item>
+              <img *ngIf="item.qrcode" (click)="viewAttach2(item.qrcode)" class="meeting-img"
+                [src]="bindIcon(item.qrcode)" />
+            </ng-template>
+          </fs-sv>
+          <fs-sv *ngIf="i.type==1" [columns]="meetingColumnsMsg2" [data]="i">
+            <ng-template sv-row="sign_file" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary?.sign_file; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.sign_file, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="site_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary.site_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.site_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="qrcode" let-item>
+              <img *ngIf="item.qrcode" (click)="viewAttach2(item.qrcode)" class="meeting-img"
+                [src]="bindIcon(item.qrcode)" />
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+          </sv-title>
+          <fs-sv *ngIf="i.type==0" [columns]="basicColumns1" [data]="i">
+            <ng-template sv-row="sign_file" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary?.sign_file; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.sign_file, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="site_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary.site_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.site_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="qrcode" let-item>
+              <img *ngIf="item.qrcode" (click)="viewAttach2(item.qrcode)" class="meeting-img mr10"
+                [src]="bindIcon(item.qrcode)" />
+              <a *ngIf="item.qrcode" download="签到二维码.jpg" [href]="bindIcon(item.qrcode)">下载</a>
+            </ng-template>
+            <ng-template sv-row="ppt_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary.ppt_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.ppt_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="panorama_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px"
+                    *ngFor="let list of item?.meeting_summary.panorama_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.panorama_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="is_picking" let-item>
+              <span>{{ item?.is_picking&&item?.is_picking==1?'是':'否' }}</span>
+            </ng-template>
+            <ng-template sv-row="is_recharge" let-item>
+              <span>{{ item?.meeting_summary?.is_recharge&&item?.meeting_summary?.is_recharge==1?'是':'否' }}</span>
+            </ng-template>
+          </fs-sv>
+          <fs-sv *ngIf="i.type==1" [columns]="basicColumns2" [data]="i">
+            <ng-template sv-row="sign_file" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary?.sign_file; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.sign_file, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="site_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary.site_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.site_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="qrcode" let-item>
+              <img *ngIf="item.qrcode" (click)="viewAttach2(item.qrcode)" class="meeting-img mr10"
+                [src]="bindIcon(item.qrcode)" />
+              <a *ngIf="item.qrcode" download="签到二维码.jpg" [href]="bindIcon(item.qrcode)">下载</a>
+            </ng-template>
+            <ng-template sv-row="ppt_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px" *ngFor="let list of item?.meeting_summary.ppt_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.ppt_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="panorama_files" let-item>
+              <ng-container *ngIf="item?.meeting_summary">
+                <div style="display:flex">
+                  <div style="margin-right:10px"
+                    *ngFor="let list of item?.meeting_summary.panorama_files; index as idx">
+                    <img class="meeting-img" (click)="viewAttach(item?.meeting_summary.panorama_files, idx)"
+                      [src]="list.show_path" />
+                  </div>
+                </div>
+              </ng-container>
+            </ng-template>
+            <ng-template sv-row="is_picking" let-item>
+              <span>{{ item?.is_picking&&item?.is_picking==1?'是':'否' }}</span>
+            </ng-template>
+            <ng-template sv-row="is_recharge" let-item>
+              <span>{{ item?.meeting_summary?.is_recharge&&item?.meeting_summary?.is_recharge==1?'是':'否' }}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--tab-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction"
+        [(nzSelectedIndex)]="tabSelectedIdx">
+        <nz-tab nzTitle="领料信息">
+          <div class="head" *ngIf="i?._auth?.canEdit">
+            <div class="btn-group mb-sm">
+              <button class="ml-sm" nz-button nzType="primary" nzSize="small" (click)="bacthAddMaterial()">批量新增</button>
+              <button class="ml-sm" nz-button nzType="primary" nzSize="small" (click)="addMaterial('draw')">新增</button>
+            </div>
+          </div>
+          <st #st [data]="materialData" [columns]="materialColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)"></st>
+        </nz-tab>
+        <nz-tab nzTitle="签到信息">
+          <st #st [data]="tableDataSign" [columns]="signColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)"></st>
+        </nz-tab>
+        <nz-tab nzTitle="会议总结">
+          <st *ngIf="i.type==0" #st [data]="tableDataMeeting" [columns]="meetingColumns" [pi]="STConfig.pi"
+            [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+            [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <!-- 会议效果 -->
+            <ng-template st-row="meeting_effect" let-item>
+              <ellipsis length="20" tooltip>{{ item.meeting_effect }}</ellipsis>
+            </ng-template>
+            <!-- 医生反馈 -->
+            <ng-template st-row="doctor_feedback" let-item>
+              <ellipsis length="20" tooltip>{{ item.doctor_feedback }}</ellipsis>
+            </ng-template>
+            <!-- 解决方法 -->
+            <ng-template st-row="solution" let-item>
+              <ellipsis length="20" tooltip>{{ item.solution }}</ellipsis>
+            </ng-template>
+          </st>
+          <st *ngIf="i.type==1" #st [data]="tableDataMeeting" [columns]="meetingColumns2" [pi]="STConfig.pi"
+            [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+            [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <!-- 会议效果 -->
+            <ng-template st-row="meeting_effect" let-item>
+              <ellipsis length="20" tooltip>{{ item.meeting_effect }}</ellipsis>
+            </ng-template>
+            <!-- 代理商反馈 -->
+            <ng-template st-row="agent_feedback" let-item>
+              <ellipsis length="20" tooltip>{{ item.agent_feedback }}</ellipsis>
+            </ng-template>
+            <!-- 解决方法 -->
+            <ng-template st-row="solution" let-item>
+              <ellipsis length="20" tooltip>{{ item.solution }}</ellipsis>
+            </ng-template>
+            <!-- 后续计划 -->
+            <ng-template st-row="follow_up_plan" let-item>
+              <ellipsis length="20" tooltip>{{ item.follow_up_plan }}</ellipsis>
+            </ng-template>
+          </st>
+        </nz-tab>
+        <nz-tab nzTitle="协访记录">
+          <st #st [data]="tableDataProtocolRecord" [columns]="protocolRecordColumns" [pi]="STConfig.pi"
+            [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+            [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+          </st>
+        </nz-tab>
+        <nz-tab nzTitle="补领料信息" *ngIf="isReplenishmaterial">
+          <div class="head" *ngIf="i?._auth?.canEditSummary">
+            <div class="btn-group mb-sm">
+              <button class="ml-sm" nz-button nzType="primary" nzSize="small"
+                (click)="addMaterial('replacement')">新增</button>
+            </div>
+          </div>
+          <st #st [data]="replenishMaterialData" [columns]="materialMeetingColumns" [pi]="STConfig.pi"
+            [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+            [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)"></st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction>
+        <div class="btn-group">
+          <button [disabled]="!i?._auth?.canStart" nz-button class="ml-sm" nzSize="small" nzType="default"
+            (click)="handMetting('start')">
+            开始会议
+          </button>
+          <button [disabled]="!i?._auth?.canEnd" nz-button class="ml-sm" nzSize="small" nzType="default"
+            (click)="handMetting('end')">
+            结束会议
+          </button>
+          <button [disabled]="!i?._auth?.canAddSummary" nz-button class="ml-sm" nzSize="small" nzType="default"
+            (click)="addSummarize()">
+            会议总结
+          </button>
+          <button [disabled]="!i?._auth?.canCoVisit" nz-button class="ml-sm" nzSize="small" nzType="default"
+            (click)="addProtocolRecord()">
+            新增协访
+          </button>
+          <button [disabled]="!i?._auth?.canSubmitConferences" nz-button class="ml-sm" nzSize="small" nzType="default"
+            [nzLoading]="conferenceService.http.loading" (click)="submitOaExamine()">
+            提交OA审批
+          </button>
+          <button [disabled]="!i?._auth?.canSubmitSummary" nz-button class="ml-sm" nzSize="small" nzType="default"
+            [nzLoading]="conferenceService.http.loading" (click)="submitOaSummary()">
+            总结提报OA
+          </button>
+        </div>
+      </ng-template>
+      <!-- 占位符 -->
+      <div class="page-seat"></div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>
+
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex" (hide)="viewerHide()">
+</fs-viewer>

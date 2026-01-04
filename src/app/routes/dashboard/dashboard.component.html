@@ -1,0 +1,318 @@
+<div class="dashboard-wrapper">
+  <div class="statistics-wrap" nz-row nzGutter="10">
+    <!-- 左边 -->
+    <div class="left-content" nz-col nzSpan="10">
+      <div nz-row>
+        <!-- 用户信息 -->
+        <div class="user-data m-xs">
+          <div class="name">
+            欢迎回来, {{setting.user?.name}}
+            <span class="account-setting">
+              <i (click)="goAccount()" nz-icon nzType="setting" nzTheme="outline"></i>
+            </span>
+          </div>
+          <ul class="content">
+            <li *ngFor="let col of userColumn">
+              <div *ngIf="col.index != 'current_role'; else elseRole">
+                <span>{{col.title}}</span>：
+                <span>{{deepGet(setting.user, col.index)}}</span>
+              </div>
+              <ng-template #elseRole>
+                <span>{{col.title}}</span>：
+                <span>{{user?.current_role?.display_name}}</span>
+              </ng-template>
+            </li>
+          </ul>
+        </div>
+        <!-- 问题查询 -->
+        <div class="question-query" nz-col nzSpan="24">
+          <nz-card class="m-xs rounded-md" [nzTitle]="meTitle" [nzBordered]="false">
+            <ng-template #meTitle>
+              <i nz-icon nzIconfont="icon-dingwei"></i> 问题查询
+            </ng-template>
+            <div class="content">
+              <div class="select-group">
+                <nz-select [nzAllowClear]="true" [(ngModel)]="questionQuery" nzPlaceHolder="请选择问题;如未能解决请咨询以下人员"
+                  style="width: 100%">
+                  <nz-option [nzValue]="0" nzLabel="为什么货款核销，期初款选不到？"></nz-option>
+                  <nz-option [nzValue]="1" nzLabel="为什么结算细单无法关联流向？"></nz-option>
+                  <nz-option [nzValue]="2" nzLabel="为什么结算细单协议无法关联？"></nz-option>
+                  <nz-option [nzValue]="3" nzLabel="为什么结算单无法选择到发货单？"></nz-option>
+                </nz-select>
+                <button [disabled]="questionQuery == null" nz-button nzType="primary"
+                  [nzLoading]="questionQueryLoading" type="button"
+                  (click)="questionQuerySubmit()">查询</button>
+              </div>
+              <!-- 为什么货款核销，期初款选不到 -->
+              <div class="item" *ngIf="questionQuery == 0" nz-row>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="发货单ID" [(ngModel)]="hkhxForm.fid" type="number" />
+                </div>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="款ID" [(ngModel)]="hkhxForm.kid" type="number" />
+                </div>
+              </div>
+              <!-- 为什么结算细单无法关联流向 -->
+              <div class="item" *ngIf="questionQuery == 1" nz-row>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="结算细单ID" [(ngModel)]="drugflowForm.settlement_dtl_id" type="number" />
+                </div>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="正式流向ID" [(ngModel)]="drugflowForm.drug_flow_formal_id" type="number" />
+                </div>
+              </div>
+              <!-- 为什么结算细单协议无法关联 -->
+              <div class="item" *ngIf="questionQuery == 2" nz-row>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="结算细单ID" [(ngModel)]="agreementForm.settlement_dtl_id" type="number" />
+                </div>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="协议ID" [(ngModel)]="agreementForm.agreement_id" type="number" />
+                </div>
+              </div>
+              <!-- 为什么结算单无法选择到发货单 -->
+              <div class="item" *ngIf="questionQuery == 3" nz-row>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="结算ID" [(ngModel)]="fhdForm.settlement_id" type="number" />
+                </div>
+                <div nz-col nzSpan="12">
+                  <input nz-input placeholder="发货单ID" [(ngModel)]="fhdForm.fhd_id" type="number" />
+                </div>
+              </div>
+              <div *ngIf="!!queryMsg && questionQuery !== null" class="query-msg">
+                <b>查询结果：</b>
+                <span class="red">{{queryMsg}}</span>
+              </div>
+              <div class="technical-assistance" *ngIf="questionQuery === null">
+                <div class="item" *ngFor="let item of technicalAssistance">
+                  <div class="icon">
+                    <i nz-icon nzIconfont="icon-icon_zhanghao"></i>
+                  </div>
+                  <div class="right">
+                    <h6>{{item.title}}</h6>
+                    <div class="text" [innerHtml]="item?.content"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </nz-card>
+        </div>
+        <!-- 提示 -->
+        <div nz-col nzSpan="24">
+          <nz-card class="m-xs rounded-md tips" [nzTitle]="msgTitle" [nzBordered]="false">
+            <ng-template #msgTitle>
+              <i nz-icon nzIconfont="icon-tips"></i> 提示
+              <i nz-icon nzIconfont="icon-shuaxin" class="point" style="float: right" (click)="tipsRef()"></i>
+            </ng-template>
+            <div class="text-center">
+              <nz-spin nzSimple nzTip="加载中..." *ngIf="tipsLoading"></nz-spin>
+              <nz-empty *ngIf="tipsLists.length <= 0"></nz-empty>
+            </div>
+            <nz-collapse style="margin: -20px -24px 0 -24px" [nzAccordion]="true" [nzBordered]="false">
+              <nz-collapse-panel [nzActive]="idx == 0 ? true : false" [nzHeader]="item?.title"
+                *ngFor="let item of tipsLists; index as idx">
+                <div [innerHtml]="item?.content"></div>
+              </nz-collapse-panel>
+            </nz-collapse>
+          </nz-card>
+        </div>
+      </div>
+    </div>
+    <!-- 右边 -->
+    <div class="right-content" nz-col nzSpan="14">
+      <!-- 模块数据统计 -->
+      <div nz-row>
+        <!-- 中心驾驶舱 -->
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24"
+          *ngIf="centreCockpitLimit.indexOf(currentRole.id)>-1">
+          <div class="cockpit m-xs rounded-md rounded-la">
+            <div class="title">销售年度数据统计</div>
+            <div class="specificContent">
+              <nz-spin class="d-inline-block" nzSimple
+                [nzSpinning]="targetMoney.rate>=0 && blockDataLoading"></nz-spin>
+              <div [ngStyle]="{ display: (targetMoney.rate>=0 && !blockDataLoading) ? 'block' : 'none' }"
+                [id]="cockpitId" style="width: 100px; height: 100px;"></div>
+              <div [ngStyle]="{ display: (targetMoney.rate>=0 && !blockDataLoading) ? 'block' : 'none' }"
+                class="specificPrice">
+                <div class="priceStyle">
+                  <p class="priceTitle">目标值</p>
+                  <span class="num">{{targetMoney.target}}<span class="unit">{{targetMoney.targetUnit}}</span></span>
+                </div>
+                <div class="priceStyle">
+                  <p class="priceTitle">实际值</p>
+                  <span class="num">{{targetMoney.actualValue}}<span
+                      class="unit">{{targetMoney.actualUnit}}</span></span>
+                </div>
+              </div>
+              <a class="icon" nz-icon nzIconfont="icon-jiantou" [routerLink]="['/boards/kernel']" target="_blank"></a>
+            </div>
+          </div>
+        </div>
+        <!-- 重点产品销量情况 -->
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24"
+          *ngIf="productCockpitLimit.indexOf(currentRole.id)>-1">
+          <div class="weight-products m-xs rounded-md rounded-la">
+            <div class="title">重点产品销售统计</div>
+            <div class="specificContent">
+              <nz-spin class="d-inline-block" nzSimple
+                [nzSpinning]="majorProductRate.rate && blockDataLoading"></nz-spin>
+              <div [ngStyle]="{ display: (majorProductRate.rate && !blockDataLoading) ? 'block' : 'none' }"
+                [id]="focusId" style="width: 100px; height: 100px"></div>
+              <div [ngStyle]="{ display: (majorProductRate.rate && !blockDataLoading) ? 'block' : 'none' }"
+                class="specificPrice">
+                <div class="priceStyle">
+                  <p class="priceTitle">公司销售额</p>
+                  <span class="num">{{majorProductRate.companySale}}<span
+                      class="unit">{{majorProductRate.companyUnit}}</span></span>
+                </div>
+                <div class="priceStyle">
+                  <p class="priceTitle">重点产品销售额</p>
+                  <span class="num">{{majorProductRate.majorProductRateSale}}<span
+                      class="unit">{{majorProductRate.majorUnit}}</span></span>
+                </div>
+              </div>
+              <a class="icon" nz-icon nzIconfont="icon-jiantou" [routerLink]="['/boards/weight-product']"
+                target="_blank"></a>
+            </div>
+          </div>
+        </div>
+        <!-- 销售 -->
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24">
+          <div class="salereq m-xs rounded-md">
+            <i class="icon" nz-icon nzIconfont="icon-jiantou" [routerLink]="['/marketing/salereq']"
+              [queryParams]="{is_js: 0}"></i>
+            <div class="name">我的销售单</div>
+            <div class="content">
+              <span class="num">
+                <span *ngIf="!blockDataLoading">{{moduleStatistics?.sale_request_djs_count}}</span>
+                <nz-spin class="d-inline-block pr-sm" nzSimple [nzSpinning]="blockDataLoading"></nz-spin>
+              </span>
+              <span class="unit">待JS</span>
+            </div>
+          </div>
+        </div>
+        <!-- 备案 -->
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24">
+          <div class="salerecord m-xs rounded-md">
+            <i class="icon" nz-icon nzIconfont="icon-jiantou" [routerLink]="['/marketing/salerecord']"></i>
+            <div class="name">我的备案</div>
+            <div class="content">
+              <span class="num">
+                <span *ngIf="!blockDataLoading">{{moduleStatistics?.sale_record_count}}</span>
+                <nz-spin class="d-inline-block pr-sm" nzSimple [nzSpinning]="blockDataLoading"></nz-spin>
+              </span>
+              <span class="unit">条</span>
+            </div>
+          </div>
+        </div>
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24">
+          <div class="settlement m-xs rounded-md">
+            <i class="icon" nz-icon nzIconfont="icon-jiantou" [routerLink]="['/settlement/apply']"></i>
+            <div class="name">我的JS单</div>
+            <div class="content">
+              <span class="num">
+                <span *ngIf="!blockDataLoading">{{moduleStatistics?.settlement_count}}</span>
+                <nz-spin class="d-inline-block pr-sm" nzSimple [nzSpinning]="blockDataLoading"></nz-spin>
+              </span>
+              <span class="unit">条</span>
+            </div>
+          </div>
+        </div>
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24">
+          <div class="agreement m-xs rounded-md">
+            <i class="icon" nz-icon nzIconfont="icon-jiantou" [routerLink]="['/marketing/saleagreement']"></i>
+            <div class="name">我的协议</div>
+            <div class="content">
+              <span class="num">
+                <span *ngIf="!blockDataLoading">{{moduleStatistics?.agreement_count}}</span>
+                <nz-spin class="d-inline-block pr-sm" nzSimple [nzSpinning]="blockDataLoading"></nz-spin>
+              </span>
+              <span class="unit">条</span>
+            </div>
+          </div>
+        </div>
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24">
+          <div class="client m-xs rounded-md">
+            <div class="name">我的客户</div>
+            <div class="content">
+              <span class="num">
+                <span *ngIf="!blockDataLoading">{{moduleStatistics?.customer_count}}</span>
+                <nz-spin class="d-inline-block pr-sm" nzSimple [nzSpinning]="blockDataLoading"></nz-spin>
+              </span>
+              <span class="unit">条</span>
+            </div>
+          </div>
+        </div>
+        <div nz-col nzXXl="6" nzXl="12" nzLg="12" nzSm="24" nzSm="24" nzMd="24">
+          <div class="company m-xs rounded-md">
+            <div class="name">我的商业配送公司</div>
+            <div class="content">
+              <span class="num">
+                <span *ngIf="!blockDataLoading">{{moduleStatistics?.delivery_company_count}}</span>
+                <nz-spin class="d-inline-block pr-sm" nzSimple [nzSpinning]="blockDataLoading"></nz-spin>
+              </span>
+              <span class="unit">条</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- 业务预警 -->
+      <div nz-row>
+        <div nz-col nzSpan="24">
+          <nz-card class="m-xs rounded-md" [nzBodyStyle]="{padding: '15px'}" [nzTitle]="saleTitle" [nzBordered]="false"
+            [nzExtra]="btns">
+            <!-- 标题 -->
+            <ng-template #saleTitle>
+              <i nz-icon nzType="calendar" nzTheme="outline"></i> 业务预警
+            </ng-template>
+            <!-- 按钮 -->
+            <ng-template #btns>
+              <i nz-icon nzIconfont="icon-shuaxin" class="point font-18 mr-sm" (click)="refreshWarning()"></i>
+              <i class="point font-24" nz-icon nzType="ellipsis" (click)="goToPage()"></i>
+              <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+            </ng-template>
+            <!-- 预警信息 -->
+            <nz-tabset [(nzSelectedIndex)]="tabIndex" [nzTabBarStyle]="{'margin-bottom': '8px'}" nzSize="small"
+              (nzSelectChange)="tabSelectChange()">
+              <nz-tab [nzTitle]="tab.name" *ngFor="let tab of tabs"></nz-tab>
+            </nz-tabset>
+            <app-dashboard-agreement #agreement
+              [ngStyle]="{display: tabIndex == 0 ? 'block' : 'none'}"></app-dashboard-agreement>
+            <app-dashboard-obtain #obtain
+              [ngStyle]="{display: tabIndex == 1 ? 'block' : 'none'}"></app-dashboard-obtain>
+            <app-dashboard-license #license
+              [ngStyle]="{display: tabIndex == 2 ? 'block' : 'none'}"></app-dashboard-license>
+          </nz-card>
+        </div>
+      </div>
+      <!-- 系统维护日志 -->
+      <div nz-row>
+        <div nz-col nzSpan="24">
+          <nz-card class="m-xs rounded-md" [nzBodyStyle]="{padding: '15px 15px 0 15px'}" [nzTitle]="sysLogTitle"
+            [nzBordered]="false" [nzExtra]="sysLogbtns">
+            <!-- 标题 -->
+            <ng-template #sysLogTitle>
+              <i nz-icon nzType="tool" nzTheme="outline"></i> 系统维护日志
+            </ng-template>
+            <!-- 按钮 -->
+            <ng-template #sysLogbtns>
+              <i nz-icon nzIconfont="icon-shuaxin" class="point font-18 mr-sm" (click)="sysLogRef()"></i>
+              <i class="point font-24" [routerLink]="['/article']" [queryParams]="{type: 2, status: 1}" nz-icon
+                nzType="ellipsis"></i>
+            </ng-template>
+            <div class="text-center">
+              <nz-spin nzSimple nzTip="加载中..." *ngIf="tipsLoading"></nz-spin>
+              <nz-empty *ngIf="sysLogs.length < 1"></nz-empty>
+            </div>
+            <nz-timeline>
+              <nz-timeline-item *ngFor="let item of sysLogs">
+                <span (click)="sysLogView(item)" class="mr-sm point">{{item.title}}</span>
+                <span>{{item.created_at}}</span>
+              </nz-timeline-item>
+            </nz-timeline>
+          </nz-card>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

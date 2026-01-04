@@ -1,0 +1,97 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>基础数据</sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 审批 -->
+            <ng-template sv-row="status" let-item>
+              <div class="flow-status">
+                <span *ngIf="i?._flow?.status == 0">
+                  未送审
+                </span>
+                <span class="blue" *ngIf="i?._flow?.status == 1">
+                  审批中
+                </span>
+                <span class="green" *ngIf="i?._flow?.status == 2">
+                  已审批
+                </span>
+              </div>
+            </ng-template>
+            <!-- 配送公司 -->
+            <ng-template sv-row="company" let-item>
+              <span class="gray-400 mr-sm">{{item.delivery_company_id}}</span>
+              <span>{{item.delivery_company.name}}</span>
+            </ng-template>
+            <!-- 业务员 -->
+            <ng-template sv-row="operator" let-item>
+              <span class="gray-400 mr-sm">{{item?.operator_id&&item?.operator_id>0?item?.operator_id:null}}</span>
+              <span class="mr-sm">{{item?.operator?.name}}</span>
+              <span>{{item?.operator?.uf_dept_name}}</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="gray-400 mr-sm">{{item?.dept_id&&item?.dept_id>0?item?.dept_id:null}}</span>
+              <span>{{item?.dept?.name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--期初余额记录-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+        <nz-tab nzTitle="明细记录">
+          <st #st [data]="detailUrl" [columns]="detailColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [expand]="expand" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{}"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [body]="bodyTpl" [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <ng-template st-row="creator" let-item>
+              <!-- 创建人 -->
+              <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+            </ng-template>
+            <!-- 合计 -->
+            <ng-template #bodyTpl let-s>
+              <tr class="sum">
+                <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null"
+                  *ngFor="let c of detailColumns; let i=index">
+                  <span *ngIf="i==0">
+                    合计
+                  </span>
+                  <span *ngIf="c.statistical">
+                    {{s[c.key]?.text | formatCash}}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction></ng-template>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

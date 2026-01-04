@@ -1,0 +1,39 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span style="margin:0 20px 0 0">{{this.record.id}}-生成细单</span>
+    <nz-radio-group [nzDisabled]="true" [(ngModel)]="jsType">
+      <label nz-radio nzValue="1">流向</label>
+      <label nz-radio nzValue="2">历史结算单</label>
+    </nz-radio-group>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item *ngIf="jsType==1">
+    <nz-form-label [nzSpan]="5" nzRequired>选择流向</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="ids" [data]="drugFlowData" [params]="getDrugFlowConfig.params"
+        [url]="getDrugFlowConfig.url" [modalSize]="getDrugFlowConfig.modalSize"
+        [tableColumn]="getDrugFlowConfig.columns" [showTable]="getDrugFlowConfig.showTable"
+        [filter_name]="getDrugFlowConfig.filterName" [scroll]="{x:'1800px'}" [resProcess]="getDrugFlowConfig.resProcess"
+        [searchSchema]="getDrugFlowConfig.searchSchema" [searchUi]="getDrugFlowConfig.searchUi"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="jsType==2">
+    <nz-form-label [nzSpan]="5" nzRequired>选择历史结算单</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="ids" [data]="drugFlowData" [params]="getSettlementDtlConfig.params"
+        [url]="getSettlementDtlConfig.url" [modalSize]="getSettlementDtlConfig.modalSize"
+        [tableColumn]="getSettlementDtlConfig.columns" [showTable]="getSettlementDtlConfig.showTable"
+        [filter_name]="getSettlementDtlConfig.filterName" [scroll]="{x:'1800px'}"
+        [resProcess]="getSettlementDtlConfig.resProcess"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_settlementJcService.http.loading">提交</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

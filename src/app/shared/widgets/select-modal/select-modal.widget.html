@@ -1,0 +1,36 @@
+<div class="select-modal-wrap">
+    <sf-item-wrap [id]="id" [schema]="schema" [ui]="ui" [showError]="showError" [error]="error" [showTitle]="schema.title">
+        <fs-select-table
+            #selectTable
+            [disabled]="disabled"
+            [url]="config.url"
+            [params]="config.params || {}" 
+            [data]="data"
+            [searchParam]="config.searchParam || 'keyword'"
+            [searchSchema]="config.searchSchema || null"
+            [searchUi]="config.searchUi || null"
+            [tableColumn]="config.columns"
+            [showTable]="config.showTable || false"
+            [showTags]="config.showTags || false"
+            [placeholder]="config.placeholder || '请选择'"
+            [modalSize]="config.modalSize || 'md'"
+            [attr_path]="config.attr || null"
+            [tableConfig]="config.tableConfig || null"
+            [treeData]="config.treeData || null"
+            [treeParam]="config.treeParam || 'dep'"
+            [treeConfig]="config.treeConfig || null"
+            [specify_id]="config.specifyId || null"
+            [scroll]="config.scroll || {}"
+            [rowClassName]="config.rowClassName || null"
+            [resProcess]="config.resProcess || null"
+            [beforeConfirm]="config.beforeConfirm || null"
+            [noResultAddFunCallback]="config.noResultAddFunCallback || null"
+            [filter_id]="config.filterId || 'id'"
+            [filter_name]="config.filterName || 'name'"
+            [checkboxTagPath]="ui.config.checkboxTagPath || 'name'"
+            [isShowQueryBtn]="ui.config.isShowQueryBtn || false"
+            [confirmQueryFruit]="ui.config.confirmQueryFruit || null"
+            [asyncData]="ui.asyncData || null"
+            (selectChange)="change($event)"></fs-select-table>
+    </sf-item-wrap>
+</div>

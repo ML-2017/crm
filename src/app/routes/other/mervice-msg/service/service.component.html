@@ -1,0 +1,6 @@
+<div class="service-msg">
+    <nz-spin *ngIf="!data"></nz-spin>
+    <sv-container *ngIf="data" labelWidth="100" [col]="1">
+        <sv [label]="col" *ngFor="let col of columnTitle">{{data[col]}}</sv>
+    </sv-container>
+</div>

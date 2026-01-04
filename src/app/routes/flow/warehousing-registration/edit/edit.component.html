@@ -1,0 +1,69 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>商业公司</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="delivery_company_id" [data]="delivery_company"
+        [params]="compManageCompanyConfig.params" [url]="compManageCompanyConfig.url"
+        [attr_path]="compManageCompanyConfig.attr" [filter_id]="compManageCompanyConfig.filterId"
+        [filter_name]="compManageCompanyConfig.filterName" [tableColumn]="compManageCompanyConfig.columns"
+        [showTable]="compManageCompanyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>货品</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="goods_id" [data]="goods" [params]="goodsDataConfig.params"
+        [url]="goodsDataConfig.url" [attr_path]="goodsDataConfig.attr" [tableColumn]="goodsDataConfig.columns"
+        [showTable]="goodsDataConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>出入库类型</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="operate_type" nzPlaceHolder="请选择出入库类型">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of operateType"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>出入库时间</nz-form-label>
+    <nz-form-control [nzSpan]="20" nzErrorTip="必填项">
+      <nz-date-picker nzShowTime nzFormat="yyyy-MM-dd HH:mm:ss" formControlName="operate_time" nzPlaceHolder="请选择出入库时间">
+      </nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>数量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number [nzPrecision]="0" [nzMin]="0" formControlName="number" nzPlaceHolder="请填写数量"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">备注</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填写备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_flowService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

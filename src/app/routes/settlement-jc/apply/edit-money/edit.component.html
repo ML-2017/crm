@@ -1,0 +1,66 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>本单金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-number [nzDisabled]="true" formControlName="money" [nzPrecision]="2" [nzMin]="0" placeholder="请填写本单金额"
+        (ngModelChange)="getFinalAmount()"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>补充金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-number formControlName="supply_money" [nzPrecision]="2" [nzMin]="0" placeholder="请填写补充金额"
+        (ngModelChange)="getFinalAmount()"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>扣除金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-number formControlName="sub_money" [nzPrecision]="2" [nzMin]="0" placeholder="请填写扣除金额"
+        (ngModelChange)="getFinalAmount()"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>历史尾款({{restNum}})</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-number formControlName="history_retainage" [nzPrecision]="2" [nzMin]="0" placeholder="请填写历史尾款"
+        (ngModelChange)="historyRetainageChange()"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>可付历史尾款</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-number [nzDisabled]="true" formControlName="can_pay_history_retainage" [nzPrecision]="2" [nzMin]="0"
+        placeholder="请填写可付历史尾款" (ngModelChange)="getFinalAmount()"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>最终金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-number [nzDisabled]="true" formControlName="final_amount" [nzPrecision]="0" [nzMin]="0"
+        placeholder="请填写最终金额"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>付款金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-number formControlName="payment" [nzPrecision]="0" [nzMin]="0" placeholder="请填写付款金额"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_settlementJcService.http.loading">提交</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

@@ -1,0 +1,11 @@
+<div [class]="size ? size : 'md'">
+    <span *ngIf="status === 0">
+        <img [src]="img0" />
+    </span>
+    <span *ngIf="status === 1">
+        <img [src]="img1" />
+    </span>
+    <span *ngIf="status === 2">
+        <img [src]="img2" />
+    </span>
+</div>

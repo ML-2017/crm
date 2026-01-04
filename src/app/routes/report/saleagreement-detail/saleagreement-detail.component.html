@@ -1,0 +1,57 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'sale_record_detail_search')" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'report.agreement_detail.export'" nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="协议明细报表.xlsx" [http-url]="exportUrl">导出</button>
+    </div>
+    <!--table-->
+    <st #st 
+      [data]="url" 
+      [columns]="columns" 
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size" 
+      [rowClassName]="STConfig.rowClassName" 
+      [res]="STConfig.res" 
+      [req]="STConfig.req" 
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page" 
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="{x: 'max-content'}"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)">
+      <!-- 审批状态 -->
+      <ng-template st-row="flow_status" let-item>
+        <div class="flow-status">
+          <a (click)="check(item)">
+            <span>{{item?._flow?.process_name ? item._flow?.process_name : item?._flow?.status_name}}</span>
+            <span class="pl-xs orange" *ngIf="item?._flow?.status == 1 && item?._flow?.checker_id">● 审</span>
+            <span class="pl-xs" *ngIf="item?._flow?.status == 2">● 完</span>
+          </a>
+        </div>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item.goods_id}}</span>
+        <span>{{item.goods_name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="gray-400 pr-sm">{{item?.company_uf_code}}</span>
+        <span>{{item?.company_name}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

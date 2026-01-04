@@ -1,0 +1,93 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>提报销量#{{record.id}}</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="2">年度</nz-form-label>
+    <nz-form-control [nzSpan]="22">
+      <span>{{record?.year}}</span>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="2">医院全称</nz-form-label>
+    <nz-form-control [nzSpan]="22">
+      <span class="gray-400 mr-sm">{{record?.terminal?.id}}</span>
+      <span>{{record?.terminal?.name}}</span>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="2">货品名称</nz-form-label>
+    <nz-form-control [nzSpan]="22">
+      <span>{{record?.goods?.name}}</span>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="2">货品规格</nz-form-label>
+    <nz-form-control [nzSpan]="22">
+      <span>{{record?.goods.type}}</span>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="2">流向凭证</nz-form-label>
+    <nz-form-control [nzSpan]="22">
+      <a class="pl-xs mr-sm" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+        [nzPopoverContent]="attachContent">
+        <i nz-icon nzType="folder" nzTheme="outline"></i>
+        [<i nz-icon nzType="paper-clip" theme="outline"></i>{{attach_files.length}}个附件]
+        <ng-template #attachTitle>附件{{ attach_files.length }}个</ng-template>
+        <ng-template #attachContent>
+          <div class="attachment" *ngIf="attach_files">
+            <span class="d-block" *ngFor="let item of attach_files; index as idx">
+              <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                [file-name]="item?.file_name">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{ item.file_name }}
+              </a>
+              <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(attach_files, idx, item)">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{ item.file_name }}
+              </a>
+            </span>
+          </div>
+        </ng-template>
+      </a>
+      <span nz-tooltip nzTitle="上传附件" (click)="upload()" class="basic-edit">
+        <i nz-icon nzType="upload" nzTheme="outline"></i>
+        <span class="point">上传附件</span>
+      </span>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_twoRateService.http.loading">提交</button>
+      <button nz-button (click)="resetForm($event)">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>
+
+<!-- 年销量|增量 -->
+<div class="months">
+  <nz-table [nzBordered]="true" [nzData]="[{}]" [nzFrontPagination]="false">
+    <thead>
+      <tr>
+        <th *ngFor="let n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]">{{n}}月</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td [ngStyle]="{ padding: '0px' }" *ngFor="let k of monthFields; index as i">
+          <nz-input-number [ngModel]="month_data[idx][k]" (ngModelChange)="monthModelChange($event, k, 0)"
+            [nzFormatter]="monthFormatter"></nz-input-number>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

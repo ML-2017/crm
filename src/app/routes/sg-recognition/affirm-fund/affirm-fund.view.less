@@ -1,0 +1,76 @@
+@import url("../../../../styles/view.less");
+
+.express,
+.consignee {
+    >* {
+        display: block;
+        &:nth-child(1) {
+            color: @blue;
+        }
+    }
+}
+
+::ng-deep {
+    .titleGroup {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .basic-info {
+        .check-btn {
+            margin-top: 30px;
+            text-align: right;
+            border-top: solid 1px @gray-100;
+            padding-top: 15px;
+        }
+        ::ng-deep {
+            .check-signet {
+                position: absolute;
+                right: 15px;
+                top: 15px;
+            }
+        }
+    }
+    .check,
+    .record,
+    .creator,
+    .updater {
+        padding: 15px;
+        border-bottom: solid 1px @gray-100;
+        .title {
+            font-weight: bold;
+            margin-bottom: 15px;
+        } 
+    }
+    .company,
+    .record {
+        ul:not(.ant-pagination) {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            li {
+                text-align: center;
+                display: flex;
+                justify-content: space-between;
+                list-style-type: none;
+                line-height: 32px;
+                min-height: 32px;
+                border-bottom: solid 1px @gray-100;
+                >span {
+                    white-space: nowrap;
+                    overflow-x: auto;
+                }
+                &:hover {
+                    background: @gray-100;
+                }
+                &:first-child {
+                    background: @gray-100;
+                    font-weight: bold;
+                }
+                &:last-child {
+                    border-bottom: none;
+                }
+            }
+        }
+    }
+}

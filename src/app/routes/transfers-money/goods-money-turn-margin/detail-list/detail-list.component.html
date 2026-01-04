@@ -1,0 +1,75 @@
+<st #st class="detail-table"
+  [data]="url"
+  [columns]="columns"
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName"
+  [res]="STConfig.res"
+  [req]="STConfig.req"
+  [bordered]="STConfig.bordered"
+  [page]="STConfig.page"
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [scroll]="STConfig.scroll"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [body]="bodyTpl"
+  [footer]="STConfig.footer"
+  (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 来源单号 -->
+  <ng-template st-row="source" let-item>
+    <nz-tag nzColor="#87d068" *ngIf="item?.source?.source_type == 'dh'">{{item?.source?.source_type}}</nz-tag>
+    <nz-tag nzColor="#f50" *ngIf="item?.source?.source_type == 'cd'">{{item?.source?.source_type}}</nz-tag>
+    <nz-tag nzColor="#2db7f5" *ngIf="item?.source?.source_type == 'qc'">{{item?.source?.source_type}}</nz-tag>
+    <nz-tag nzColor="#722ed1" *ngIf="item?.source?.source_type == 'zk'">{{item?.source?.source_type}}</nz-tag>
+    <a *ngIf="item?.source?.source_type == 'dh'" [routerLink]="['/recognition/paymentconfirmlist']" [queryParams]="{id: item?.source?.source_id}">{{item?.source?.source_id}}</a>
+    <a *ngIf="item?.source?.source_type == 'cd'" [routerLink]="['/recognition/honorcheckitem']" [queryParams]="{keyword: item?.source?.source_id}">{{item?.source?.source_id}}</a>
+    <a *ngIf="item?.source?.source_type == 'qc'" [routerLink]="['/recognition/beginbalance']" [queryParams]="{id: item?.source?.source_id}">{{item?.source?.source_id}}</a>
+    <a *ngIf="item?.source?.source_type == 'zk'" [routerLink]="['/transfers/transfer']" [queryParams]="{keyword: item?.source?.source_id}">{{item?.source?.source_id}}</a>
+  </ng-template>
+  <!-- 款项类型 -->
+  <ng-template st-row="kx_type" let-item>
+    {{item?.source?.ckxtype_name}}
+  </ng-template>
+  <!-- 公司 -->
+  <ng-template st-row="company" let-item>
+    <span class="gray-400 pr-xs">{{item?.source?.delivery_company_id}}</span>
+    <span>{{item?.source?.delivery_company_name}}</span>
+  </ng-template>
+  <!-- 业务员 -->
+  <ng-template st-row="operator" let-item>
+    <span class="gray-400 pr-xs">{{item?.source_id?.operator_id}}</span>
+    <span>{{item?.source?.operator_name}}</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="manager" let-item>
+    <span class="gray-400 pr-xs">{{item?.source?.manager_id}}</span>
+    <span>{{item?.source?.manager_name}}</span>
+  </ng-template>
+  <!-- 部门 -->
+  <ng-template st-row="dept" let-item>
+    <span class="gray-400 pr-xs">{{item?.source?.dept_id}}</span>
+    <span>{{item?.source?.dept_name}}</span>
+  </ng-template>
+  <!-- 金额 -->
+  <ng-template st-row="amount" let-item>
+    <fs-single-edit [editAcl]="'transfer.hzb.edit'" #single [isEdit]="item?._auth?.edit" (onchange)="editDtlChange({amount: $event}, item, single)" type="number" [value]="item.amount"></fs-single-edit>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : 'text-left'" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of totalColumns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | _currency}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

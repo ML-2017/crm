@@ -1,0 +1,93 @@
+@import url('./theme.less');
+// 模态框样式覆盖
+.ant-modal-mask {
+    background-color: rgba(0, 0, 0, 0.25);
+}
+.ant-modal-mask, .ant-modal-wrap {
+    // 穿透复制
+    pointer-events: none;
+}
+.ant-modal {
+    &.modalFixedHeight {
+        .ant-modal-content {
+            height: 80vh;
+        }
+    }
+    // select table modal
+    &.select-table-modal {
+        .ant-modal-content {
+            .ant-modal-title {
+                height: 22px;
+                .drag {
+                    cursor: move;
+                    display: block;
+                    top: 0;
+                    left: 0;
+                    padding-left: 24px;
+                    width: 100%;
+                    position: absolute;
+                    line-height: 55px;
+                }
+            }
+            .ant-modal-body {
+                height: 82vh;
+                max-height: 82vh;
+                padding: 55px 0 1px 0;
+                
+            }
+        }
+    }
+    .basic_header {
+        position: absolute;
+        width: 100%;
+        left: 0;
+        top: 0;
+        margin: 0;
+        z-index: @basic-index - 2;
+        background: @white;
+    }
+    .basic_footer {
+        position: absolute;
+        width: 100%;
+        left: 0;
+        bottom: 0;
+        margin: 0;
+        z-index: @basic-index - 2;
+        background: @white;
+    } 
+    .ant-modal-content {
+        position: relative;
+        .ant-modal-header {
+            .basic_header;
+        }
+        .ant-modal-footer {
+            .basic_footer;
+        }
+        .ant-modal-body {
+            padding: 70px 24px;
+            max-height: 80vh;
+            overflow-y: auto;
+            .modal-header {
+                cursor: move;
+                .basic_header;
+            }
+            .modal-footer {
+                .basic_footer;
+            }
+            .submit-button {
+                .basic_footer;
+                text-align: right;
+                padding: 20px 28px 10px 28px;
+                &:after {
+                    position: absolute;
+                    content: '';
+                    width: 100%;
+                    height: 1px;
+                    background: @gray-100;
+                    top: 10px;
+                    left: 0;
+                }
+            }
+        }
+    }
+}

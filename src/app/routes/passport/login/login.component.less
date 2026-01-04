@@ -1,0 +1,74 @@
+@import '~@delon/theme/styles/default';
+@import url('../../../../styles/theme.less');
+:host {
+  display: block;
+  max-width: 368px;
+  margin: 0 auto;
+  ::ng-deep {
+    .ant-tabs .ant-tabs-bar {
+      border-bottom: 0;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .white-group {
+      * {
+        color: @white;
+      }
+    }
+    .ant-tabs-tab {
+      font-size: 16px;
+      line-height: 24px;
+    }
+    .ant-input-affix-wrapper {
+      .ant-input-prefix {
+        i {
+          color: #dddada!important;
+        }
+      }
+      .ant-input {
+        color: #dddada;
+        border-color: #26a9eb;
+        background-color: #002941;
+        &:not(:first-child) {
+          padding-left: 34px;
+        }
+        box-shadow: 0 2px 2px rgba(0,0,0,.4);
+      }
+    }
+    .ant-btn__block {
+      border-radius: @radiusSmall * 20;
+      box-shadow: 0 2px 2px rgba(0,0,0,.4);
+    }
+    .icon {
+      font-size: 24px;
+      color: rgba(0, 0, 0, 0.2);
+      margin-left: 16px;
+      vertical-align: middle;
+      cursor: pointer;
+      transition: color 0.3s;
+      &:hover {
+        color: @primary-color;
+      }
+    }
+    .other {
+      text-align: left;
+      margin-top: 24px;
+      line-height: 22px;
+      nz-tooltip {
+        vertical-align: middle;
+      }
+      .register {
+        float: right;
+      }
+    }
+
+    .loading-wrap {
+      margin-top: 40px;
+      .loading-text {
+        color: @white;
+        padding: 20px 0;
+        text-align: center;
+      }
+    }
+  }
+}

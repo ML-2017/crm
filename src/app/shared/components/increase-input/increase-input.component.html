@@ -1,0 +1,10 @@
+<div class="increase-input" *ngIf="items">
+    <div class="item" *ngFor="let item of items; let i=index">
+        <input class="input" type="text" nz-input [(ngModel)]="item.value" [disabled]="disabled" (input)="onInput(item, i)" [placeholder]="placeholder" />
+        <i *ngIf="i==0 && !disabled" class="icon add" (click)="add()" nz-icon nzType="plus-circle" nzTheme="fill"></i>
+        <i *ngIf="i>0 && !disabled" class="icon remove" (click)="remove(i)" nz-icon nzType="minus-circle" nzTheme="fill"></i>
+    </div>
+    <div class="message">
+        <span class="blue" *ngIf="maxNum == items.length"><i nz-icon class="pr-sm" nzType="exclamation-circle" nzTheme="outline"></i> 最多添加{{maxNum}}项</span>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+<st #st
+  [data]="url"
+  [columns]="columns"
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName"
+  [res]="STConfig.res"
+  [req]="STConfig.req"
+  [bordered]="true"
+  [page]="STConfig.page"
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [scroll]="{x: '3200px'}"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [body]="bodyTpl"
+  [footer]="STConfig.footer"
+  (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <ng-template st-row="fh_date" type="title" let-t>
+    <fs-date-filter [titleText]="t.title?.text" startKey="deliver_goods_time_from" endKey="deliver_goods_time_to" (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+  </ng-template>
+  <!-- 经办人 -->
+  <ng-template st-row="cst" let-item>
+    <span class="gray-400 pr-xs">{{item?.cstcode}}</span>
+    <span>{{item?.cstname}}</span>
+  </ng-template>
+  <!-- 业务员 -->
+  <ng-template st-row="cperson" let-item>
+    <span class="gray-400 pr-xs">{{item?.cpersoncode}}</span>
+    <span>{{item?.cpersonname}}</span>
+  </ng-template>
+  <!-- 配送公司 -->
+  <ng-template st-row="company" let-item>
+    <span class="gray-400 pr-xs">{{item?.send_company}}</span>
+    <span>{{item?.send_company_name}}</span>
+  </ng-template>
+  <!-- 货品 -->
+  <ng-template st-row="goods" let-item>
+    <span class="gray-400 pr-xs">{{item?.goods_id}}</span>
+    <span>{{item?.goods_name}}</span>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null" [nzRight]="c.fixed == 'right' ? c?.fixedSum : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null" [nzRight]="c.fixed == 'right' ? c?.fixedSum : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          总计
+        </span>
+        <span *ngIf="c.statistical">
+          <span *ngIf="c.key == 'hx_money'">{{record?.dtl_sum_data?.sum_hx_money}}</span>
+          <span *ngIf="c.key == 'js_money'">{{record?.dtl_sum_data?.sum_js_money}}</span>
+          <span *ngIf="c.key == 'js_fee'">{{record?.dtl_sum_data?.sum_js_fee}}</span>
+          <span *ngIf="c.key == 'js_score'">{{record?.dtl_sum_data?.sum_js_score}}</span>
+          <span *ngIf="c.key == 'reserve_ticket_discount'">{{record?.reserve_ticket_discount}}</span>
+          <span *ngIf="c.key == 'reserve_tax_amount'">{{record?.reserve_tax_amount}}</span>
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

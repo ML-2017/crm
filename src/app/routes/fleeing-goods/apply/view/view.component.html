@@ -1,0 +1,119 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 窜货申请 #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [loading]="!i" [showPage]="false" (prev)="prev()" (next)="next()"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <!-- 基础数据 -->
+  <div style="padding:20px" class="basic-info" *ngIf="i">
+    <sv-container>
+      <sv-title>
+        <b>基础信息</b>
+        <a class="pl-xs" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+          [nzPopoverContent]="attachContent">
+          [<i nz-icon nzType="paper-clip" theme="outline"></i>附件]
+          <ng-template #attachTitle>附件{{ i?.attach_files.length }}个</ng-template>
+          <ng-template #attachContent>
+            <div class="attachment" *ngIf="i.attach_files">
+              <span class="d-block" *ngFor="let item of i.attach_files; index as idx">
+                <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                  [file-name]="item?.file_name">
+                  <i nz-icon nzType="paper-clip" theme="outline"></i>
+                  {{ item.file_name }}
+                </a>
+                <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(i.attach_files, idx, item)">
+                  <i nz-icon nzType="paper-clip" theme="outline"></i>
+                  {{ item.file_name }}
+                </a>
+              </span>
+            </div>
+          </ng-template>
+        </a>
+        <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+          <i nz-icon nzType="edit" nzTheme="outline"></i>
+        </span>
+        <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="上传" (click)="basicUpload($event)" class="basic-edit">
+          <i nz-icon nzType="upload" nzTheme="outline"></i>
+        </span>
+      </sv-title>
+      <fs-sv [columns]="basicColumns" [data]="i">
+        <ng-template sv-row="year" let-item>
+          {{ item.year }}
+        </ng-template>
+        <ng-template sv-row="quarter" let-item>
+          {{ item.quarter }}季度
+        </ng-template>
+      </fs-sv>
+      <sv-title>
+        <b>被窜货方</b>
+      </sv-title>
+      <fs-sv [columns]="fleeingColumns" [data]="i">
+        <ng-template sv-row="remark" let-item>
+          <ellipsis lines="2" tooltip>{{ item.remark }}</ellipsis>
+        </ng-template>
+      </fs-sv>
+    </sv-container>
+    <nz-divider></nz-divider>
+
+    <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [(nzSelectedIndex)]="currentTabIndex"
+      [nzTabBarExtraContent]="extraAction" (nzSelectedIndexChange)="tabsChange($event)">
+      <nz-tab nzTitle="被窜货方">
+        <st #st [data]="unactiveUrl" [columns]="unactiveColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+          [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+          [bordered]="STConfig.bordered" [page]="STConfig.page" [expand]="expand" [noResult]="STConfig.noResult"
+          [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+          [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+          [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+        </st>
+      </nz-tab>
+      <nz-tab nzTitle="窜货方">
+        <st #st [data]="activeUrl" [columns]="activeColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+          [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+          [bordered]="STConfig.bordered" [page]="STConfig.page" [expand]="expand" [noResult]="STConfig.noResult"
+          [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+          [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+          [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+        </st>
+      </nz-tab>
+    </nz-tabset>
+    <ng-template #extraAction>
+      <div class="btn-group">
+        <button acl [acl-ability]="'fleeing.apply.submit'" [disabled]="!i?._auth?.submit" *ngIf="currentTabIndex == 0"
+          nz-button class="ml-sm" nzSize="small" nzType="primary" (click)="submitDtl()">
+          提交
+        </button>
+        <button acl [acl-ability]="'fleeing.apply.cancel.submit'" [disabled]="!i?._auth?.cancle_submit"
+          *ngIf="currentTabIndex == 0" nz-button class="ml-sm" nzSize="small" nzType="default"
+          (click)="cancelSubmitDtl()">
+          取消提交
+        </button>
+        <button acl [acl-ability]="'fleeing.apply.dtl.create'" [disabled]="!i?._auth?.add_dtl"
+          *ngIf="currentTabIndex == 0" nz-button class="ml-sm" nzSize="small" nzType="primary" (click)="unactiveAdd()">
+          新增
+        </button>
+        <button acl [acl-ability]="'fleeing.apply.dtl.destroy'" [disabled]="!auth.delete" *ngIf="currentTabIndex == 0"
+          nz-button class="ml-sm" nzSize="small" nzType="default" (click)="removeDtl()">
+          删除
+        </button>
+        <button acl [acl-ability]="'fleeing.apply.split'" [disabled]="!i?._auth?.split" *ngIf="currentTabIndex == 1"
+          nz-button class="ml-sm" nzSize="small" nzType="primary" (click)="splitData()">
+          分单
+        </button>
+        <button acl [acl-ability]="'fleeing.apply.generate'" [disabled]="!i?._auth?.generate"
+          *ngIf="currentTabIndex == 1" nz-button class="ml-sm" nzSize="small" nzType="primary" (click)="generateData()">
+          生成
+        </button>
+        <button acl [acl-ability]="'fleeing.apply.cancel.generate'" [disabled]="!i?._auth?.cancle_generate"
+          *ngIf="currentTabIndex == 1" nz-button class="ml-sm" nzSize="small" nzType="default"
+          (click)="cancelGenerateData()">
+          取消生成
+        </button>
+      </div>
+    </ng-template>
+  </div>
+</fs-view-container>
+
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

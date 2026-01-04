@@ -1,0 +1,25 @@
+<div class="sv-wrapper" nz-col [nzSpan]="24/parent.col" *ngFor="let col of columns; let i=index">
+  <ng-container *ngIf="colIif(col)">
+    <div class="sv__label" [class.sv__label-empty]="!col?.title" [style.width.px]="parent.labelWidth">
+      <ng-container *ngIf="!col.renderTitle; else renderTitle">
+          <ng-container *stringTemplateOutlet="col?.title">{{col?.title}}</ng-container>
+      </ng-container>
+      <ng-template #renderTitle [ngTemplateOutlet]="col.__renderTitle" [ngTemplateOutletContext]="{$implicit: col, index: i }"></ng-template>
+
+      <span class="sv__label-optional">
+        {{ optional }}
+        <nz-tooltip *ngIf="optionalHelp" [nzTitle]="optionalHelp">
+          <i nz-tooltip nz-icon nzType="question-circle"></i>
+        </nz-tooltip>
+      </span>
+      </div>
+      <div class="sv__detail">
+        <ng-container *ngIf="!col.render; else render">
+          <span *ngIf="!col.type || col.type == 'none'">{{deepGet(data, col?.index)}}</span>
+          <a *ngIf="col.type == 'link'" (click)="col.click(data)">{{deepGet(data, col?.index)}}</a>
+          <span class="sv__unit" *ngIf="col?.unit">{{col.unit}}</span>
+        </ng-container>
+        <ng-template #render [ngTemplateOutlet]="col.__render" [ngTemplateOutletContext]="{$implicit: data, index: i, column: col }"></ng-template>
+      </div>
+  </ng-container>
+</div>

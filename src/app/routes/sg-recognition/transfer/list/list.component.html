@@ -1,0 +1,128 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search class="d-inline-block" (advanced)="advancedSearch(searchSchema, 'customer_payment_search')"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+      <nz-select [(ngModel)]="filterSysCompanyId" class="mr-sm ml-sm" [nzDropdownMatchSelectWidth]="false"
+        [ngStyle]="{width: '80px'}" nzPlaceHolder="请选择所属公司" (ngModelChange)="sysCompanyChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of sysCompanyOptions"></nz-option>
+      </nz-select>
+      <nz-button-group>
+        <button acl [acl-ability]="'sg.zk.button'" nz-button (click)="sgTransfer()"
+          [disabled]="isIncludeNotTransferBond">SG转款</button>
+        <button acl [acl-ability]="'sg.tk.button'" nz-button (click)="sgRefund()"
+          [disabled]="isIncludeNotTransferBond">SG退款</button>
+        <button nz-button nzType="default" nz-popover nzPopoverTitle="说明" [nzPopoverContent]="cdHelp">
+          <i nz-icon nzType="question-circle" nzTheme="outline"></i>
+        </button>
+        <ng-template #cdHelp>
+          SG转款和SG退款操作范围:<br />
+          1、可用余额>0；<br />
+          2、生单状态：是；<br />
+          3、批量选中的行记录中的所属公司、款项类型、打款人、部门必须一致。<br />
+        </ng-template>
+      </nz-button-group>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+      <nz-dropdown-menu #menu="nzDropdownMenu">
+        <ul nz-menu>
+          <li nz-menu-item>
+            <button nzSize="small" nz-button nzType="link" acl [acl-ability]="'transfer.hzb.create'"
+              (click)="batchHzb('zk')" [disabled]="!selectedRows.length">货款转保证金</button>
+          </li>
+          <li nz-menu-item>
+            <button nzSize="small" nz-button nzType="link" acl [acl-ability]="'transfer.bzh.create'"
+              (click)="batchBzh('zk')" [disabled]="!selectedRows.length">保证金转货款</button>
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 打款人 -->
+      <ng-template st-row="payer" let-item>
+        <span class="gray-400 mr-sm">{{item.payer.id}}</span>
+        <span>{{item?.payer?.name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="cus_name" let-item>
+        <span class="gray-400 mr-sm">{{item.delivery_company_id}}</span>
+        <span>{{item?.company?.name}}</span>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span class="gray-400 mr-sm">{{item?.operator_id&&item?.operator_id>0?item?.operator_id:null}}</span>
+        <span>{{item?.operator?.name}}</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="pr-xs gray-400">{{item?.dept?.id}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="manager" let-item>
+        <span class="gray-400 mr-sm">{{item?.manager_id&&item?.manager_id>0?item?.manager_id:null}}</span>
+        <span>{{item?.manager?.name}}</span>
+      </ng-template>
+      <!-- 核销金额 -->
+      <ng-template st-row="hx_money" let-item>
+        <ng-container [ngSwitch]="true">
+          <!-- 核销金额为0且小于总额 -->
+          <span *ngSwitchCase="item.hx_money == 0 && item.hx_money < item.amount" nz-tooltip
+            nzTooltipTitle="余额足够">{{item?.hx_money}}</span>
+          <!-- 核销金额不为0且小于总额 -->
+          <span *ngSwitchCase="item.hx_money != 0 && item.hx_money < item.amount" class="blue point" nz-tooltip
+            nzTooltipTitle="余额足够" (click)="viewPage(item)">{{item?.hx_money}}</span>
+          <!-- 核销金额大于总额 -->
+          <span *ngSwitchCase="item.hx_money > item.amount" class="red point" nz-tooltip nzTooltipTitle="超额核销"
+            (click)="viewPage(item)">{{item?.hx_money}}</span>
+          <!-- 核销金额为0且等于总额 -->
+          <span *ngSwitchCase="item.hx_money == 0 && item.hx_money == item.amount">{{item?.hx_money}}</span>
+          <!-- 核销金额不为0且等于总额 -->
+          <span *ngSwitchCase="item.hx_money != 0 && item.hx_money == item.amount" class="blue point"
+            (click)="viewPage(item)">{{item?.hx_money}}</span>
+        </ng-container>
+      </ng-template>
+      <!-- 生单状态 -->
+      <ng-template st-row="sd_state" let-item>
+        <span>{{item?.sd_state==1?'已生单':'未生单'}}</span>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null"
+            *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

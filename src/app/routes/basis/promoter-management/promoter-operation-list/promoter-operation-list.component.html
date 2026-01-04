@@ -1,0 +1,36 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    推广人变更记录
+  </div>
+</div>
+<nz-spin *ngIf="loading" class="modal-spin"></nz-spin>
+<st #st [ngStyle]="{ display: loading ? 'none' : '' }" [data]="data" [columns]="columns" [pi]="STConfig.pi"
+  [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+  [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)">
+  <!-- 原姓名 -->
+  <ng-template st-row="old_name" let-item>
+    <span [class]="item.old_name!=item.name?'red':''">{{item?.old_name}}</span>
+  </ng-template>
+  <!-- 现姓名 -->
+  <ng-template st-row="name" let-item>
+    <span [class]="item.old_name!=item.name?'red':''">{{item?.name}}</span>
+  </ng-template>
+  <!-- 原手机号 -->
+  <ng-template st-row="old_mobile" let-item>
+    <span [class]="item.old_mobile!=item.mobile?'red':''">{{item?.old_mobile}}</span>
+  </ng-template>
+  <!-- 现手机号 -->
+  <ng-template st-row="mobile" let-item>
+    <span [class]="item.old_mobile!=item.mobile?'red':''">{{item?.mobile}}</span>
+  </ng-template>
+  <!-- 原身份证 -->
+  <ng-template st-row="old_id_card" let-item>
+    <span [class]="item.old_id_card!=item.id_card?'red':''">{{item?.old_id_card}}</span>
+  </ng-template>
+  <!-- 现身份证 -->
+  <ng-template st-row="id_card" let-item>
+    <span [class]="item.old_id_card!=item.id_card?'red':''">{{item?.id_card}}</span>
+  </ng-template>
+</st>

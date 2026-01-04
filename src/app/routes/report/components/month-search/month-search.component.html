@@ -1,0 +1,14 @@
+<div #input class="input-group">
+  <div>
+    <nz-month-picker [(ngModel)]="value" [nzPlaceHolder]="placeholder" [nzAllowClear]="false"
+      (ngModelChange)="onChange($event)">
+    </nz-month-picker>
+    <i *ngIf="value" class="close" nz-icon nzType="close-circle" theme="fill" (click)="clear()"></i>
+  </div>
+  <!-- 刷新按钮 -->
+  <button nz-button nzType="default" class="ml-sm" (click)="refurbish()"><i nz-icon nzType="reload"
+      nzTheme="outline"></i></button>
+  <!-- 高级查询按钮 -->
+  <button *ngIf="isAdvancedSearch" class="ml-sm advanced-search-btn" (click)="advancedSearch()" nz-button
+    nzType="default">{{buttonText}}</button>
+</div>

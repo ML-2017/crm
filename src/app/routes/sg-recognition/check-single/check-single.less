@@ -1,0 +1,19 @@
+@import url('../../../../styles/theme.less');
+
+:host {
+    .main-body {
+        margin: -15px -24px 0 -24px;
+    }
+    .card {
+        padding: 5px;
+        border-radius: 6px;
+        .header {}
+        .body {
+            table {
+                width: 100%;
+                color: @content-text-color;
+                border: solid 1px @gray-400;
+            }
+        }
+    }
+}

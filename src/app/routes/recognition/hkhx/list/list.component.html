@@ -1,0 +1,189 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'hkhx_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <nz-popconfirm acl [acl-ability]="'hkhx.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <nz-button-group acl [acl-ability]="'hkhx.lock'">
+        <button nz-button [disabled]="!selectedRows.length" (click)="lock(1)">锁定</button>
+        <button nz-button [disabled]="!selectedRows.length" (click)="lock(0)">解锁</button>
+      </nz-button-group>
+      <button acl [acl-ability]="'hkhx.create.hand'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <button acl [acl-ability]="'hkhx.edit.time'" nz-button down-file class="ml-sm" nzType="default"
+        [disabled]="!selectedRows.length" (click)="editHxDate()">修改核销日期</button>
+      <fs-async-export acl [acl-ability]="'hkhx.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 唯一编号 -->
+      <ng-template st-row="identifier" let-item>
+        <!-- 是否电汇 -->
+        <div *ngIf="item.dh_id">
+          <nz-tag nzColor="#87d068">电汇认款单</nz-tag>
+          <a (click)="dhclick(item.dh_id,item.sys_company.id)">{{item.dh_id}}</a>
+        </div>
+        <!-- 是否承兑 -->
+        <div *ngIf="item.cd_id">
+          <nz-tag nzColor="#f50">承兑认款单</nz-tag>
+          <a (click)="cdclick(item.cd_id,item.sys_company.id)">{{item.cd_id}}</a>
+        </div>
+        <!-- 是否期初 -->
+        <div *ngIf="item.qc_id">
+          <nz-tag nzColor="#2db7f5">期初数据</nz-tag>
+          <span *ngIf="item.type == 1; else elseBlock"><nz-tag nzColor="#87d068">电汇</nz-tag></span>
+          <ng-template #elseBlock><nz-tag nzColor="#f50">承兑</nz-tag></ng-template>
+          <a (click)="qcclick(item.qc_id)">{{item.qc_id}}</a>
+        </div>
+        <!-- 转款 -->
+        <div *ngIf="item.zk_id">
+          <nz-tag nzColor="#722ed1">转款单</nz-tag>
+          <a (click)="zkclick(item.zk_id,item.sys_company.id)">{{item.zk_id}}</a>
+        </div>
+        <!-- sg转款 -->
+        <div *ngIf="item.sg_zk_id">
+          <nz-tag nzColor="#87d068">SG转款单</nz-tag>
+          <a (click)="sgZkclick(item.sg_zk_id)">{{item.sg_zk_id}}</a>
+        </div>
+        <!-- sg认款 -->
+        <div *ngIf="item.sg_rk_id">
+          <nz-tag nzColor="#722ed1">SG认款单</nz-tag>
+          <a (click)="sgRkclick(item.sg_rk_id)">{{item.sg_rk_id}}</a>
+        </div>
+        <!-- sg期初 -->
+        <div *ngIf="item.sg_qc_id">
+          <nz-tag nzColor="#f50">SG期初</nz-tag>
+          <a (click)="sgQcclick(item.sg_qc_id)">{{item.sg_qc_id}}</a>
+        </div>
+      </ng-template>
+      <!-- 来源单号 -->
+      <ng-template st-row="source_id" let-item>
+        <div *ngIf="item.source_type == 0 && item.sale_request_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.sale_request_id)">{{item.sale_request_id}}</a>
+          <nz-tag nzColor="#87d068">销售申请单</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 1 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#f50">客户到款单</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 2 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#2db7f5">营销转款单</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 3 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#722ed1">营销付款单</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 4 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#87d068">货款转保证金</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 5 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#722ed1">保证金转货款</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 6 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#0094ff">保证金退款</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 7 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#2db7f5">SG转款单</nz-tag>
+        </div>
+        <div *ngIf="item.source_type == 8 && item.source_id">
+          <a class="mr-sm" (click)="sourceClick(item.source_type,item.source_id)">{{item.source_id}}</a>
+          <nz-tag nzColor="#ff3861">SG退款单</nz-tag>
+        </div>
+      </ng-template>
+      <!-- 款的业务员 -->
+      <ng-template st-row="cpersonname" let-item>
+        <span class="gray-400 pr-xs">{{item?.source?.operator_id}}</span>
+        <span>{{item?.source?.operator_name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="cstname" let-item>
+        <span class="gray-400 pr-xs">{{item?.fhd?.cstcode}}</span>
+        <span>{{item?.fhd?.cstname}}</span>
+      </ng-template>
+      <!-- 款的配送公司 -->
+      <ng-template st-row="ccusname" let-item>
+        <span class="gray-400 pr-xs">{{item?.source?.ccuscode}}</span>
+        <span>{{item?.source?.ccusname}}</span>
+      </ng-template>
+      <!-- 发货部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 pr-xs">{{item?.fhd?.cdepcode}}</span>
+        <span>{{item?.fhd?.cdepname}}</span>
+      </ng-template>
+      <!-- 发货业务员 -->
+      <ng-template st-row="fhd_cpersonname" let-item>
+        <span class="gray-400 pr-xs">{{item?.fhd?.cpersoncode}}</span>
+        <span>{{item?.fhd?.cpersonname}}</span>
+      </ng-template>
+      <!-- 发货配送公司 -->
+      <ng-template st-row="fhd_ccusname" let-item>
+        <span class="gray-400 pr-xs">{{item?.fhd?.ccuscode}}</span>
+        <span>{{item?.fhd?.ccusname}}</span>
+      </ng-template>
+      <!-- 发货日期 -->
+      <ng-template st-row="fhTime" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="ddate_from" endKey="ddate_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- 核销日期 -->
+      <ng-template st-row="hxTime" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="hx_time_from" endKey="hx_time_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- ERP发货单行编码 -->
+      <ng-template st-row="fhd_auto_id" let-item>
+        {{item.fhd_auto_id}}
+        <nz-tag nzColor="#2db7f5" *ngIf="item.has_js">已参与JS</nz-tag>
+      </ng-template>
+      <!-- 发货单同步ID -->
+      <ng-template st-row="fhd_id" let-item>
+        <span *ngIf="item.fhd_id; elseFhd">{{item.fhd_id}}</span>
+        <ng-template #elseFhd>未同步</ng-template>
+      </ng-template>
+      <!-- 锁定 -->
+      <ng-template st-row="lock" let-item>
+        <i nz-icon nzIconfont="icon-suo1" class="gray-400 font-16" *ngIf="item?.is_locked == 1; else elseBlock"></i>
+        <ng-template #elseBlock>
+          <i nz-icon nzIconfont="icon-jiesuo1" class="gray-400"></i>
+        </ng-template>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <ellipsis *ngIf="item.memo" tooltip length="14">{{item.memo}}</ellipsis>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

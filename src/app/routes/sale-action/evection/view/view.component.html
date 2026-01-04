@@ -1,0 +1,73 @@
+<div class="spin">
+  <nz-spin nzSimple [nzSpinning]="!i"></nz-spin>
+</div>
+<div *ngIf="i">
+  <!--基础信息-->
+  <div class="basic-info">
+    <sv-container>
+      <sv-title>
+        <b>基础信息</b>
+        <div class="basic-edit">
+          <span *ngIf="i?._auth?.edit&&i?.oa_plan_audit_status === 1" nz-tooltip nzTitle="编辑"
+            (click)="basicEdit($event)">
+            <i nz-icon nzType="edit" nzTheme="outline"></i>
+          </span>
+          <span class="ml-sm">
+            <i class="pointer" (click)="refresh()" nz-icon nzType="reload" theme="outline"></i>
+          </span>
+          <span class="ml-sm">
+            <i class="pointer" (click)="prev()" nz-icon nzType="caret-left" nzTheme="outline"></i>
+          </span>
+          <span class="ml-sm">
+            <i class="pointer" (click)="next()" nz-icon nzType="caret-right" nzTheme="outline"></i>
+          </span>
+        </div>
+      </sv-title>
+      <fs-sv [columns]="basicColumns" [data]="i">
+        <!-- 申请人 -->
+        <ng-template sv-row="creator" let-item>
+          <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+        </ng-template>
+        <!-- 时间段 -->
+        <ng-template sv-row="date" let-item>
+          {{item?.start_date}} 至 {{item?.end_date}}
+        </ng-template>
+        <!-- 实际交通方式 -->
+        <ng-template sv-row="actual_visit_means" let-item>
+          <span *ngIf="item.oa_summarize_audit_status==3 ; else notDta">
+            {{item?.actual_visit_means}}
+          </span>
+          <ng-template #notDta>
+            <span>/</span>
+          </ng-template>
+        </ng-template>
+        <!-- 实际时间段 -->
+        <ng-template sv-row="actual_date" let-item>
+          <span *ngIf="item.oa_summarize_audit_status==3 ; else notDta">
+            {{item?.actual_start_date}} 至 {{item?.actual_end_date}}
+          </span>
+          <ng-template #notDta>
+            <span>/</span>
+          </ng-template>
+        </ng-template>
+        <!-- 创建人 -->
+        <ng-template sv-row="creator" let-item>
+          <span class="gray-400 mr-sm">{{item?.creator?.id}}</span>
+          <span>{{item?.creator?.name}}</span>
+        </ng-template>
+      </fs-sv>
+    </sv-container>
+  </div>
+  <div class="evection-buttons">
+    <span nz-popconfirm nzTitle="确定要保存拜访吗？" (nzOnConfirm)="detailInstance?.instance?.save()">
+      <button [disabled]="!i?._auth?.edit" nz-button nzType="default" nzSize="small">保存</button>
+    </span>
+    <span class="ml-sm mr-sm" nz-popconfirm nzTitle="确定要计划提报OA吗？" (nzOnConfirm)="oaReport(i.id)">
+      <button [disabled]="detailInstance?.instance?.returnDtlData.length < 1 || !i?._auth?.submit_plan" nzSize="small"
+        nz-button nzType="default">计划提报OA</button>
+    </span>
+    <button [disabled]="!i?._auth?.submit_summarise" nzSize="small" nz-button nzType="default"
+      (click)="oaSummary()">总结提报OA</button>
+  </div>
+  <ng-template #detailContainer></ng-template>
+</div>

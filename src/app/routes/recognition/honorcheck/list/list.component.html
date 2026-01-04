@@ -1,0 +1,68 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'honorcheck_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'payment.cd.add'" nz-button class="ml-sm" nzType="primary" (click)="add()">
+        新增
+      </button>
+      <button acl [acl-ability]="'payment.batch'" [disabled]="!auth.rk" nz-button class="ml-sm" nzType="primary"
+        (click)="batchAdd(true)">批量认款/公账</button>
+      <button acl [acl-ability]="'payment.batch.personal'" [disabled]="!auth.rk" nz-button class="ml-sm"
+        nzType="primary" (click)="batchAdd(false)">批量认款</button>
+      <button acl [acl-ability]="'payment.cd.rectify'" nz-button class="ml-sm" nzType="primary"
+        (click)="verificationCompany()">校验公司</button>
+      <button [disabled]="!auth.verify" nz-button class="ml-sm" nzType="primary" (click)="correctBank()">批改银行</button>
+      <button acl [acl-ability]="'payment.cd.import'" nz-button class="ml-sm" nzType="primary"
+        (click)="import()">导入</button>
+      <button acl [acl-ability]="'payment.cd.export'" nz-button down-file class="ml-sm" nzType="primary"
+        [http-data]="exportParams" file-name="承兑认款" [http-url]="exportUrl">导出</button>
+      <nz-popconfirm [nzTitle]="'确认要审核未审核的记录吗?'" (nzOnConfirm)="auditing(true)">
+        <button [disabled]="!auth.verify" nz-button nzType="default" nz-popconfirm>审核</button>
+      </nz-popconfirm>
+      <nz-popconfirm [nzTitle]="'确认要弃审已选吗?'" (nzOnConfirm)="auditing(false)">
+        <button [disabled]="!auth.cancel_verify" nz-button nzType="danger" nz-popconfirm>弃审</button>
+      </nz-popconfirm>
+      <nz-popconfirm acl [acl-ability]="'payment.cd.delete'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 银行名称 -->
+      <ng-template st-row="bank_name" let-item>
+        <span class="gray-400 mr-sm">{{item.bank_code}}</span>
+        <span>{{item.bank_name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="cus_name" let-item>
+        <span class="gray-400 mr-sm">{{item.delivery_company_id}}</span>
+        <span>{{item.cus_name}}</span>
+      </ng-template>
+      <!-- 审核人 -->
+      <ng-template st-row="verifier" let-item>
+        <fs-user-tooltip [data]="item.verifier"></fs-user-tooltip>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

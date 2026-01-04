@@ -1,0 +1,172 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 集采JS申请 #{{ i?.id }}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="!isEmpty(i)">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div [ngClass]="isCostShow ? 'basic-info open' : 'basic-info'">
+        <sv-container [col]="4">
+          <sv-title>
+            <b>基础信息</b>
+            <span (click)="develop('cost')">
+              <span *ngIf="i?._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+                <i nz-icon nzType="edit" nzTheme="outline"></i>
+              </span>
+              <i *ngIf="isCostShow" nz-tooltip nzTitle="收起" nz-icon nzType="minus-square" nzTheme="outline"></i>
+              <i *ngIf="!isCostShow" nz-tooltip nzTitle="展开" nz-icon nzType="plus-square" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 推广人 -->
+            <ng-template sv-row="promoter" let-item>
+              <span class="pr-xs gray-400">{{item?.promoter_id}}</span>
+              <span>{{item?.promoter?.name}}</span>
+            </ng-template>
+            <!-- 区域经理 -->
+            <ng-template sv-row="creator" let-item>
+              <span class="pr-xs gray-400">{{item?.creator_id}}</span>
+              <span>{{item?.creator?.name}}</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="pr-xs gray-400">{{item?.creator?.dept_id}}</span>
+              <span>{{item?.creator?.dept_name}}</span>
+            </ng-template>
+            <!-- 费用形式 -->
+            <ng-template sv-row="fy_type" let-item>
+              <span>{{item?.fy_type_text}}</span>
+              <span class="blue"> {{item?.fy_kd}}%</span>
+            </ng-template>
+            <!-- 发货方式 -->
+            <ng-template sv-row="fh_type" let-item>
+              <span>{{item?.fh_type_text}}</span>
+              <span class="blue"> {{item?.fh_kd}}%</span>
+            </ng-template>
+          </fs-sv>
+          <div class="item h-line">
+            <span *ngIf="i?._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEditJS($event)" class="edit-js">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </div>
+          <fs-sv class="item" [columns]="costColumns" [data]="i">
+            <!-- 本单金额-->
+            <ng-template sv-row="money" let-item>
+              {{ item.money }} ({{ item.money | n2c }})
+            </ng-template>
+            <!-- 可付历史尾款 -->
+            <ng-template sv-row="can_pay_history_retainage" let-item>
+              <span> ( {{item.history_retainage }} )</span>
+              <span>({{item.can_pay_history_retainage}})</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <ng-template #extraTpl>
+        <div class="btn-group mr-sm">
+          <div class="btn-group mr-sm" *ngIf="tabIndex == 0&&i?._auth?.calc">
+            <button *ngIf='i?.is_calc===1' nz-button nzType="dashed" nzSize="small" nzLoading>计算中</button>
+            <button *ngIf='i?.is_calc===3' nz-button nzType="dashed" nzSize="small">计算失败</button>
+            <button *ngIf='i?.is_calc===2' nz-button nzType="dashed" nzSize="small">计算完成</button>
+          </div>
+          <nz-popconfirm *ngIf="tabIndex == 0&&i?._auth?.calc" [nzTitle]="'确定要计算吗？'"
+            (nzOnConfirm)="detailInstance?.instance?.calc()">
+            <button [disabled]="detailInstance?.instance?.st?.count==0||i?.is_calc==1" nzSize="small" nz-button
+              nzType="primary" nz-popconfirm>
+              计算
+            </button>
+          </nz-popconfirm>
+          <button *ngIf="tabIndex == 0&&i?._auth?.create_dtl" (click)="detailInstance?.instance?.add($event)" nz-button
+            nzSize="small" nzType="primary">
+            生成细单
+          </button>
+          <nz-popconfirm *ngIf="tabIndex == 0" [nzTitle]="'确定要关联任务表吗？'"
+            (nzOnConfirm)="detailInstance?.instance?.relevancy()">
+            <button nzSize="small" nz-button nzType="primary" nz-popconfirm
+              [disabled]="!detailInstance?.instance?.auth.relation">
+              关联任务表
+            </button>
+          </nz-popconfirm>
+          <nz-popconfirm *ngIf="tabIndex == 0&&i?._auth?.relation_task" [nzTitle]="'确定要批量删已选项？'"
+            (nzOnConfirm)="detailInstance?.instance?.remove()">
+            <button nzSize="small" nz-button nzType="danger" nz-popconfirm
+              [disabled]="!detailInstance?.instance?.auth.delete">
+              删除
+            </button>
+          </nz-popconfirm>
+          <button *ngIf="i?._auth?.relation_payee" (click)="relevancePayee($event)" nz-button nzSize="small"
+            nzType="default">
+            关联收款人
+          </button>
+          <button *ngIf="tabIndex == 0&&i?._auth?.export" [disabled]="detailInstance?.instance?.st?.count==0" nz-button
+            down-file class="ml-sm" nzSize="small" nzType="primary" [http-data]="detailInstance?.instance?.exportParams"
+            file-name="集采结算申请单明细表(流向)" [http-url]="exportUrl">导出</button>
+          <button *ngIf="tabIndex == 1&&i?._auth?.export" [disabled]="detailFhdInstance?.instance?.st?.count==0"
+            nz-button down-file class="ml-sm" nzSize="small" nzType="primary"
+            [http-data]="detailFhdInstance?.instance?.exportParams" file-name="集采结算申请单明细表(发货单)"
+            [http-url]="exportUrlFhd">导出</button>
+        </div>
+      </ng-template>
+      <!-- 付款明细 -->
+      <ng-template #payeeDtl></ng-template>
+      <nz-tabset [nzTabBarExtraContent]="extraTpl" [nzTabBarGutter]="6" [(nzSelectedIndex)]="tabIndex"
+        [nzAnimated]="false">
+        <nz-tab [ngStyle]="{display: detailType ? 'block' : 'none'}" [nzTitle]="detailTabTitle">
+          <ng-template #detailTabTitle>
+            申请单明细-流向({{ detailInstance?.instance?.st?._oldData?.count }})
+          </ng-template>
+          <ng-template #detail></ng-template>
+        </nz-tab>
+        <nz-tab [ngStyle]="{display: detailType ? 'none' : 'block'}" [nzTitle]="detailFhdTabTitle">
+          <ng-template #detailFhdTabTitle>
+            申请单明细-发货单({{ detailFhdInstance?.instance?.st?._oldData?.count }})
+          </ng-template>
+          <ng-template #detailFhd></ng-template>
+        </nz-tab>
+        <nz-tab [nzTitle]="payDetailTabTitle">
+          <ng-template #payDetailTabTitle>
+            付款分配明细
+          </ng-template>
+          <ng-template #payDtl></ng-template>
+        </nz-tab>
+      </nz-tabset>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="
+            i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id
+          ">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i>
+          已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

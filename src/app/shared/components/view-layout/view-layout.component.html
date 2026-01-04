@@ -1,0 +1,27 @@
+<!-- 头部区 -->
+<div class="header">
+    <ng-content select="fs-header-layout"></ng-content>
+</div>
+<!-- 主体区 -->
+<div class="view-layout-container" [ngClass]="isExpandRightCol ? 'expand-right-column' : ''">
+    <div id="expand-button" (click)="expandRight()">
+        <i *ngIf="isExpandRightCol" nz-icon nzType="caret-right" nzTheme="outline"></i>
+        <i *ngIf="!isExpandRightCol" nz-icon nzType="caret-left" nzTheme="outline"></i>
+    </div>
+    <!-- 左侧区 -->
+    <div id="left" class="left">
+        <div>
+            <ng-content select="fs-left-layout"></ng-content>
+        </div>
+    </div>
+    <!-- 右侧区 -->
+    <div id="right" class="right">
+        <div>
+            <ng-content select="fs-right-layout"></ng-content>
+        </div>
+    </div>
+</div>
+<!-- 页脚区 -->
+<div class="footer">
+    <ng-content select="fs-footer-layout"></ng-content>
+</div>

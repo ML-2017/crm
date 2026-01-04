@@ -1,0 +1,101 @@
+@import url('../../../../styles/theme.less');
+:host {
+    .menu-tree {
+        // margin-top: 20px;
+    }
+    ::ng-deep {
+        .page-header__row {
+            &:last-child {
+                .page-header__desc {
+                    margin-bottom: 0;
+                }
+            }
+        }
+        table {
+            thead {
+                th {
+                    background-color: lighten(@gray-100, 2%)!important;
+                    .anticon {
+                        font-size: 8px;
+                        color: @gray-400;
+                    }
+                }
+            }
+            tbody {
+                td {
+                    .icon {
+                        font-size: 20px;
+                    }
+                }
+            }
+        }
+        .ant-table > .ant-table-content > .ant-table-body {
+            margin: 0;
+        }
+        .operate {
+            white-space: nowrap;
+            >span {
+                border: solid 1px @gray-200;
+                border-radius: @radiusSmall;
+                padding: 3px 6px;
+                margin: 0 3px;
+                cursor: pointer;
+                &:hover {
+                    background-color: @white;
+                }
+                &:nth-child(2) {
+                    color: @red;
+                }
+            }
+        }
+        .role-permission-basic {
+            list-style-type: none;
+            margin: 0 0 10px 0;
+            padding: 0 0 10px 0;
+            li {
+                white-space: nowrap;
+            }
+        }
+        .target {
+            >p {
+                white-space: nowrap;
+                cursor: pointer;
+                i {
+                    color: @gray-400;
+                }
+            }
+        }
+        .acl {
+            >p {
+                white-space: nowrap;
+                cursor: pointer;
+                i {
+                    color: @gray-400;
+                }
+            }
+            &-content {
+                min-width: 200px;
+                max-height: 60vh;
+                overflow-y: auto;
+                .title {
+                    font-weight: bold;
+                    color: @black;
+                }
+                ul {
+                    &:last-child {
+                        border-bottom: none;
+                        margin-bottom: 0;
+                    }
+                }
+                .role {
+                    .role-permission-basic;
+                    border-bottom: solid 1px @gray-200;
+                }
+            
+                .permission {
+                    .role-permission-basic;
+                }
+            }
+        } 
+    }
+}

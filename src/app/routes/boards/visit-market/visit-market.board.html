@@ -1,0 +1,44 @@
+<div class="kernel-board-page">
+  <app-boards-component-scale-page (resizePage)="pageResize()">
+    <div class="page-title">
+      <div class="text">销售行为实时看板</div>
+      <div class="time">{{ day }} {{ time }} {{ week }}</div>
+    </div>
+    <div class="m-flex-1 m-flex">
+      <!-- 左边 -->
+      <div class="page-left m-flex-column">
+        <div class="m-flex-1">
+          <div style="height: 45%">
+            <app-boards-component-today-visit #todayVisit></app-boards-component-today-visit>
+          </div>
+          <div style="height: 55%;margin-top: 0px;">
+            <app-boards-component-on-line-data #onLineData></app-boards-component-on-line-data>
+          </div>
+        </div>
+      </div>
+      <!-- 中间 -->
+      <div class="page-center m-flex-1 m-flex-column">
+        <app-boards-component-current-data #currentData></app-boards-component-current-data>
+        <div class="m-flex-1">
+          <province-rank-map #map [params]="mapData"></province-rank-map>
+        </div>
+        <div style="margin-top: 10px;height: 36%;">
+          <app-boards-component-dept-plan #deptPlan [url]="deptPlanUrl"></app-boards-component-dept-plan>
+        </div>
+      </div>
+      <!-- 右边 -->
+      <div class="page-right m-flex-column">
+        <div style="height: 36%;">
+          <app-boards-component-sale-data #saleData [url]="saleDataUrl"></app-boards-component-sale-data>
+        </div>
+        <div style="height: 28%;">
+          <app-boards-component-sale-product #saleProduct [url]="saleProductUrl"></app-boards-component-sale-product>
+        </div>
+        <div style="height: 38%;">
+          <app-boards-component-today-order-data #todayOrderData
+            [url]="todayOrderDataUrl"></app-boards-component-today-order-data>
+        </div>
+      </div>
+    </div>
+  </app-boards-component-scale-page>
+</div>

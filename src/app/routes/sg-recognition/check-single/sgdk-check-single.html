@@ -1,0 +1,52 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+        <span>批量打印-{{title}}-审单页</span>
+    </div>
+</div>
+<!-- 主体 -->
+<div class="main-body">
+    <div class="card">
+        <div class="header"></div>
+        <div class="body">
+            <table border='1' cellspacing="0" cellpadding="6">
+                <tbody *ngFor="let key of objKeys;let i=index">
+                    <tr>
+                        <td bgcolor="#eeeeee"  [attr.colspan]="columns.length">
+                            <div class="d-inline-block code" style="font-size: 16px;">
+                                <b class="pr-sm">#{{key}}</b>
+                                <b>{{cloneData[key][0]?.main?.creator?.name}}</b>
+                            </div>
+                            <div class="d-inline-block btns ">
+                                <span class="red point" (click)="clear(cloneData[key], key)" nz-tooltip [nzTooltipTitle]="tooltip">清除</span>
+                                <span class="pl-xs point blue" (click)="printView(cloneData[key], i)">打印预览</span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td bgcolor="#eeeeee" *ngFor="let col of columns">
+                            <b>{{col?.title}}</b>
+                        </td>
+                    </tr>
+                    <tr *ngFor="let item of cloneData[key]">
+                        <td *ngFor="let col of columns">
+                            {{deepGet(item, col.index)}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <ng-template #tooltip>
+                此操作不会改变真实数据,请放心使用;<br/>
+                可以使用底部[重置数据按钮]来恢复移除项
+            </ng-template>
+        </div>
+    </div>
+</div>
+<!-- 脚 -->
+<div class="modal-footer">
+    <button nz-button (click)="resetData()">重置数据</button>
+    <button nz-button nzType="primary" (click)="batchPrint()">打印全部</button>
+</div>
+<div style="display: none!important;">
+    <ng-template #printTplContainer></ng-template>
+</div>

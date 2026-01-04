@@ -1,0 +1,56 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'fhdhkjsb_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+        <fs-async-export acl [acl-ability]="'report.fhdhkjsb.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: '3680px'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 发货日期筛选 -->
+      <ng-template st-row="ddate" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="ddate_from" endKey="ddate_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash:c['formatCash']}}
+            </span>
+          </td>
+        </tr>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              总计
+            </span>
+            <span *ngIf="c.statistical">
+              <span *ngIf="c.key == 'iquantity'">{{sumData?.sum_iquantity | formatCash}}</span>
+              <span *ngIf="c.key == 'ref_amount'">{{sumData?.sum_ref_amount | formatCash}}</span>
+              <span *ngIf="c.key == 'dec_point'">{{sumData?.sum_dec_point | formatCash}}</span>
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

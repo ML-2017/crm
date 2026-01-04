@@ -1,0 +1,137 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>备案调价日志</span>
+  </div>
+</div>
+<div *ngIf="i">
+  <div class="basic-info">
+    <sv-container [col]="2">
+      <nz-divider nzText="备案信息" nzOrientation="left"></nz-divider>
+      <fs-sv [columns]="basicColumns" [data]="i">
+        <ng-template sv-row="terminals" let-item>
+          <div class="terminals_item" *ngIf="item?.hy_terminals.length > 0 && item.specific_terminal == 1">
+            <div *ngFor="let hyItem of item.hy_terminals; index as idx">
+              <div *ngIf="idx < 1" class="pr-xs">
+                <span class="gray-400 pr-xs">{{ hyItem?.terminal?.id }}</span>
+                <nz-tag *ngIf="hyItem?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+                <nz-tag *ngIf="hyItem?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+                <span [ngClass]="
+                  hyItem._change && hyItem._change.new && isChangeVisible
+                    ? 'bg-green'
+                    : ''
+                ">
+                  <span *ngIf="hyItem?.terminal?.type === 1 ||
+                  hyItem?.terminal?.type === 3 ||
+                  hyItem?.terminal?.type === 6 ||
+                  hyItem?.terminal?.is_non_medical === 1 else elseBlock" nz-tooltip [nzTitle]="terminalTemplate"
+                    class="text-red">[{{hyItem?.terminal?.type_name }}] {{
+                    hyItem?.terminal?.name }}</span>
+                  <ng-template #terminalTemplate>
+                    <span>备案的终端为非医疗性质</span>
+                  </ng-template>
+                  <ng-template #elseBlock>
+                    <span [ngClass]="hyItem?.terminal?.type === -1 ||
+                    hyItem?.terminal?.is_non_medical === 1 ? 'text-red' : ''">[{{
+                      hyItem?.terminal?.type_name }}]
+                      {{ hyItem?.terminal?.name }}</span>
+                  </ng-template>
+                </span>
+                <a class="ml-sm" (click)="openTerminalModal($event, item)">更多({{ item.hy_terminals.length
+                  }})</a>
+              </div>
+            </div>
+          </div>
+          <div class="terminals_item" *ngIf="item.custom_terminals.length > 0 && item.specific_terminal == 1">
+            <div *ngFor="let custom of item.custom_terminals; index as idx">
+              <div *ngIf="idx < 1" class="pr-xs">
+                <span class="gray-400 pr-xs">{{ custom?.terminal?.id }}</span>
+                <nz-tag *ngIf="custom?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+                <nz-tag *ngIf="custom?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+                <span [ngClass]="
+                    custom._change && custom._change.new && isChangeVisible
+                      ? 'bg-green'
+                      : ''
+                  ">
+                  <span *ngIf="custom?.terminal?.type === 1 ||
+                    custom?.terminal?.type === 3 ||
+                    custom?.terminal?.type === 6 ||
+                    custom?.terminal?.is_non_medical === 1 else elseBlock" nz-tooltip [nzTitle]="terminalTemplate"
+                    class="text-red">[{{custom?.terminal?.type_name }}] {{
+                    custom?.terminal?.name }}</span>
+                  <ng-template #terminalTemplate>
+                    <span>备案的终端为非医疗性质</span>
+                  </ng-template>
+                  <ng-template #elseBlock>
+                    <span
+                      [ngClass]="custom?.terminal?.type === -1 || custom?.terminal?.is_non_medical === 1? 'text-red' : ''">[{{
+                      custom?.terminal?.type_name }}]
+                      {{ custom?.terminal?.name }}</span>
+                  </ng-template>
+                </span>
+                <a class="ml-sm" (click)="openTerminalModal($event, item)">更多({{
+                  item.custom_terminals.length }})</a>
+              </div>
+            </div>
+          </div>
+          <div class="terminals_item" *ngIf="item.specific_terminal == 2"> {{ item.terminal_name }}</div>
+        </ng-template>
+      </fs-sv>
+    </sv-container>
+  </div>
+  <nz-divider nzText="调价日志" nzOrientation="left"></nz-divider>
+  <st #st [data]="url" [columns]="priceColumns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+    (change)="checkboxChange($event)">
+    <!-- 原中标价 -->
+    <ng-template st-row="old_bid_price" let-item>
+      <span [class]="item.old_bid_price != item.new_bid_price ? 'red' : ' '">{{ item.old_bid_price }}</span>
+    </ng-template>
+    <!-- 现中标价 -->
+    <ng-template st-row="new_bid_price" let-item>
+      <span [class]="item.old_bid_price != item.new_bid_price ? 'red' : ' '">{{ item.new_bid_price }}</span>
+    </ng-template>
+    <!-- 原开单扣率 -->
+    <ng-template st-row="old_delivery_rate" let-item>
+      <span [class]="item.old_delivery_rate != item.new_delivery_rate ? 'red' : ' '">{{ item.old_delivery_rate }}</span>
+    </ng-template>
+    <!-- 现开单扣率 -->
+    <ng-template st-row="new_delivery_rate" let-item>
+      <span [class]="item.old_delivery_rate != item.new_delivery_rate ? 'red' : ' '">{{ item.new_delivery_rate }}</span>
+    </ng-template>
+    <!-- 原出票价 -->
+    <ng-template st-row="old_ticket_price" let-item>
+      <span [class]="item.old_ticket_price != item.new_ticket_price ? 'red' : ' '">{{ item.old_ticket_price }}</span>
+    </ng-template>
+    <!-- 现出票价 -->
+    <ng-template st-row="new_ticket_price" let-item>
+      <span [class]="item.old_ticket_price != item.new_ticket_price ? 'red' : ' '">{{ item.new_ticket_price }}</span>
+    </ng-template>
+    <!-- 原有无票折 -->
+    <ng-template st-row="old_has_discount" let-item>
+      <span [class]="item.old_has_discount != item.new_has_discount ? 'red' : ' '">{{ item.old_has_discount===1?'有':'无' }}</span>
+    </ng-template>
+    <!-- 现有无票折 -->
+    <ng-template st-row="new_has_discount" let-item>
+      <span [class]="item.old_has_discount != item.new_has_discount ? 'red' : ' '">{{ item.new_has_discount===1?'有':'无' }}</span>
+    </ng-template>
+    <!-- 原票折扣率 -->
+    <ng-template st-row="old_discount_rate" let-item>
+      <span [class]="item.old_discount_rate != item.new_discount_rate ? 'red' : ' '">{{ item.old_discount_rate }}</span>
+    </ng-template>
+    <!-- 现票折扣率 -->
+    <ng-template st-row="new_discount_rate" let-item>
+      <span [class]="item.old_discount_rate != item.new_discount_rate ? 'red' : ' '">{{ item.new_discount_rate }}</span>
+    </ng-template>
+    <!-- 创建人 -->
+    <ng-template st-row="user" let-item>
+      <span class="pr-xs gray-400">{{item?.creator_id}}</span>
+      <span>{{item?.creator_name}}</span>
+    </ng-template>
+  </st>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

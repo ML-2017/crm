@@ -1,0 +1,51 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>批量打印-{{title}}</span>
+  </div>
+</div>
+<!-- 主体 -->
+<div class="main-body">
+  <div class="card">
+    <div class="header"></div>
+    <div class="body">
+      <table border='1' cellspacing="0" cellpadding="6">
+        <tbody *ngFor="let item of data;let i=index">
+          <tr>
+            <td bgcolor="#eeeeee" [attr.colspan]="columns.length">
+              <div class="d-inline-block code" style="font-size: 16px;">
+                <b>{{item.name}}</b>
+              </div>
+              <div class="d-inline-block btns ">
+                <span class="pl-xs point blue" (click)="printView(item, i)">打印预览</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td bgcolor="#eeeeee" *ngFor="let col of columns" [style.width]="col?.width">
+              <b>{{col?.title}}</b>
+            </td>
+          </tr>
+          <tr *ngFor="let item of item.list">
+            <td *ngFor="let col of columns">
+              {{deepGet(item, col.index)}}
+            </td>
+          </tr>
+          <tr>
+            <td [attr.colspan]="5">
+              <b>合计：</b>
+            </td>
+            <td align="center"><b>{{(item.totalQuantity).toFixed(2)}}</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<!-- 脚 -->
+<div class="modal-footer">
+  <button nz-button nzType="primary" (click)="batchPrint()">打印全部</button>
+</div>
+<div style="display: none!important;">
+  <ng-template #printTplContainer></ng-template>
+</div>

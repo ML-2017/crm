@@ -1,0 +1,122 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm(validateForm.value)">
+  <!-- 关联信息 -->
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    关联信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">客户</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table
+        formControlName="customer_id"
+        [data]="customer"
+        [url]="customerConfig.url" 
+        [params]="customerConfig.params"
+        [modalSize]="customerConfig.modalSize" 
+        [tableColumn]="customerConfig.columns" 
+        [showTable]="customerConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">商业公司</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table
+        formControlName="company_id"
+        [data]="company"
+        [url]="companyConfig.url" 
+        [params]="companyConfig.params"
+        [rowClassName]="companyConfig.rowClassName"
+        [modalSize]="companyConfig.modalSize" 
+        [tableColumn]="companyConfig.columns" 
+        [showTable]="companyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">货品</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table
+        formControlName="goods_id"
+        [data]="goods"
+        [url]="goodsConfig.url" 
+        [params]="goodsConfig.params"
+        [rowClassName]="goodsConfig.rowClassName"
+        [modalSize]="goodsConfig.modalSize" 
+        [tableColumn]="goodsConfig.columns" 
+        [showTable]="goodsConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">医院</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table
+        formControlName="hospital_id"
+        [data]="hospital"
+        [url]="hospitalConfig.url" 
+        [params]="hospitalConfig.params"
+        [rowClassName]="hospitalConfig.rowClassName"
+        [modalSize]="hospitalConfig.modalSize" 
+        [tableColumn]="hospitalConfig.columns" 
+        [showTable]="hospitalConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 基础信息 -->
+  <nz-divider nzOrientation="left" [nzText]="billDivider"></nz-divider>
+  <ng-template #billDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    基础信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>状态</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select formControlName="status" nzPlaceHolder="请选择状态">
+        <nz-option *ngFor="let item of status" nzValue="{{item.value}}" nzLabel="{{item.label}}"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">状态时间</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-date-picker formControlName="status_date" nzPlaceHolder="请选择状态时间"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">目标销量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="text" formControlName="goal_qty" nz-input placeholder="请填写目标销量,(盒/月)">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">实际销量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="text" formControlName="real_qty" nz-input placeholder="请填写实际每月销量">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">配送公司</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="text" formControlName="other_company" nz-input placeholder="请填写配送公司">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">推广人</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="text" formControlName="promoter_name" nz-input placeholder="请填写实际推广人">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid">提交</button>
+      <button nz-button (click)="resetForm($event)">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>  

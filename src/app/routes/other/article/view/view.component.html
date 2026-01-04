@@ -1,0 +1,15 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">系统维护日志 #{{ i.id }}</div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<div sv-container col="1" *ngIf="i">
+  <sv label="标题">{{i.title}}</sv>
+  <sv label="类型">{{i.type_name}}</sv>
+  <sv label="状态">{{i.status}}</sv>
+  <sv label="内容">
+    <div [innerHtml]="i.content"></div>
+  </sv>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

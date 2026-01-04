@@ -1,0 +1,187 @@
+<st #st [ngClass]="isChangeVisible ? 'change_color' : ''" [data]="url" [columns]="columns" [pi]="STConfig.pi"
+  [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+  [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+  [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+  [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- id -->
+  <ng-template st-row="id" let-item>
+    <span *ngIf="!item._change_terminal else elseTerminal">{{item.id}}</span>
+    <ng-template #elseTerminal>
+      <fs-change-tooltip class="d-inline-block green" [visible]="isChangeVisible" [value]="item.id"
+        [old]="deepGet(item._change, 'id')"></fs-change-tooltip>
+      <i class="green p-xs" nz-tooltip nzTooltipTitle="终端有新增" nz-icon nzIconfont="icon-tixingshixin"></i>
+    </ng-template>
+  </ng-template>
+  <!-- 表头搜索货品 -->
+  <ng-template st-row="goods_name" type="title" let-t>
+    <fs-search-input-filter [titleText]="t?.title?.text" key="goods_name" (confirm)="filterConfirm($event)"
+      (reset)="filterReset($event)"></fs-search-input-filter>
+  </ng-template>
+  <!-- 终端标题 -->
+  <ng-template st-row="terminalTitle" type="title" let-t>
+    <span>{{ t?.title?.text }}</span>
+    <label nz-checkbox [(ngModel)]="allTerminalSelected" (ngModelChange)="allTerminal($event)"
+      [nzIndeterminate]="indeterminate" class="pl-sm"></label>
+  </ng-template>
+  <!-- 医院 | 药店 | 不定终端 -->
+  <ng-template st-row="terminals" let-item>
+    <div class="terminals_item" *ngIf="item.hy_terminals.length > 0 && item.specific_terminal == 1">
+      <div>
+        <div class="list" *ngFor="let hyItem of item.hy_terminals; index as idx">
+          <label *ngIf="idx < 2" nz-checkbox [(ngModel)]="hyItem.check" (ngModelChange)="singleTerminal($event)"
+            class="pr-xs">
+            <span class="gray-400 pr-xs">{{ hyItem?.terminal?.id }}</span>
+            <nz-tag *ngIf="hyItem?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+            <nz-tag *ngIf="hyItem?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+            <span [ngClass]="
+                hyItem._change && hyItem._change.new && isChangeVisible
+                  ? 'bg-green'
+                  : ''
+              ">
+              <span *ngIf="hyItem?.terminal?.type === 1 ||
+                hyItem?.terminal?.type === 3 ||
+                hyItem?.terminal?.type === 6 ||
+                hyItem?.terminal?.is_non_medical === 1 else elseBlock" nz-tooltip [nzTitle]="terminalTemplate"
+                class="text-red">[{{hyItem?.terminal?.type_name }}] {{
+                hyItem?.terminal?.name }}</span>
+              <ng-template #terminalTemplate>
+                <span>备案的终端为非医疗性质</span>
+              </ng-template>
+              <ng-template #elseBlock>
+                <span [ngClass]="hyItem?.terminal?.type === -1 ||
+                  hyItem?.terminal?.is_non_medical === 1 ? 'text-red' : ''">[{{
+                  hyItem?.terminal?.type_name }}]
+                  {{ hyItem?.terminal?.name }}</span>
+              </ng-template>
+            </span>
+            <a class="ml-sm" (click)="openTerminalModal($event, item)"
+              *ngIf="item.hy_terminals.length>1?idx == 1:idx == 0">更多({{ item.hy_terminals.length
+              }})</a>
+            <div class="partners" *ngIf="hyItem.operator_name">
+              <span nz-icon nzType="user" nzTheme="outline"></span>
+              <span>{{ hyItem?.operator_name }}</span>
+              <span>{{ hyItem?.operator_phone }}</span>
+              <span>{{ hyItem?.settlement_point }}</span>
+              <span class="icon edit-btn" nz-icon nzIconfont="icon-bianjisekuai" (click)="editPartner($event, hyItem)"
+                *ngIf="item?._auth?.edit"></span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="terminals_item" *ngIf="item.custom_terminals.length > 0 && item.specific_terminal == 1">
+      <div>
+        <div class="list" *ngFor="let custom of item.custom_terminals; index as idx">
+          <label *ngIf="idx < 2" nz-checkbox [(ngModel)]="custom.check" (ngModelChange)="singleTerminal($event)"
+            class="pr-xs">
+            <span class="gray-400 pr-xs">{{ custom?.terminal?.id }}</span>
+            <nz-tag *ngIf="custom?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+            <nz-tag *ngIf="custom?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+            <span [ngClass]="
+                custom._change && custom._change.new && isChangeVisible
+                  ? 'bg-green'
+                  : ''
+              ">
+              <span *ngIf="custom?.terminal?.type === 1 ||
+                custom?.terminal?.type === 3 ||
+                custom?.terminal?.type === 6 ||
+                custom?.terminal?.is_non_medical === 1 else elseBlock" nz-tooltip [nzTitle]="terminalTemplate"
+                class="text-red">[{{custom?.terminal?.type_name }}] {{
+                custom?.terminal?.name }}</span>
+              <ng-template #terminalTemplate>
+                <span>备案的终端为非医疗性质</span>
+              </ng-template>
+              <ng-template #elseBlock>
+                <span
+                  [ngClass]="custom?.terminal?.type === -1 || custom?.terminal?.is_non_medical === 1? 'text-red' : ''">[{{
+                  custom?.terminal?.type_name }}]
+                  {{ custom?.terminal?.name }}</span>
+              </ng-template>
+            </span>
+            <a class="ml-sm" (click)="openTerminalModal($event, item)"
+              *ngIf="item.custom_terminals.length>1?idx == 1:idx == 0">更多({{
+              item.custom_terminals.length }})</a>
+            <div class="partners" *ngIf="custom.operator_name">
+              <span nz-icon nzType="user" nzTheme="outline"></span>
+              <span>{{ custom?.operator_name }}</span>
+              <span>{{ custom?.operator_phone }}</span>
+              <span>{{ custom?.settlement_point }}</span>
+              <span class="icon edit-btn" nz-icon nzIconfont="icon-bianjisekuai" (click)="editPartner($event, custom)"
+                *ngIf="item?._auth?.edit"></span>
+            </div>
+          </label>
+        </div>
+      </div>
+    </div>
+    <div class="terminals_item" *ngIf="item.specific_terminal == 2">
+      {{ item.terminal_name }}
+    </div>
+  </ng-template>
+  <!-- 货品名称 -->
+  <ng-template st-row="goods_name" let-item>
+    <span class="pr-xs gray-400">{{ item?.goods?.id }}</span>
+    <fs-change-tooltip class="d-inline-block" [visible]="isChangeVisible" [value]="item?.goods?.name"
+      [old]="deepGet(item._change, 'goods.name')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 货品规格 -->
+  <ng-template st-row="goods_type" let-item>
+    <fs-change-tooltip [visible]="isChangeVisible" [value]="item?.goods?.type"
+      [old]="deepGet(item._change, 'goods.type')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 出票价 -->
+  <ng-template st-row="ticket_price" let-item>
+    <fs-change-tooltip class="d-inline-block" [visible]="isChangeVisible" [value]="item.ticket_price"
+      [old]="deepGet(item._change, 'ticket_price')"></fs-change-tooltip>
+    <i class="red p-xs" nz-tooltip [nzTooltipTitle]="item.ticket_price_tips" *ngIf="item.ticket_price_tips.length>0"
+      nz-icon nzIconfont="icon-icon_diyupingjunzhi"></i>
+  </ng-template>
+  <!-- 与客户结算价 -->
+  <ng-template st-row="deal_price" let-item>
+    <fs-change-tooltip class="d-inline-block" [visible]="isChangeVisible" [value]="item.deal_price"
+      [old]="deepGet(item._change, 'deal_price')"></fs-change-tooltip>
+    <i class="red p-xs" nz-tooltip nzTooltipTitle="结算价低于推广供价"
+      *ngIf="transformFloat(item.deal_price) < transformFloat(item.price_1)" nz-icon
+      nzIconfont="icon-icon_diyupingjunzhi"></i>
+  </ng-template>
+  <!-- 价格差异原因 -->
+  <ng-template st-row="price_memo" let-item>
+    <fs-change-tooltip [visible]="isChangeVisible" [value]="item.price_memo"
+      [old]="deepGet(item._change, 'price_memo')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 1级推广供价 -->
+  <ng-template st-row="price_1" let-item>
+    <fs-change-tooltip (click)="checkPrice(item,'price_1')" nz-tooltip nzTooltipPlacement="topLeft"
+      [nzTooltipTitle]="getPriceStatus(item, 'price_1').title" [class]="getPriceStatus(item, 'price_1').class"
+      [visible]="isChangeVisible" [value]="item.price_1" [old]="deepGet(item._change, 'price_1')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 2级推广供价 -->
+  <ng-template st-row="price_2" let-item>
+    <fs-change-tooltip (click)="checkPrice(item,'price_2')" nz-tooltip nzTooltipPlacement="topLeft"
+      [nzTooltipTitle]="getPriceStatus(item, 'price_2').title" [class]="getPriceStatus(item, 'price_2').class"
+      [visible]="isChangeVisible" [value]="item.price_2" [old]="deepGet(item._change, 'price_2')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 2级推广供价 -->
+  <ng-template st-row="price_3" let-item>
+    <fs-change-tooltip (click)="checkPrice(item,'price_3')" nz-tooltip nzTooltipPlacement="topLeft"
+      [nzTooltipTitle]="getPriceStatus(item, 'price_3').title" [class]="getPriceStatus(item, 'price_3').class"
+      [visible]="isChangeVisible" [value]="item.price_3" [old]="deepGet(item._change, 'price_3')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 2级推广供价 -->
+  <ng-template st-row="price_4" let-item>
+    <fs-change-tooltip (click)="checkPrice(item,'price_4')" nz-tooltip nzTooltipPlacement="topLeft"
+      [nzTooltipTitle]="getPriceStatus(item, 'price_4').title" [class]="getPriceStatus(item, 'price_4').class"
+      [visible]="isChangeVisible" [value]="item.price_4" [old]="deepGet(item._change, 'price_4')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 5级推广供价 -->
+  <ng-template st-row="price_5" let-item>
+    <fs-change-tooltip (click)="checkPrice(item,'price_5')" nz-tooltip nzTooltipPlacement="topLeft"
+      [nzTooltipTitle]="getPriceStatus(item, 'price_5').title" [class]="getPriceStatus(item, 'price_5').class"
+      [visible]="isChangeVisible" [value]="item.price_5" [old]="deepGet(item._change, 'price_5')"></fs-change-tooltip>
+  </ng-template>
+  <!-- 备注 -->
+  <ng-template st-row="memo" let-item>
+    <fs-change-tooltip [visible]="isChangeVisible" [value]="item.memo"
+      [old]="deepGet(item._change, 'memo')"></fs-change-tooltip>
+  </ng-template>
+</st>

@@ -1,0 +1,59 @@
+<ng-template #title>
+  <div class="title">
+      <i nz-icon nzType="idcard" theme="fill"></i> #{{i?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [showPage]="false" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()" (closeAfter)="clearView()">
+  <div class="approval-view view">
+    <div *ngIf="i" class="body-content">
+      <!--基础信息-->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title><b>基础信息</b></sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--流程步骤-->
+      <div class="flow-step">
+        <div class="title">
+          <span>流程步骤</span>
+          <button nz-button nzType="default" nzSize="small" (click)="addStep($event)">新增</button>
+        </div>
+        <div class="content">
+          <st #st
+            [data]="processes"
+            [columns]="processesColumns" 
+            [pi]="STConfig.pi"
+            [ps]="STConfig.ps"
+            [size]="STConfig.size" 
+            [rowClassName]="STConfig.rowClassName" 
+            [res]="STConfig.res" 
+            [req]="STConfig.req" 
+            [bordered]="STConfig.bordered"
+            [page]="STConfig.page" 
+            [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading"
+            [loadingDelay]="STConfig.loadingDelay"
+            [scroll]="null"
+            [multiSort]="STConfig.multiSort"
+            [rowClickTime]="STConfig.rowClickTime"
+            [header]="STConfig.header"
+            [footer]="STConfig.footer"
+            (error)="error($event)"
+            (change)="checkboxChange($event)">
+            <ng-template st-row="user_type" let-item>
+              {{item?.user_type_name}}
+              <i class="blue" *ngIf="item?.user_type === 2" nz-tooltip [nzTitle]="userTpl" nz-icon nzType="user" nzTheme="outline"></i>
+              <ng-template #userTpl>
+                <span class="mr-sm mb-sm" *ngFor="let user of item?.users">{{user.name}},</span>
+              </ng-template>
+            </ng-template>
+            <ng-template st-row="prev_process" let-item>
+                {{item?.prev?.name}}
+            </ng-template>
+          </st>
+          </div>
+      </div>
+    </div>
+  </div>
+</fs-view-container>

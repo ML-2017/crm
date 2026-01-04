@@ -1,0 +1,174 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <!--  基本信息 -->
+  <nz-divider [ngClass]="isEditJS ? 'd-none' : ''" nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    基本信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>所属公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select formControlName="sys_company_id" nzPlaceHolder="请选择所属公司" (ngModelChange)="sysCompanyChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of companiesOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5" nzRequired>开户人名</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="customer_id" [data]="customer" [url]="customerConfig.url"
+        [params]="customerConfig.params" [modalSize]="customerConfig.modalSize" [tableColumn]="customerConfig.columns"
+        [showTable]="customerConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5" nzRequired>推广人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="promoter_id" [data]="contact" [url]="contactConfig.url"
+        [params]="contactConfig.params" [rowClassName]="contactConfig.rowClassName"
+        [modalSize]="contactConfig.modalSize" [tableColumn]="contactConfig.columns"
+        [showTable]="contactConfig.showTable" (selectChange)="promoterChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5">配送公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="delivery_company_id" [data]="company" [url]="companyConfig.url"
+        [params]="companyConfig.params" [rowClassName]="companyConfig.rowClassName"
+        [tableColumn]="companyConfig.columns" [modalSize]="companyConfig.modalSize"
+        [showTable]="companyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 流向借支 -->
+  <nz-divider [ngClass]="isEditJS ? 'd-none' : ''" nzOrientation="left" nzText="流向借支"></nz-divider>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5" nzRequired>是否借支</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzDisabled]="!!dtl_count || validateForm?.value?.fh_type == 3" formControlName="is_jz"
+        nzPlaceHolder="请选择流向借支" (ngModelChange)="lxjz($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of isJzOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5" nzRequired>流向借支扣点</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="jz_kd" nz-input placeholder="请填写流向借支扣点">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 费用形式 -->
+  <nz-divider [ngClass]="isEditJS ? 'd-none' : ''" nzOrientation="left" nzText="费用形式"></nz-divider>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5" nzRequired>费用形式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select formControlName="fy_type" nzPlaceHolder="请选择费用形式" (ngModelChange)="fyType($event)">
+        <nz-option *ngFor="let option of fyTypeData" [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5" nzRequired>费用形式扣点</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="fy_kd" (change)="calcPayableHistoryTotal()" nz-input
+        placeholder="请填写费用形式扣点">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 杂费 -->
+  <nz-divider [ngClass]="isEditJS ? 'd-none' : ''" nzOrientation="left" nzText="杂费"></nz-divider>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5" nzRequired>扣除方式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select formControlName="zdzf_type" nzPlaceHolder="请选择扣除方式" (ngModelChange)="zdzfType($event)">
+        <nz-option *ngFor="let option of zdzfTypeData" [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''" *ngIf="validateForm?.value?.zdzf_type!=3">
+    <nz-form-label [nzSpan]="5" nzRequired>杂费扣点</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="zdzf_kd" nz-input placeholder="请填写杂费扣点">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 历史JSL票折 -->
+  <nz-divider nzOrientation="left" nzText="票折"></nz-divider>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">历史JSL票折</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" [disabled]="true" readonly="readonly" formControlName="history_jsl_discount" nz-input
+        placeholder="请填写历史JSL票折">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 结算费用 -->
+  <nz-divider nzOrientation="left" nzText="JS费用"></nz-divider>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">管理费</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="fee_gl" nz-input placeholder="请填写管理费">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">补充金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="bc_amount" nz-input placeholder="请填写补充金额">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">历史尾款<span>({{restBalance}})</span></nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="rest_history_total" (change)="calcPayableHistoryTotal()" nz-input
+        placeholder="请填写历史尾款">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">可付历史尾款</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" [disabled]="true" formControlName="payable_history_total" nz-input placeholder="请填写可付历史尾款">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">JS金额取整</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="round_total" nz-input placeholder="请填写JS金额取整">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>差异金额贴票</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select formControlName="rest_ticket" nzPlaceHolder="请选择差异金额是否贴票">
+        <nz-option [nzValue]="1" nzLabel="是"></nz-option>
+        <nz-option [nzValue]="0" nzLabel="否"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item> -->
+  <!-- 其他信息 -->
+  <nz-divider [ngClass]="isEditJS ? 'd-none' : ''" nzOrientation="left" nzText="其他信息"></nz-divider>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5">付款原因</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="4" nz-input formControlName="pay_reason" placeholder="请填付款原因"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [ngClass]="isEditJS ? 'd-none' : ''">
+    <nz-form-label [nzSpan]="5">备注</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_settlementApplyService.http.loading">提交</button>
+      <button nz-button [disabled]="isEditJS ? true : false" (click)="resetForm($event)">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

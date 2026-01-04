@@ -1,0 +1,69 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i>期初余额 #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i" [isExpandRightCol]="false">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>基础数据</sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- dept -->
+            <ng-template sv-row="dept" let-item>
+              <span class="gray-400 mr-sm">{{item.dept_id}}</span>
+              <span>{{item?.dept?.name}}</span>
+            </ng-template>
+            <!-- payer -->
+            <ng-template sv-row="payer" let-item>
+              <span class="gray-400 mr-sm">{{item.dept_id}}</span>
+              <span>{{item?.payer?.name}}</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="gray-400 mr-sm">{{item?.dept_id&&item?.dept_id>0?item?.dept_id:null}}</span>
+              <span>{{item?.dept?.name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--期初余额记录-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+        <nz-tab nzTitle="明细记录">
+          <st #st [data]="detailUrl" [columns]="detailColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [expand]="expand" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{}"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [body]="bodyTpl" [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <ng-template st-row="creator" let-item>
+              <!-- 创建人 -->
+              <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+            </ng-template>
+            <!-- 合计 -->
+            <ng-template #bodyTpl let-s>
+              <tr class="sum">
+                <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null"
+                  *ngFor="let c of detailColumns; let i=index">
+                  <span *ngIf="i==0">
+                    合计
+                  </span>
+                  <span *ngIf="c.statistical">
+                    {{s[c.key]?.text | formatCash}}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction></ng-template>
+    </fs-left-layout>
+    <fs-right-layout>
+
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

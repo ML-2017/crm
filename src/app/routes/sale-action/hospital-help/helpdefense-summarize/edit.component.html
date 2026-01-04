@@ -1,0 +1,121 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>医院协访总结</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>核算月份</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <nz-month-picker formControlName="check_month" nzPlaceHolder="请选择核算月份" [nzSize]="size"></nz-month-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>已处方科室</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="prescription_department" [data]="dept" [url]="hospitalDeptListConfig.url"
+        [params]="hospitalDeptListConfig.params" [scroll]="hospitalDeptListConfig.scroll"
+        [rowClassName]="hospitalDeptListConfig.rowClassName" [modalSize]="hospitalDeptListConfig.modalSize"
+        [filter_name]="hospitalDeptListConfig.filterName" [tableColumn]="hospitalDeptListConfig.columns"
+        [showTable]="hospitalDeptListConfig.showTable" [resProcess]="departmentRes"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>已处方医生</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="prescription_doctor" [data]="hospitalVisitData"
+        [params]="hospitalVisitDoctorConfig.params" [filter_name]="hospitalVisitDoctorConfig.filterName"
+        [url]="hospitalVisitDoctorConfig.url" [resProcess]="doctorRes"
+        [tableColumn]="hospitalVisitDoctorConfig.columns"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>未开发科室</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="undeveloped_department" [data]="undevelopedDepartmentData"
+        [url]="hospitalDeptListConfig.url" [params]="hospitalDeptListConfig.params"
+        [scroll]="hospitalDeptListConfig.scroll" [rowClassName]="hospitalDeptListConfig.rowClassName"
+        [modalSize]="hospitalDeptListConfig.modalSize" [filter_name]="hospitalDeptListConfig.filterName"
+        [tableColumn]="hospitalDeptListConfig.columns" [resProcess]="departmentRes"
+        [showTable]="hospitalDeptListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>目标科室</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="target_department" [data]="targetDepartmentData"
+        [url]="hospitalDeptListConfig.url" [params]="hospitalDeptListConfig.params"
+        [scroll]="hospitalDeptListConfig.scroll" [rowClassName]="hospitalDeptListConfig.rowClassName"
+        [modalSize]="hospitalDeptListConfig.modalSize" [filter_name]="hospitalDeptListConfig.filterName"
+        [tableColumn]="hospitalDeptListConfig.columns" [resProcess]="departmentRes"
+        [showTable]="hospitalDeptListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>目标科室日门诊人次</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-group>
+        <input type="text" formControlName="day_outpatient_number" nz-input placeholder="请填写目标科室日门诊人次" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>目标医生</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="target_doctor" [data]="targetDoctorData"
+        [params]="hospitalVisitDoctorConfig.params" [filter_name]="hospitalVisitDoctorConfig.filterName"
+        [url]="hospitalVisitDoctorConfig.url" [resProcess]="doctorRes"
+        [tableColumn]="hospitalVisitDoctorConfig.columns"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>目标销量盒/月</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-group>
+        <input type="text" formControlName="target_sale_number" nz-input placeholder="请填写目标销量盒/月" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>竞品名称</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-group>
+        <input type="text" formControlName="competitor_name" nz-input placeholder="请填写竞品名称" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>竞品销量盒/月</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-group>
+        <input type="text" formControlName="competitor_sale_number" nz-input placeholder="请填写竞品销量盒/月" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>学术物料名称及数量</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-input-group>
+        <input type="text" formControlName="material_summarise_number" nz-input placeholder="请填写学术物料名称及数量" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>后续计划</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea rows="4" nz-input formControlName="next_plan" placeholder="请填写后续计划"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="loadingBtn">
+        保存
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

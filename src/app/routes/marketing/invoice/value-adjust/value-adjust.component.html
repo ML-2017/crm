@@ -1,0 +1,78 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>新增分值补扣</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>调整类型</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="adjust_type" nzPlaceHolder="请选择调整类型"
+        (ngModelChange)="typeChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of adjustType"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="isShow">
+    <nz-form-label [nzSpan]="4" nzRequired>原参考价</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number formControlName="origin_price" (ngModelChange)="getReprintScore()"
+          nzPlaceHolder="请填写原参考价"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="isShow">
+    <nz-form-label [nzSpan]="4" nzRequired>变更参考价</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number formControlName="change_price" (ngModelChange)="getReprintScore()"
+          nzPlaceHolder="请填写变更参考价"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="isShow">
+    <nz-form-label [nzSpan]="4" nzRequired>调整数量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number formControlName="adjust_num" (ngModelChange)="getReprintScore()"
+          nzPlaceHolder="请填写调整数量"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>调整分值</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number [nzDisabled]="isShow" formControlName="score" nzPlaceHolder="请填写调整分值"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>责任人</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="liable_user_id" [data]="liableUserData" [params]="liableUserConfig.params"
+        [url]="liableUserConfig.url" [attr_path]="liableUserConfig.attr" [filter_id]="liableUserConfig.filterId"
+        [filter_name]="liableUserConfig.filterName" [tableColumn]="liableUserConfig.columns"
+        [showTable]="liableUserConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>备注</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="desc" placeholder="请填写备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_achieService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

@@ -1,0 +1,152 @@
+<div class="print-wraper">
+    <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+        <ng-template #message>
+            未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar" target="_blank">Lodop插件</a>后刷新页面
+        </ng-template>
+    </nz-alert>
+    <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+        <ng-template #checkedLodop>
+            <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境, 请稍后...
+        </ng-template>
+    </nz-alert>
+    
+    <!-- 打印区 -->
+    <div *ngIf="!error && isLoadLodop" class="print">
+        <div *ngIf="data.length > 0; else elseBlock">
+            <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)">打印预览</button>
+            <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()">直接打印</button>
+            <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+                <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+            </nz-select>
+        </div>
+        <ng-template #elseBlock>
+            <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+            <div class="text-center red" *ngIf="!loading">{{data.length === 0 ? '没有可打印的数据' : ''}}</div>
+        </ng-template>
+    </div>
+    <!-- 打印记录列表 -->
+    <div class="print-history">
+        <st #print_st [data]="printUrl" size="small" [req]="{params: printParams}" [res]="{reName:{list: 'data',  total: 'count'}}" [columns]="printColumns"></st>
+    </div>
+</div>
+<style type="text/css">
+    .print-tpl { display: none; }
+</style>
+<div class="print-tpl" id="print-tpl-head">
+    <table align="center" style="font-family: '黑体'; border: none; border-collapse:collapse;" border='1' cellspacing="0" cellpadding="3">
+        <tbody>
+            <tr>
+                <td align="center" style="border: none; font-size: 26px;">
+                    <b>{{extraData?.dept_name}} {{extraData?.year}} 年 {{extraData?.month}} 月推广服务费结算表</b>
+                </td>
+            </tr>
+            <tr>
+                <td align="center" style="border: none; padding: 16px 0; font-size: 16px;">
+                    (注：本表仅适用于KA事业部、金蓓贝事业部等结算部门)
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<!-- 打印模板 -->
+<div class="print-tpl" id="print-tpl-body">
+    <table style="font-family: '黑体'; font-size: 14px; border: none; border-collapse:collapse;" border='1' cellspacing="0" cellpadding="6">
+        <thead>
+            <tr style="white-space: nowrap; font-size: 14px; text-align: center; font-weight: bold;">
+                <td width="40%" bgcolor="#dddddd" [attr.colspan]="2">项目</td>
+                <td width="14%" bgcolor="#dddddd">金额</td>
+                <td width="46%" bgcolor="#dddddd">备注</td>
+            </tr>
+        </thead>
+        <tbody style="font-size: 12px; line-height: 28px;">
+            <!-- 一 -->
+            <tr>
+                <td>(一) 结算差额</td>
+                <td>本月结算差额</td>
+                <td align="right">{{extraData?.order_diff_money | formatCash}}</td>
+                <td>-</td>
+            </tr>
+            <!-- 二 -->
+            <tr>
+                <td>(二) 费用支持</td>
+                <td>工资、营销费用、奖金支持</td>
+                <td align="right">{{extraData?.support_fee | formatCash}}</td>
+                <td style="white-space: pre-wrap; line-height: 18px" [innerHTML]="extraData?.support_fee_remark"></td>
+            </tr>
+            <!-- 三 -->
+            <tr>
+                <td [attr.rowspan]="5">(三) 扣除项目</td>
+                <td>①税额</td>
+                <td align="right">{{extraData?.total_tax_money | formatCash}}</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>②扣除发货未回款</td>
+                <td align="right">{{extraData?.uncollected_money | formatCash}}</td>
+                <td style="white-space: pre-wrap; line-height: 18px" [innerHTML]="extraData?.uncollected_money_remark"></td>
+            </tr>
+            <tr>
+                <td>③应扣除提成</td>
+                <td align="right">{{extraData?.commission | formatCash}}</td>
+                <td style="white-space: pre-wrap; line-height: 18px" [innerHTML]="extraData?.commission_remark"></td>
+            </tr>
+            <tr>
+                <td>④其他</td>
+                <td align="right">{{extraData?.other_fee | formatCash}}</td>
+                <td style="white-space: pre-wrap; line-height: 18px" [innerHTML]="extraData?.other_fee_remark"></td>
+            </tr>
+            <tr>
+                <td>⑤承兑手续费</td>
+                <td align="right">{{extraData?.service_fee | formatCash}}</td>
+                <td></td>
+            </tr>
+            <!-- 四 -->
+            <tr>
+                <td>(四) 当月费用 </td>
+                <td>当月费用</td>
+                <td align="right">{{extraData?.month_dept_fee | formatCash}}</td>
+                <td>详细见附件</td>
+            </tr>
+            <!-- 五 -->
+            <tr>
+                <td [attr.rowspan]="4">(五) 可结算余额</td>
+                <td>本月结算余额</td>
+                <td align="right">{{extraData?.month_balance | formatCash}}</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>上月止结算余额</td>
+                <td align="right">{{extraData?.remain_balance | formatCash}}</td>
+                <td>详细见附件</td>
+            </tr>
+            <tr>
+                <td>本月支出</td>
+                <td align="right">{{extraData?.month_pay | formatCash}}</td>
+                <td>详细见附件</td>
+            </tr>
+            <tr>
+                <td>累计结算余额</td>
+                <td align="right">{{extraData?.total_balance | formatCash}}</td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td [attr.colspan]="4" style="line-height: 18px;">
+                    编制说明：<br/>
+                    1、本月结算差额=销售发货金额-事业部底价结算金额；<br/>
+                    2、工资、营销费用、奖金支持(按结算方案进行结算）；<br/>
+                    3、当月费用 ① 工资和五险一金由人力资源部薪资专员和员工关系专员签字确认 ② 除工资和五险一金以外的费用由费用会计签字确认；<br/>
+                    4、本月结算余额=（一）+（二）-（三）-（四）；<br/>
+                    5、累计结算余额=本月结算金额+上月止结算余额-本月支出<br/>
+                </td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr><td [attr.colspan]="4" style="border: none; padding: 10px;"></td></tr>
+            <tr>
+                <td style="border: none;">会计：{{extraData?.creator?.name}} {{extraData?.sale_manager?.name}}</td>
+                <td style="border: none;">事业部经理：{{extraData?.job_manager?.name}}</td>
+                <td [attr.colspan]="2" style="border: none;">财务负责人：{{extraData?.finance_manager?.name}}</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

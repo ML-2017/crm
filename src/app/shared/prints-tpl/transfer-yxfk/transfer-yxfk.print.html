@@ -1,0 +1,161 @@
+<div class="print-wraper">
+  <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+    <ng-template #message>
+      未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar"
+        target="_blank">Lodop插件</a>后刷新页面
+    </ng-template>
+  </nz-alert>
+  <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+    <ng-template #checkedLodop>
+      <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境,
+      请稍后...
+    </ng-template>
+  </nz-alert>
+  <!-- 打印区 -->
+  <div *ngIf="!error && isLoadLodop" class="print">
+    {{papers}}
+    <div class="fun-bar" *ngIf="data.length > 0; else elseBlock">
+      <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)">
+        打印预览
+      </button>
+      <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()">
+        直接打印
+      </button>
+      <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+        <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+      </nz-select>
+    </div>
+    <ng-template #elseBlock>
+      <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+      <div class="text-center red" *ngIf="!loading">
+        {{data.length === 0 ? '没有可打印的数据' : ''}}
+      </div>
+    </ng-template>
+  </div>
+  <!-- 打印记录列表 -->
+  <div class="print-history">
+    <st #print_st [data]="printUrl" size="small" [req]="{params: printParams}"
+      [res]="{reName:{list: 'data',  total: 'count'}}" [columns]="printColumns"></st>
+  </div>
+</div>
+<style type="text/css">
+  .print-tpl {
+    display: none;
+  }
+</style>
+<div class="print-tpl" #printTplHead id="print-tpl-head">
+  <table width="100%" align="center" style="font-family: '黑体'; border: none; border-collapse:collapse;" border="1"
+    cellspacing="0" cellpadding="3">
+    <tbody>
+      <tr>
+        <td colspan="2" align="center" style="border: none; line-height: 56px; font-size: 20px;">
+          <b>营销付款申请单</b>
+          <span *ngIf="extraData?.sys_company?.name">({{extraData?.sys_company?.name}})</span>
+        </td>
+      </tr>
+      <tr>
+        <td align="left" style="border: none; padding: 8px 0; font-size: 16px;">
+          申请日期：{{(extraData.created_at).split(' ')[0]}}
+        </td>
+        <td align="right" style="border: none; padding: 8px 4px 8px 0; font-size: 16px;">
+          编号：{{extraData?.id}}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!-- 打印模板 -->
+<div class="print-tpl" #printTplBody id="print-tpl-body">
+  <table width="99%"
+    style="font-family: '黑体'; font-size: 14px; border: none; line-height: 32px; border-collapse:collapse;" border="1"
+    cellspacing="0" cellpadding="6">
+    <tbody style="font-size: 14px;">
+      <tr>
+        <td width="100">单位名称</td>
+        <td colspan="2">{{extraData?.company?.name}}</td>
+        <td>业务员</td>
+        <td>{{extraData?.operator?.name}}</td>
+      </tr>
+      <tr>
+        <td width="100">付款金额</td>
+        <td>大写</td>
+        <td>{{extraData?.amount | parsefloat | n2c}}</td>
+        <td>小写</td>
+        <td>{{extraData?.amount | parsefloat:2 | formatCash}}</td>
+      </tr>
+      <tr>
+        <td height="200">付款原因说明</td>
+        <td colspan="4">{{extraData?.memo}}</td>
+      </tr>
+      <tr>
+        <td width="100">部&nbsp;&nbsp;&nbsp;门</td>
+        <td colspan="2">{{extraData?.dept_name}}</td>
+        <td width="200">经办人</td>
+        <td>{{extraData?.creator?.name}}</td>
+      </tr>
+      <tr>
+        <td width="100">部门经理</td>
+        <td colspan="2">
+          {{extraData?.userjl?.name}} {{extraData?.userjl_at}}
+        </td>
+        <td width="200">营销副总(或授权人)</td>
+        <td>
+          {{extraData?.userfz?.name}} {{extraData?.userfz_at}}
+        </td>
+      </tr>
+      <tr>
+        <td width="100">销售会计</td>
+        <td colspan="2">
+          {{extraData?.userkj?.name}} {{extraData?.userkj_at}}
+        </td>
+        <td width="200">财务经理</td>
+        <td>
+          {{extraData?.usercwzj?.name}} {{extraData?.usercwzj_at}}
+        </td>
+      </tr>
+      <tr>
+        <td width="100">党&nbsp;&nbsp;&nbsp;委</td>
+        <td colspan="2"></td>
+        <td width="200">总经理(或授权人)</td>
+        <td>{{extraData?.userzjl?.name}} {{extraData?.userzjl_at}}</td>
+      </tr>
+      <tr>
+        <td width="100">收款单位资料</td>
+        <td colspan="4" width="100" style="padding: 0px; margin-left: -1px;">
+          <table class="bank" width="100%" style="border: none; line-height: 32px; border-collapse:collapse;" border="0"
+            cellspacing="0" cellpadding="6">
+            <tr>
+              <td width="100" style="border: solid 1px #000000; border-top: none; border-left: none;">
+                开户名
+              </td>
+              <td style="border: solid 1px #000000; border-top: none; border-right: none;">
+                {{extraData?.bank_account}}
+              </td>
+            </tr>
+            <tr>
+              <td width="100" style="border: solid 1px #000000; border-left: none;">
+                开户行
+              </td>
+              <td style="border: solid 1px #000000; border-right: none;">
+                {{extraData?.bank_deposit}}
+              </td>
+            </tr>
+            <tr>
+              <td width="100" style="border: solid 1px #000000; border-bottom: none; border-left: none;">
+                银行账号
+              </td>
+              <td style="border: solid 1px #000000; border-bottom: none; border-right: none;">
+                {{extraData?.bank_no}}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+      <tr>
+        <td style="border: none; " colspan="5">
+          打印日期：{{getPrintDate}}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

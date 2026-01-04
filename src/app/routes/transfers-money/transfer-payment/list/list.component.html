@@ -1,0 +1,126 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBodyStyle]="{padding: canXsjlAcl ? '10px' : '15px'}" [nzBordered]="isCardBordered">
+    <nz-tabset *ngIf="!canXsjlAcl" [(nzSelectedIndex)]="tabIndex" [nzTabBarStyle]="{'margin-bottom': '8px'}"
+      nzSize="small" (nzSelectedIndexChange)="tabSelectIndexChange($event)">
+      <nz-tab [nzTitle]="tab.name" *ngFor="let tab of tabs"></nz-tab>
+    </nz-tabset>
+    <div class="fun-group">
+      <fs-input-search class="d-inline-block" (advanced)="advancedSearch(searchSchema, 'payment_search')"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'transfer.yzk.create'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <nz-popconfirm acl [acl-ability]="'transfer.yzk.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <button acl [acl-ability]="'transfer.yzk.print'" [disabled]="!selectedRows.length" nz-button class="ml-sm"
+        (click)="checkSingle()">批量打印</button>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 协议附件 -->
+      <ng-template st-row="attach" let-item>
+        <div class="attachment" *ngIf="item.attach_files.length">
+          <a nz-popover nzPopoverTitle="附件" [nzPopoverContent]="attachmentFiles" nzPopoverPlacement="right">
+            <i nz-icon nzType="folder" nzTheme="outline"></i> [{{item?.attach_files.length}}]个附件
+          </a>
+          <ng-template #attachmentFiles>
+            <span class="d-block" *ngFor="let file of item.attach_files; index as i">
+              <a class="d-block" *ngIf="!isImg(file?.file_name)" down-file [http-url]="file?.show_path"
+                [file-name]="file?.file_name">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{file.file_name}}
+              </a>
+              <a class="d-block" *ngIf="isImg(file?.file_name)" (click)="viewAttach(item.attach_files, i, file)">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{file.file_name}}
+              </a>
+            </span>
+          </ng-template>
+        </div>
+      </ng-template>
+      <!-- 审批状态 -->
+      <ng-template st-row="check_result" let-item>
+        <div class="flow-status">
+          <a (click)="check(item)">
+            <span>{{item?._flow?.process_name ? item._flow?.process_name : item?._flow?.status_name}}</span>
+            <span class="pl-xs orange" *ngIf="item?._flow?.status == 1 && item?._flow?.checker_id">● 审</span>
+            <span class="pl-xs" *ngIf="item?._flow?.status == 2">● 完</span>
+          </a>
+        </div>
+      </ng-template>
+      <!-- 转出单位 -->
+      <ng-template st-row="company_from" let-item>
+        <span class="pr-xs gray-400">{{item?.company_from?.id}}</span>
+        <span class="pr-xs">{{item?.company_from?.name}}</span>
+        <i nz-tooltip nzTooltipTitle="转出单位与转入单位不一致" *ngIf="item?.company_from?.id != item.company_to?.id" nz-icon
+          class="red" nzType="info-circle" nzTheme="outline"></i>
+      </ng-template>
+      <!-- 转入单位 -->
+      <ng-template st-row="company_to" let-item>
+        <span class="pr-xs gray-400">{{item?.company_to?.id}}</span>
+        <span>{{item?.company_to?.name}}</span>
+      </ng-template>
+      <!-- 转出客户 -->
+      <ng-template st-row="operator_from" let-item>
+        <span class="pr-xs gray-400">{{item?.operator_from?.id}}</span>
+        <span>{{item?.operator_from?.name}}</span>
+      </ng-template>
+      <!-- 转入客户 -->
+      <ng-template st-row="operator_to" let-item>
+        <span class="pr-xs gray-400">{{item?.operator_to?.id}}</span>
+        <span>{{item?.operator_to?.name}}</span>
+      </ng-template>
+      <!-- 转出区域经理 -->
+      <ng-template st-row="manager_from" let-item>
+        <span class="pr-xs gray-400">{{item?.manager_from?.id}}</span>
+        <span>{{item?.manager_from?.name}}</span>
+      </ng-template>
+      <!-- 转入区域经理 -->
+      <ng-template st-row="manager_to" let-item>
+        <span class="pr-xs gray-400">{{item?.manager_to?.id}}</span>
+        <span>{{item?.manager_to?.name}}</span>
+      </ng-template>
+      <!-- 转出部门 -->
+      <ng-template st-row="dept_from" let-item>
+        <span class="pr-xs gray-400">{{item?.dept_from?.id}}</span>
+        <span>{{item?.dept_from?.name}}</span>
+      </ng-template>
+      <!-- 转入部门 -->
+      <ng-template st-row="dept_to" let-item>
+        <span class="pr-xs gray-400">{{item?.dept_to?.id}}</span>
+        <span>{{item?.dept_to?.name}}</span>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <ellipsis tooltip length="14">{{item.memo}}</ellipsis>
+      </ng-template>
+      <!-- 更新日期 -->
+      <ng-template st-row="updated" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="updated_at_from" endKey="updated_at_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

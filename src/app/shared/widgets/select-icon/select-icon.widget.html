@@ -1,0 +1,18 @@
+<div class="icon-select">
+    <sf-item-wrap 
+        [id]="id" 
+        [schema]="schema" 
+        [ui]="ui" 
+        [showError]="showError" 
+        [error]="error" 
+        [showTitle]="schema.title">
+        <fs-icon-select 
+            [value]="value"
+            [colSize]="ui.colSize"
+            [isAddAnticon]="ui.isAddAnticon"
+            [placeholder]="ui.placeholder"
+            [styles]="ui.styles"
+            (onSelectChange)="change($event)"
+            (onSelect)="ui.onSelect()"></fs-icon-select>
+    </sf-item-wrap>
+</div>

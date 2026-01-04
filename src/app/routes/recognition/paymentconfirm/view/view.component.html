@@ -1,0 +1,97 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 确认到款
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [showPage]="false" (prev)="prev()" (next)="next()" [loading]="!i"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title><b>基础信息</b></sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 配送公司 -->
+            <ng-template sv-row="cus_name" let-item>
+              <span class="gray-400 mr-sm">{{item.delivery_company_id}}</span>
+              <span>{{item.cus_name}}</span>
+            </ng-template>
+            <!-- js科目 -->
+            <ng-template sv-row="bank_name" let-item>
+              <span class="gray-400 mr-sm">{{item.bank_code}}</span>
+              <span>{{item.bank_name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--电汇细单-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+        <nz-tab nzTitle="电汇细单">
+          <st #st [data]="paymentDtl" [columns]="paymentColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: '1450px'}"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [body]="bodyTpl"
+            [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+            (change)="checkboxChange($event)">
+            <ng-template st-row="status" let-item>
+              <span *ngIf="item.qr_state==1; else elseBlock">
+                <nz-tag nzColor="green">已审核</nz-tag>
+              </span>
+              <ng-template #elseBlock><nz-tag nzColor="">未审核</nz-tag></ng-template>
+            </ng-template>
+            <!-- 备注 -->
+            <ng-template st-row="memo" let-item>
+              <ellipsis tooltip length="14">{{item?.memo}}</ellipsis>
+            </ng-template>
+            <!-- 合计 -->
+            <ng-template #bodyTpl let-s>
+              <tr class="sum">
+                <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+                  <span *ngIf="i==0">
+                    合计
+                  </span>
+                  <span *ngIf="c.statistical">
+                    {{s[c.key]?.text | formatCash}}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction>
+        <div class="btn-group">
+          <button *ngIf="i?._auth?.rk" nz-button class="ml-sm" nzSize="small" nzType="primary"
+            (click)="add()">新增</button>
+          <nz-popconfirm [nzTitle]="'确认要审核所选项吗?'" (nzOnConfirm)="auditing(true)">
+            <button [disabled]="!auth.verify" nzSize="small" nz-button nzType="default" nz-popconfirm>审核</button>
+          </nz-popconfirm>
+          <nz-popconfirm [nzTitle]="'确认要弃审所选项吗?'" (nzOnConfirm)="auditing(false)">
+            <button [disabled]="!auth.cancel_verify" nzSize="small" nz-button nzType="danger" nz-popconfirm>弃审</button>
+          </nz-popconfirm>
+          <nz-popconfirm [nzTitle]="'确认要删除所选项吗?'" (nzOnConfirm)="remove()">
+            <button [disabled]="!auth.delete" nzSize="small" nz-button nzType="danger" nz-popconfirm>删除</button>
+          </nz-popconfirm>
+        </div>
+      </ng-template>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--审核人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>审核人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

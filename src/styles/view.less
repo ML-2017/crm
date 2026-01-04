@@ -1,0 +1,33 @@
+@import url("./theme.less");
+
+::ng-deep {
+    fs-view-layout  {
+        .view-layout-container {
+            .sv__title {
+                margin-bottom: 6px;
+            }
+            .sv__item {
+                justify-content: space-between;
+                .sv__label,
+                .sv__detail {
+                    padding-bottom: 6px;
+                }
+                .sv__label {
+                    font-weight: bold;
+                }
+                .sv__detail {
+                    color: rgba(0,0,0,0.8);
+                }
+            }
+            .left {
+                
+            }
+            .basic-info {
+                padding: 10px 15px;
+                margin: 0 -15px;
+                position: relative;
+                border-bottom: solid 3px @gray-100;
+            }
+        }
+    }
+}

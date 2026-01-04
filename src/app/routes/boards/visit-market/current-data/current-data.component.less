@@ -1,0 +1,52 @@
+.data_box {
+  width: 100%;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  .list {
+    width: 220px;
+    height: 60px;
+    background: #0c1532;
+    padding: 6px 15px 0;
+    box-sizing: border-box;
+    border-radius: 10px;
+    border: solid 2px #112250;
+    .list_data {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+      .bold {
+        font-weight: bold;
+      }
+      .text-ff3861 {
+        color: #ff3861;
+      }
+      .icon {
+        color: green;
+        margin: 0 3px;
+        .bg_red {
+          color: #ff3861;
+        }
+        .arrows {
+          animation: heart 1.3s ease-in-out 2.7s infinite alternate;
+        }
+        /*用transform就流畅了*/
+        @keyframes heart {
+          from {
+            transform: translate(0, -5px);
+          }
+          to {
+            transform: translate(0, 1px);
+          }
+        }
+      }
+    }
+  }
+}
+.mt10 {
+  margin-top: -10px;
+  margin-bottom: 5px;
+}

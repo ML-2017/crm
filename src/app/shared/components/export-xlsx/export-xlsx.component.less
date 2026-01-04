@@ -1,0 +1,70 @@
+@import url('../../../../styles/theme.less');
+
+:host {
+    position: relative;
+    line-height: 28px;
+    ::ng-deep {
+        .button {
+            position: relative;
+            overflow: hidden;
+            border: solid 1px @gray-200;
+            background: @white;
+            color: @content-text-color;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            font-size: 13px;
+            border-radius: @radiusSmall;
+            &.disabled {
+                opacity: 0.9;
+                border-color: @gray-100!important;
+                * {
+                    cursor: not-allowed;
+                    color: @gray-400!important;
+                }
+            }
+            &:hover {
+                border-color: @blue;
+            }
+            >span {
+                padding: 0 15px;
+                cursor: pointer;
+                &:hover {
+                    color: @blue;
+                }
+            }
+            >i {
+                cursor: pointer;
+                width: 32px; 
+                height: 32px;
+                line-height: 35px;
+                display: inline-block;
+                border-left: solid 1px @gray-100;
+                &:hover {
+                    color: @blue;
+                }
+                &.selected {
+                    transition: 0.2s;
+                    background: darken(@gray-100, 10%);
+                }
+            }
+        }
+        .checkbox-wraper {
+            position: absolute;
+            background: @white;
+            width: 340px;
+            right: 0;
+            padding: 15px;
+            z-index: 6;
+            border-radius: @radiusSmall;
+            border: solid 1px @gray-200;
+            box-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+        }
+        .title {
+            padding: 0 0 6px 0;
+        }
+        .btn-group {
+            text-align: right;
+        }
+    }
+}

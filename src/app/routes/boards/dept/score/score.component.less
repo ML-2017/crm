@@ -1,0 +1,138 @@
+.navs {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+  .nav-li {
+    padding: 0 5px;
+    // border: 1px solid #0099cc;
+    margin-right: 6px;
+    margin-bottom: 5px;
+    color: #0099cc;
+    cursor: pointer;
+    &.act {
+      color: #ffffff;
+      // border: 1px solid #ffffff;
+    }
+  }
+}
+
+.percent-box {
+  height: 110px;
+  user-select: none;
+  .p-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 30px;
+    transform: translate(-50%, -50%);
+    z-index: 1100;
+  }
+  .lighter {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -73%);
+    width: 150%;
+    z-index: 10;
+    animation: twinkling 2.2s ease-in-out infinite;
+  }
+
+  .p-num {
+    width: 22px;
+    height: 27px;
+    margin-left: 4px;
+    // border-radius: 5px;
+    background: url(../../../../../assets/board/numbers.png) center no-repeat
+      rgba(45, 54, 131, 0.1);
+    background-position: center 100%;
+    background-size: auto 1000%;
+    transition: 800ms all;
+    border: 1px solid #09c;
+    border-radius: 2px;
+    box-sizing: content-box;
+    background-position: center 90%;
+
+    &.p-1 {
+      background-position: center 0%;
+    }
+    &.p-2 {
+      background-position: center 10%;
+    }
+    &.p-3 {
+      background-position: center 20%;
+    }
+    &.p-4 {
+      background-position: center 30%;
+    }
+    &.p-5 {
+      background-position: center 40%;
+    }
+    &.p-6 {
+      background-position: center 50%;
+    }
+    &.p-7 {
+      background-position: center 60%;
+    }
+    &.p-8 {
+      background-position: center 70%;
+    }
+    &.p-9 {
+      background-position: center 80%;
+    }
+    &.p-0 {
+      background-position: center 90%;
+    }
+    &.p-dot {
+      background-position: center 100%;
+    }
+  }
+
+  .score-text {
+    color: #64d1dd;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 36px;
+  }
+}
+
+.text {
+  color: #ffffff;
+  font-size: 20px;
+  padding: 0 10px;
+}
+
+.rotate-animte {
+  transform-origin: 50%;
+  animation: rotate 6s linear infinite;
+}
+
+//旋转
+@keyframes rotate {
+  0% {
+    transform: rotate(0);
+  }
+
+  50% {
+    transform: rotate(180deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+// 闪烁
+@keyframes twinkling {
+  0% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0.5;
+  }
+}

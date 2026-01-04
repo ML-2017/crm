@@ -1,0 +1,25 @@
+<div class="title">
+    <span>{{titleText}}</span>
+    <a [ngClass]="filterBtnStatus ? 'blue' : ''" nz-dropdown nzTrigger="click" [nzDropdownMenu]="menu" nzPlacement="bottomRight" nzOverlayClassName="select-filter-container"  [nzOverlayStyle]="dropdownStyle" [(nzVisible)]="isvisible">
+        <i nz-icon *ngIf="filterIcon" [nzType]="filterIcon" nzTheme="fill"></i>
+        <i nz-icon *ngIf="filterFontIcon" [nzIconfont]="filterFontIcon"></i>
+    </a>
+</div>
+
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <!-- 查询 -->
+  <input class="search-input" type="text" #searchInput nz-input placeholder="请输入关键字查询" />
+  <div *ngIf="isvisible">
+    <!-- 筛选框 -->
+    <nz-checkbox-group #comp *ngIf="multiple" [(ngModel)]="cloneData"></nz-checkbox-group>
+    <!-- 单选框 -->
+    <nz-radio-group #comp *ngIf="!multiple" [(ngModel)]="radioValue" nzName="radio">
+      <label *ngFor="let item of cloneData" nz-radio [nzValue]="item.value">{{item?.label}}</label>
+    </nz-radio-group>
+    <!-- 操作按钮组 -->
+    <div class="button-group">
+        <button nz-button nzSize="small" nzType="primary" [disabled]="!checkedValue.length && !radioValue" (click)="onconfirm()">确认</button>
+        <button nz-button nzSize="small" nzType="default" (click)="onreset()">重置</button>
+    </div>
+  </div>
+</nz-dropdown-menu>

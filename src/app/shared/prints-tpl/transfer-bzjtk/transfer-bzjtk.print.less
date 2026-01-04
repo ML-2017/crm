@@ -1,0 +1,32 @@
+@import url('../../../../styles/theme.less');
+:host {
+    ::ng-deep {
+        .print-wraper {
+            nz-alert {
+                margin: -15px -25px 0;
+            }
+            .print {
+                text-align: right;
+                margin: -15px -24px 0;
+                padding: 10px;
+                background: @gray-100;
+                nz-select {
+                    min-width: 260px;
+                    margin-left: 8px;
+                }
+                .fun-bar {
+                    display: flex;
+                }
+            }
+            .print-history {
+                list-style-type: none;
+                margin: 0 -24px;
+                padding: 0;
+            }
+        }
+    }
+    .pay-amount {
+        border-left: solid 1px #000000;
+        border-right: solid 1px #000000;
+    }
+}

@@ -1,0 +1,91 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>SG退款 #{{record.id}}</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>单位名称</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="delivery_company_id" [data]="deliveryCompanyData" [url]="companyConfig.url"
+        [params]="companyConfig.params" [resProcess]="companyConfig.resProcess" [modalSize]="companyConfig.modalSize"
+        [tableColumn]="companyConfig.columns" [showTable]="companyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>代理区域</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="region" nz-input placeholder="请填写代理区域">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">操作品种</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="goods_id" [data]="goodsData" [url]="goodsDataConfig.url"
+        [checkboxTagPath]="goodsDataConfig.checkboxTagPath" [params]="goodsDataConfig.params"
+        [scroll]="goodsDataConfig.scroll" [rowClassName]="goodsDataConfig.rowClassName"
+        [modalSize]="goodsDataConfig.modalSize" [tableColumn]="goodsDataConfig.columns"
+        [showTable]="goodsDataConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>打款人</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="payer_id" [data]="payer_List" [params]="payerListConfig.params"
+        [url]="payerListConfig.url" [modalSize]="payerListConfig.modalSize" [tableColumn]="payerListConfig.columns"
+        [showTable]="payerListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>付款单位开户名</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="bank_account" nz-input placeholder="请填写付款单位开户名">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>付款单位开户行</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="bank_deposit" nz-input placeholder="请填写付款单位开户行">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>付款单位银行账号</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <input type="text" formControlName="bank_no" maxlength="20" nz-input placeholder="请填写付款单位银行账号">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>收款类型</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-select formControlName="type" nzPlaceHolder="请选择收款类型" [nzDisabled]="record.type === 2||record.type === 1">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of skTypeList"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>付款金额</nz-form-label>
+    <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+      <nz-input-number (nzBlur)="isAmountValid()" formControlName="amount" nzPlaceHolder="请填写转款金额"></nz-input-number>
+      <div class="red">当前可用金额：{{this.record.can_refund_fee}}</div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6">付款原因</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填写付款原因"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid || !isAmountValid()"
+        [nzLoading]="_sgRecognitionService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

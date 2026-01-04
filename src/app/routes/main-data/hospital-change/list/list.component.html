@@ -1,0 +1,75 @@
+<div class="list-wrap">
+  <nz-card class="main-list" [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search
+        class="d-inline-block"
+        (advanced)="advancedSearch(searchSchema, 'searchHospitalChange')"
+        [debounce]="ISConfig.debounce"
+        [auto]="ISConfig.auto"
+        [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"
+      ></fs-input-search>
+      <nz-popconfirm [nzTitle]="'确定要批量同意吗？'" (nzOnConfirm)="batchAgree()">
+        <button nz-popconfirm [disabled]="selectedRows.length < 1" class="ml-sm" nz-button nzType="default">批量同意</button>
+      </nz-popconfirm>
+      <nz-popconfirm [nzTitle]="'确定要批量批量驳回吗？'" (nzOnConfirm)="batchReject()">
+        <button nz-popconfirm [disabled]="selectedRows.length < 1" nz-button nzType="danger">批量驳回</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{ selectedRows.length }}</strong>
+        项
+        <a
+          *ngIf="selectedRows.length > 0"
+          (click)="st.clearCheck()"
+          class="ml-sm"
+          >清空</a
+        >
+      </span>
+    </div>
+    <st
+      #st
+      [data]="url"
+      [columns]="columns"
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName"
+      [res]="STConfig.res"
+      [req]="STConfig.req"
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page"
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="STConfig.scroll"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)"
+    >
+    <!-- 创建人 -->
+    <ng-template st-row="rank" let-item>
+      <span *ngIf="item.level_id != 0">{{item.level_text}}</span>
+      <span>{{item.rank_text}}</span>
+    </ng-template>
+    <!-- 创建人 -->
+    <ng-template st-row="creator" let-item>
+      <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+    </ng-template>
+    <!-- 省市区县 -->
+    <ng-template st-row="region" let-item>
+      <span *ngIf="item.province">{{item?.province.name}}/</span>
+      <span *ngIf="item.city">{{item?.city.name}}/</span>
+      <span *ngIf="item.district">{{item?.district.name}}</span>
+    </ng-template>
+    <!-- 医院名称 -->
+    <ng-template st-row="hospital_name" let-item>
+      <ellipsis length="16" tooltip>{{item?.hospital_name }}</ellipsis>
+    </ng-template>
+  </st>
+  </nz-card>
+</div>

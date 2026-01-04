@@ -1,0 +1,50 @@
+<!-- 模态框标题 -->
+<ng-template #headerTpl>
+  <span class="drag" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>{{placeholder}}</span>
+</ng-template>
+<div class="mock-input-wrapper" [ngClass]="disabled ? 'disabled' : ''" *ngIf="type === 'input'">
+  <div [class]="mockInputObjCss" [title]="inputValue" (click)="select()">
+    {{inputValue ? inputValue : placeholder}}
+  </div>
+  <input type="hidden" [ngModel]="inputValue" nz-input [placeholder]="placeholder">
+  <i class="clear-icon" (click)="clear()" nz-icon nzType="close-circle" nzTheme="fill"></i>
+  <i class="search-icon" nz-icon nzType="search"></i>
+</div>
+<a *ngIf="type === 'button'" [ngClass]="disabled ? 'disabled' : ''" nz-button nzType="default" (click)="select()"><i
+    nz-icon nzType="select" nzTheme="outline"></i>{{placeholder}}</a>
+<!-- 显示table -->
+<div class="show-table" *ngIf="items?.length && showTable && inputValue">
+  <!-- 如果超过6条就收起 -->
+  <div class="develop" *ngIf="items?.length > 6">
+    <span class="pr-xs">数据过多已默认隐藏, 共有{{items?.length}}条数据</span>
+    <a (click)="develop()">{{isdevelop ? '展开' : '收起'}}</a>
+  </div>
+  <nz-table [ngClass]="!isdevelop || items?.length < 6 ? 'develop_visible' : 'develop_hide'" nzBordered
+    [nzSize]="tableConfig?.size" [nzData]="items" [nzPageSize]="items?.length" [nzHideOnSinglePage]='true'>
+    <thead>
+      <tr>
+        <th *ngFor="let column of showTable">{{column.title}}</th>
+        <th *ngIf="!disabled" nzWidth="100px">操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr [ngClass]="i%2 ? 'even' : ''" *ngFor="let item of items let i = index">
+        <td *ngFor="let col of showTable">
+          {{deepGet(item, col.index)}}
+        </td>
+        <td *ngIf="!disabled">
+          <span class="remove" (click)="remove(item)">删除</span>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<!-- 显示tags -->
+<div class="show-tags" *ngIf="items.length && showTags">
+  <ul>
+    <li *ngFor="let item of items">
+      <span *ngFor="let col of showTags">{{deepGet(item, col.index)}}</span>
+      <i *ngIf="!disabled" class="remove" (click)="remove(item)" nz-icon nzType="close" theme="outline"></i>
+    </li>
+  </ul>
+</div>

@@ -1,0 +1,162 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">折扣选择</div>
+</div>
+<!-- 标签 -->
+<nz-tabset>
+  <nz-tab *ngFor="let tab of tabs" [nzTitle]="tabTitle" (nzSelect)="searchReset(tab)">
+    <div class="flex mb20">
+      <input class="w160" nz-input placeholder="请输入关键字搜索" [(ngModel)]="params.keyword" />
+      <div class="ml-sm" *ngIf="tab != 'retreat'">
+        折扣类型：
+        <nz-select [(ngModel)]="params.type" [nzAllowClear]="true" [nzDropdownMatchSelectWidth]="false" class="w160"
+          nzPlaceHolder="请选择">
+          <nz-option [nzValue]="item.value" [nzLabel]="item.label"
+            *ngFor="let item of tab == 'sale' ? saleDiscountType : ticketDiscountType"></nz-option>
+        </nz-select>
+      </div>
+      <div class="ml-sm" *ngIf="tab == 'sale'">
+        是否计业绩：
+        <nz-select [(ngModel)]="params.is_performance" [nzAllowClear]="true" [nzDropdownMatchSelectWidth]="false"
+          class="w100" nzPlaceHolder="请选择">
+          <nz-option [nzValue]="1" [nzLabel]="'是'">是</nz-option>
+          <nz-option [nzValue]="0" [nzLabel]="'否'">否</nz-option>
+        </nz-select>
+      </div>
+      <button class="ml-sm" nz-button nzType="primary" (click)="searchFrom(tab)">搜索</button>
+      <button class="ml-sm" nz-button nzType="default" (click)="searchReset(tab)">重置</button>
+    </div>
+    <div style="height: 400px; overflow: auto;" *ngIf="tab == 'sale'">
+      <st size="small" [loading]="loading" [bordered]="true" [data]="saleDiscountData" [columns]="sale_columns"
+        [body]="bodyTpl" (change)="saleChange($event)">
+        <!-- 业务员 -->
+        <ng-template st-row="operator" let-item>
+          <span class="gray-400 mr-sm">{{item.operator_id}}</span>
+          <span>{{item.operator?.name}}</span>
+        </ng-template>
+        <!-- 状态 -->
+        <ng-template st-row="status" let-item>
+          <nz-tag [nzColor]="item.status==1 ? 'green' : 'red'">{{item.status_name}}</nz-tag>
+        </ng-template>
+        <!-- 是否计入业绩 -->
+        <ng-template st-row="is_performance" let-item>
+          <span>{{item.is_performance==1 ? '是' : '否'}}</span>
+        </ng-template>
+        <!-- 合计 -->
+        <ng-template #bodyTpl let-s>
+          <tr class="sum">
+            <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of sale_columns; let i=index">
+              <span *ngIf="i==0">
+                合计
+              </span>
+              <span *ngIf="c.statistical">
+                {{s[c.key]?.text | formatCash}}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+      </st>
+    </div>
+    <div style="height: 400px; overflow: auto;" *ngIf="tab == 'ticket'">
+      <st size="small" [loading]="loading" [bordered]="true" [data]="hospitalReservationData"
+        [columns]="hospital_columns" [body]="bodyTpl" (change)="hospitalChange($event)">
+        <!-- 部门 -->
+        <ng-template st-row="dept" let-item>
+          <div class="tooltip-wrap">
+            <span class="gray-400 pr-xs">{{item?.dept?.id}}</span>
+            <span>{{item?.dept?.name}}</span>
+          </div>
+        </ng-template>
+        <!-- 推广人 -->
+        <ng-template st-row="promoter" let-item>
+          <span class="gray-400 pr-xs">{{item?.promoter?.id}}</span>
+          <span>{{item?.promoter?.name}}</span>
+        </ng-template>
+        <!-- 配送公司 -->
+        <ng-template st-row="company" let-item>
+          <span class="gray-400 pr-xs">{{item?.company?.id}}</span>
+          <span>{{item?.company?.name}}</span>
+        </ng-template>
+        <!-- 货品 -->
+        <ng-template st-row="goods" let-item>
+          <span class="gray-400 pr-xs">{{item?.goods?.id}}</span>
+          <span>{{item?.goods?.name}}</span>
+        </ng-template>
+        <!-- 医院 | 药店 -->
+        <ng-template st-row="terminal" let-item>
+          <div class="terminals_item">
+            <span class="mr-sm title">{{item?.terminal?.type_name}}</span>
+            <div>
+              <span class="gray-400 pr-xs">{{item?.terminal?.id}}</span>
+              <span>{{item?.terminal?.name}}</span>
+            </div>
+          </div>
+        </ng-template>
+        <!-- 是否计业绩 -->
+        <ng-template st-row="is_performance" let-item>
+          <span>{{item?.is_performance===1 ? '是' : '否'}}</span>
+        </ng-template>
+        <!-- 合计 -->
+        <ng-template #bodyTpl let-s>
+          <tr class="sum">
+            <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null"
+              *ngFor="let c of hospital_columns; let i=index">
+              <span *ngIf="i==0">
+                合计
+              </span>
+              <span *ngIf="c.statistical">
+                {{s[c.key]?.text | formatCash}}
+              </span>
+            </td>
+          </tr>
+        </ng-template>
+      </st>
+    </div>
+    <div style="height: 400px; overflow: auto;" *ngIf="tab == 'retreat'">
+      <st size="small" [loading]="loading" [bordered]="true" [data]="hospitalReservationDataNew"
+        [columns]="hospital_columns_new" (change)="hospitalChangeNew($event)">
+        <!-- 所属公司 -->
+        <ng-template st-row="sys_company" let-item>
+          <span class="gray-400 pr-xs">{{item?.sys_company?.id}}</span>
+          <span>{{item?.sys_company?.name}}</span>
+        </ng-template>
+        <!-- 配送公司 -->
+        <ng-template st-row="company" let-item>
+          <span class="gray-400 pr-xs">{{item?.company?.id}}</span>
+          <span>{{item?.company?.name}}</span>
+        </ng-template>
+        <!-- 货品 -->
+        <ng-template st-row="goods" let-item>
+          <span class="gray-400 pr-xs">{{item?.goods?.id}}</span>
+          <span>{{item?.goods?.name}}</span>
+        </ng-template>
+      </st>
+    </div>
+    <ng-template #tabTitle>
+      {{ getTab(tab) }}
+      <span *ngIf="tab == 'sale'">({{ saleDiscountCount }})</span>
+      <span *ngIf="tab == 'ticket'">({{ hospitalReservationCount }})</span>
+      <span *ngIf="tab == 'retreat'">({{ retreatCount }})</span>
+    </ng-template>
+  </nz-tab>
+</nz-tabset>
+<!-- 脚 -->
+<div class="modal-footer flex m-justify-content-between">
+  <div class="flex">
+    总折扣金额：<input class="mr-sm w100" disabled type="number" placeholder="请填写" nz-input [(ngModel)]="total_discount" />
+    立即折扣：<input class="mr-sm w100" type="number" clearable placeholder="请填写" nz-input [(ngModel)]="immediate_discount"
+      (blur)="calculateTotalDiscount()" />
+    已有折扣金额：<input class="mr-sm w100" type="number" disabled clearable nz-input [(ngModel)]="record.discount_total" />
+    折扣明细金额：<input class="mr-sm w100" type="number" clearable placeholder="请填写" nz-input
+      [(ngModel)]="sale_discount_total" (blur)="changeSaleDiscountTotal()" />
+    <span class="red mr-sm">已选{{getBalance() | formatCash}}</span>
+    <i class="p-sm" nz-icon nzType="exclamation-circle" nzTheme="outline"></i>未选择折扣行时，系统根据录入的折扣金额自动选择折扣
+  </div>
+  <div>
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button nz-button type="submit" [disabled]="!isChecked()" [nzLoading]="loadingBtn" nzType="primary"
+      (click)="submit()">
+      保存
+    </button>
+  </div>
+</div>

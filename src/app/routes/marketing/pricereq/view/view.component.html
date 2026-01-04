@@ -1,0 +1,141 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <fs-check-signet [status]="i?.check_result"></fs-check-signet>
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+            <a class="pl-xs" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+              [nzPopoverContent]="attachContent">
+              [<i nz-icon nzType="paper-clip" theme="outline"></i>附件]
+              <ng-template #attachTitle>附件{{ i?.attach_files?.length }}个</ng-template>
+              <ng-template #attachContent>
+                <div class="attachment" *ngIf="i.attach_files">
+                  <span class="d-block" *ngFor="let item of i.attach_files; index as idx">
+                    <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                      [file-name]="item?.file_name">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                    <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(i.attach_files, idx, item)">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                  </span>
+                </div>
+              </ng-template>
+            </a>
+            <span nz-tooltip *ngIf="i._auth?.edit" nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="上传" (click)="basicUpload($event)" class="basic-edit">
+              <i nz-icon nzType="upload" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 客户 -->
+            <ng-template sv-row="customer" let-item>
+              <span>{{item?.customer?.name}}</span>
+              <span class="ml-sm">{{item?.customer?.province_name}}{{item?.customer?.city_name}}</span>
+            </ng-template>
+            <!-- js价 -->
+            <ng-template sv-row="deal_price" let-item>
+              <b class="red pr-sm">{{item.deal_price}}</b>
+              <i *ngIf="transformFloat(item.deal_price) < transformFloat(getHistoryMin)" class="red pr-xs" nz-tooltip
+                nzTooltipTitle="历史最低价" nz-icon nzType="arrow-down" nzTheme="outline"></i>
+              <i class="gray-400" nz-tooltip [nzTooltipTitle]="historyDealPriceTitle" nz-icon nzType="history"
+                nzTheme="outline"></i>
+            </ng-template>
+            <!-- #js价模板 -->
+            <ng-template #historyDealPriceTitle>
+              <div>历史最高价：{{getHistoryMax}}</div>
+              <div>历史最低价：{{getHistoryMin}}</div>
+            </ng-template>
+            <!-- 基础价 -->
+            <ng-template sv-row="base_price" let-item>
+              <b class="blue">{{item.base_price}}</b>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+        <sv-container *ngIf="i?.price_type==1">
+          <nz-divider></nz-divider>
+          <sv-title>
+            <b>调价说明</b>
+          </sv-title>
+          <fs-sv [columns]="memoColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--历史记录-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+        <nz-tab nzTitle="历史记录">
+          <st #st [data]="history" [columns]="historyColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <!-- 价格类型 -->
+            <ng-template st-row="price_type" let-item>
+              {{item.price_type_name}} <span class="gray-400 pl-xs"
+                *ngIf="item.price_expire">({{item.price_expire}})</span>
+            </ng-template>
+            <!-- 说明 -->
+            <ng-template st-row="memo" let-item>
+              <ellipsis *ngIf="item.memo" tooltip length="14">{{item.memo}}</ellipsis>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction></ng-template>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i> 已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--客户-->
+      <div class="customer">
+        <sv-container [col]="1">
+          <sv-title><b>客户</b></sv-title>
+          <fs-sv [columns]="customerColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

@@ -1,0 +1,54 @@
+<div class="fun-group pl-md mt-sm">
+  <fs-input-search [isAdvancedSearch]="false" class="d-inline-block" [debounce]="ISConfig.debounce"
+    [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+    (onInput)="inputSearch($event)"></fs-input-search>
+  <button nz-button nzType="primary" (click)="adjustDepartment()" [disabled]="selectedRows.length == 0"
+    class="ml-sm">调整部门</button>
+  <span class="point">
+    已选择
+    <strong class="text-primary">{{selectedRows.length}}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+</div>
+<!-- 表格 -->
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 部门 -->
+  <ng-template st-row="dept" let-item>
+    <span class="gray-400 mr-sm">{{item?.dept?.id}}</span>
+    <span>{{item?.dept?.name}}</span>
+  </ng-template>
+  <!-- 商业名称 -->
+  <ng-template st-row="delivery_company" let-item>
+    <span class="gray-400 mr-sm">{{item?.delivery_company?.id}}</span>
+    <span>{{item?.delivery_company?.name}}</span>
+  </ng-template>
+  <!-- 货品名称 -->
+  <ng-template st-row="goods" let-item>
+    <span class="gray-400 mr-sm">{{item?.goods?.id}}</span>
+    <span>{{item?.goods?.name}}</span>
+  </ng-template>
+  <!-- 终端 -->
+  <ng-template st-row="terminal" let-item>
+    <span class="gray-400 mr-sm">{{item.terminal.id}}</span>
+    <span>{{item?.terminal?.name}}</span>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

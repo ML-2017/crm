@@ -1,0 +1,101 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="record.id; else add">编辑 {{ record.id }} 信息</span>
+    <ng-template #add>新增细单</ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<nz-tabset [nzAnimated]="false" [nzSelectedIndex]="selectedIndex">
+  <nz-tab [nzTitle]="dhTabTitle" [nzDisabled]="!(main.dk_type==1)">
+    <ng-template #dhTabTitle>
+      电汇({{dhInstance?.instance?.data?.length}})
+      <span *ngIf="dhInstance?.instance?.selectedRows?.length">
+        (已选{{dhInstance?.instance?.selectedRows?.length}}项)
+      </span>
+      <a *ngIf="dhInstance?.instance?.selectedRows?.length" nz-dropdown [nzDropdownMenu]="dhmenu">
+        <i nz-icon nzType="down"></i>
+      </a>
+      <nz-dropdown-menu #dhmenu="nzDropdownMenu">
+        <ul nz-menu nzSelectable>
+          <li nz-menu-item *ngFor="let item of dhInstance?.instance?.selectedRows">
+            <span class="pr-sm">{{item.id}}</span>
+            <span class="pr-sm">{{item.cpersonname}}</span>
+            <span class="pr-sm">{{item.ccusabbname}}</span>
+            <i nz-icon nzType="close" nzTheme="outline" (click)="dhInstance?.instance?.removeCheckedItem(item)"></i>
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </ng-template>
+    <ng-template #dhContainer></ng-template>
+  </nz-tab>
+  <nz-tab [nzTitle]="cdTabTitle" [nzDisabled]="!(main.dk_type==2)">
+    <ng-template #cdTabTitle>
+      承兑({{cdInstance?.instance?.data?.length}})
+      <span *ngIf="cdInstance?.instance?.selectedRows?.length">
+        (已选{{cdInstance?.instance?.selectedRows?.length}}项)
+      </span>
+      <a *ngIf="cdInstance?.instance?.selectedRows?.length" nz-dropdown [nzDropdownMenu]="cdmenu">
+        <i nz-icon nzType="down"></i>
+      </a>
+      <nz-dropdown-menu #cdmenu="nzDropdownMenu">
+        <ul nz-menu nzSelectable>
+          <li nz-menu-item *ngFor="let item of cdInstance?.instance?.selectedRows">
+            <span class="pr-sm">{{item.id}}</span>
+            <span class="pr-sm">{{item.cpersonname}}</span>
+            <span class="pr-sm">{{item.cus_name}}</span>
+            <i nz-icon nzType="close" nzTheme="outline" (click)="cdInstance?.instance?.removeCheckedItem(item)"></i>
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </ng-template>
+    <ng-template #cdContainer></ng-template>
+  </nz-tab>
+  <nz-tab [nzTitle]="qcTabTitle">
+    <ng-template #qcTabTitle>
+      期初({{qcInstance?.instance?.data?.length}})
+      <span *ngIf="qcInstance?.instance?.selectedRows?.length">
+        (已选{{qcInstance?.instance?.selectedRows?.length}}项)
+      </span>
+      <a *ngIf="qcInstance?.instance?.selectedRows?.length" nz-dropdown [nzDropdownMenu]="qcmenu">
+        <i nz-icon nzType="down"></i>
+      </a>
+      <nz-dropdown-menu #qcmenu="nzDropdownMenu">
+        <ul nz-menu nzSelectable>
+          <li nz-menu-item *ngFor="let item of qcInstance?.instance?.selectedRows">
+            <span class="pr-sm">{{item.id}}</span>
+            <span class="pr-sm">{{item.cpersonname}}</span>
+            <span class="pr-sm">{{item.ccusname}}</span>
+            <i nz-icon nzType="close" nzTheme="outline" (click)="qcInstance?.instance?.removeCheckedItem(item)"></i>
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </ng-template>
+    <ng-template #qcContainer></ng-template>
+  </nz-tab>
+  <nz-tab [nzTitle]="zkTabTitle">
+    <ng-template #zkTabTitle>
+      转款({{zkInstance?.instance?.data?.length}})
+      <span *ngIf="zkInstance?.instance?.selectedRows?.length">
+        (已选{{zkInstance?.instance?.selectedRows?.length}}项)
+      </span>
+      <a *ngIf="zkInstance?.instance?.selectedRows?.length" nz-dropdown [nzDropdownMenu]="dhmenu">
+        <i nz-icon nzType="down"></i>
+      </a>
+      <nz-dropdown-menu #dhmenu="nzDropdownMenu">
+        <ul nz-menu nzSelectable>
+          <li nz-menu-item *ngFor="let item of zkInstance?.instance?.selectedRows">
+            <span class="pr-sm">{{item.id}}</span>
+            <span class="pr-sm">{{item.cpersonname}}</span>
+            <span class="pr-sm">{{item.ccusabbname}}</span>
+            <i nz-icon nzType="close" nzTheme="outline" (click)="zkInstance?.instance?.removeCheckedItem(item)"></i>
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </ng-template>
+    <ng-template #zkContainer></ng-template>
+  </nz-tab>
+</nz-tabset>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button nzType="primary" [disabled]="validateFormValid" [nzLoading]="_transfersService?.http?.loading" (click)="submitForm()">提交</button>
+</div>

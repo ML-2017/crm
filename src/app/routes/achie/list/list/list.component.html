@@ -1,0 +1,153 @@
+<div class="list-wrap page">
+  <div class="left">
+    <nz-tree [nzData]="depts" nzBlockNode nzExpandAll [nzTreeTemplate]="TreeTpl">
+      <ng-template #TreeTpl let-node let-origin="origin">
+        <span class="ant-tree-node-content-wrapper" [ngClass]="{ 'ant-tree-node-selected': node.key == dept_id }"
+          (click)="changeDept(node)">{{node.title}}</span>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <div class="right">
+    <nz-card [ngClass]="{'pt-md': !isTop}" [nzBordered]="isCardBordered">
+      <div class="fun-group">
+        <button *ngIf="isTop" acl [acl-ability]="'index_release.edit'" nz-button class="ml-sm" nzType="primary"
+          (click)="add()">
+          制定年度指标
+        </button>
+        <nz-select style="width: 100px;" class="ml-sm" [(ngModel)]="year" (ngModelChange)="yearChange()">
+          <nz-option *ngFor="let option of yearOptions" [nzLabel]="option.label" [nzValue]="option.value"></nz-option>
+        </nz-select>
+      </div>
+      <!--table-->
+      <div class="pb-lg">
+        <nz-table #table #st nzBordered [nzShowPagination]="false" nzSize="small"
+          [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="tableData" [nzLoading]="isLoading">
+          <thead>
+            <tr>
+              <th [nzLeft]="col.left" [nzRight]="col.right" *ngFor="let col of columns">
+                {{ col.title }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of table.data; let i = index">
+              <ng-container *ngFor="let col of columns">
+                <!-- 合并单元格子 -->
+                <td [nzLeft]="col.left" [nzRight]="col.right" [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                  [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                  <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                  <span *ngIf="col?.render == 'type'">
+                    <span *ngIf="item.type == 1">目标-金额（万元）</span>
+                    <span *ngIf="item.type == 2">目标-分数（万分）</span>
+                    <span *ngIf="item.type == 3">基数-金额（万元）</span>
+                    <span *ngIf="item.type == 4">基数-分数（万分）</span>
+                  </span>
+                  <span *ngIf="col?.render == 'year_target'">
+                    <b>{{ deepGet(item, col.index) }}</b>
+                  </span>
+                  <span *ngIf="col?.render == 'options'">
+                    <button acl [acl-ability]="'index_release.confirm'" *ngIf="item.status == 0" nz-button
+                      nzType="danger" [nzSize]="'small'" (click)="sure(item.id,i)">{{item.status==1?'已':''}}确认</button>
+                    <button acl [acl-ability]="'index_release.release'" *ngIf="item.status == 1" nz-button
+                      nzType="primary" [nzSize]="'small'" (click)="release(item)">下达</button>
+                  </span>
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </nz-table>
+      </div>
+      <!-- 下级table -->
+      <div *ngIf="tableData?.length">
+        <h4>
+          已下达指标 <nz-tag [nzColor]="'green'">{{count.score}}万分</nz-tag>，<nz-tag
+            [nzColor]="'green'">{{count.money}}万元</nz-tag>。
+          剩余 <nz-tag [nzColor]="'magenta'">{{count.diff_score}}万分</nz-tag>，<nz-tag
+            [nzColor]="'magenta'">{{count.diff_money}}万元</nz-tag>未下达：
+        </h4>
+        <nz-tabset [(nzSelectedIndex)]="activeIndex" (nzSelectChange)="tabSelectChange($event)">
+          <nz-tab nzTitle="部门">
+            <nz-table #subTable #st nzBordered nzShowPagination nzShowSizeChanger nzSize="small"
+              [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="subTableData" [nzLoading]="isLoading"
+              [(nzPageIndex)]="pi" [(nzPageSize)]="ps" [nzShowQuickJumper]="true">
+              <thead>
+                <tr>
+                  <th [nzLeft]="col.left" [nzRight]="col.right" *ngFor="let col of subColumns">
+                    {{ col.title }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of subTable.data; let i = index">
+                  <ng-container *ngFor="let col of subColumns">
+                    <!-- 合并单元格子 -->
+                    <td [nzLeft]="col.left" [nzRight]="col.right" [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                      [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                      <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                      <span *ngIf="col?.render == 'type'">
+                        <span *ngIf="item.type == 1">目标-金额（万元）</span>
+                        <span *ngIf="item.type == 2">目标-分数（万分）</span>
+                        <span *ngIf="item.type == 3">基数-金额（万元）</span>
+                        <span *ngIf="item.type == 4">基数-分数（万分）</span>
+                      </span>
+                      <span *ngIf="col?.render == 'year_target'">
+                        <b>{{ deepGet(item, col.index) }}</b>
+                      </span>
+                      <span *ngIf="col?.render == 'options'">
+                        <button acl [acl-ability]="'index_release.confirm'" *ngIf="item.status == 0" nz-button
+                          nzType="danger" [nzSize]="'small'"
+                          (click)="sure(item.id,i)">{{item.status==1?'已':''}}确认</button>
+                        <button acl [acl-ability]="'index_release.release'" *ngIf="item.status == 1" nz-button
+                          nzType="primary" [nzSize]="'small'" (click)="release()">下达</button>
+                      </span>
+                    </td>
+                  </ng-container>
+                </tr>
+              </tbody>
+            </nz-table>
+          </nz-tab>
+          <nz-tab nzTitle="人员">
+            <nz-table #subUserTable #st nzBordered nzShowPagination nzShowSizeChanger nzSize="small"
+              [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="subUserTableData" [nzLoading]="isLoading"
+              [(nzPageIndex)]="piUser" [(nzPageSize)]="psUser" [nzShowQuickJumper]="true">
+              <thead>
+                <tr>
+                  <th [nzLeft]="col.left" [nzRight]="col.right" *ngFor="let col of subUserColumns">
+                    {{ col.title }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of subUserTable.data; let i = index">
+                  <ng-container *ngFor="let col of subUserColumns">
+                    <!-- 合并单元格子 -->
+                    <td [nzLeft]="col.left" [nzRight]="col.right" [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                      [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                      <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                      <span *ngIf="col?.render == 'type'">
+                        <span *ngIf="item.type == 1">目标-金额（万元）</span>
+                        <span *ngIf="item.type == 2">目标-分数（万分）</span>
+                        <span *ngIf="item.type == 3">基数-金额（万元）</span>
+                        <span *ngIf="item.type == 4">基数-分数（万分）</span>
+                      </span>
+                      <span *ngIf="col?.render == 'year_target'">
+                        <b>{{ deepGet(item, col.index) }}</b>
+                      </span>
+                      <span *ngIf="col?.render == 'options'">
+                        <button acl [acl-ability]="'index_release.confirm'" *ngIf="item.status == 0" nz-button
+                          nzType="danger" [nzSize]="'small'"
+                          (click)="sure(item.id,i)">{{item.status==1?'已':''}}确认</button>
+                        <button acl [acl-ability]="'index_release.release'" *ngIf="item.status == 1" nz-button
+                          nzType="primary" [nzSize]="'small'" (click)="release()">下达</button>
+                      </span>
+                    </td>
+                  </ng-container>
+                </tr>
+              </tbody>
+            </nz-table>
+          </nz-tab>
+        </nz-tabset>
+      </div>
+    </nz-card>
+  </div>
+</div>

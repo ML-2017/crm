@@ -1,0 +1,80 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'account_book_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <span class="ml-sm">月份搜索:</span>
+      <nz-month-picker style="width: 100px;" [nzDisabledDate]="startDisabledDate" class="ml-sm"
+        [(ngModel)]="business_date_start" [nzAllowClear]="false" (ngModelChange)="onChangeMonth()"
+        nzPlaceHolder="月份搜索"></nz-month-picker>
+      <span> -</span>
+      <nz-month-picker style="width: 100px;" [nzDisabledDate]="endDisabledDate" class="ml-sm"
+        [(ngModel)]="business_date_end" [nzAllowClear]="false" (ngModelChange)="onChangeMonth()"
+        nzPlaceHolder="月份搜索"></nz-month-picker>
+      <button nz-button class="ml-sm" (click)="resetMonth()">重置月份</button>
+      <span acl [acl-ability]="'comp.psi.edit'" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm">删除</button>
+      </span>
+      <fs-async-export acl [acl-ability]="'comp.purchase.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <button acl [acl-ability]="'comp.purchase.export'" nz-button class="ml-sm" nzType="primary"
+        (click)="import()">批量导入初始库存</button>
+      <button acl [acl-ability]="'comp.psi.batchCalculate'" nz-button class="ml-sm" nzType="primary"
+        (click)="recount()">重新计算商业进销存</button>
+      <span class="ml-sm" nz-icon nzType="question-circle" nzTheme="outline" nz-tooltip
+        nzTooltipTitle="报表每晚自动统计，最新统计时间： {{st?._oldData?.last_updated_at}}"></span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 商业负责人 -->
+      <ng-template st-row="person_name" let-item>
+        <span class="gray-400 mr-sm">{{item?.delivery_company_manager?.person_id}}</span>
+        <span>{{item?.delivery_company_manager?.person_name}}</span>
+      </ng-template>
+      <!-- 商业公司 -->
+      <ng-template st-row="delivery_company" let-item>
+        <span class="gray-400 mr-sm">{{item?.delivery_company_id}}</span>
+        <span>{{item?.delivery_company_name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 mr-sm">{{item?.goods_id}}</span>
+        <span>{{item?.goods_name}}</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept_business" let-item>
+        <div *ngIf="item?.delivery_company_manager?.dept_business.length>0">
+          <div *ngFor="let data of item.delivery_company_manager.dept_business">
+            <span class="gray-400 mr-sm">{{data?.id}}</span>
+            <span>{{data?.name}}</span>
+          </div>
+        </div>
+      </ng-template>
+      <!-- 库存风险提示 -->
+      <ng-template st-row="warning_type_tips" let-item>
+        <nz-tag *ngIf="item.warning_type==1" [nzColor]="'volcano'">{{item.warning_type_tips}}</nz-tag>
+        <nz-tag *ngIf="item.warning_type==2" [nzColor]="'red'">{{item.warning_type_tips}}</nz-tag>
+        <nz-tag *ngIf="item.warning_type==3" [nzColor]="'purple'">{{item.warning_type_tips}}</nz-tag>
+        <nz-tag *ngIf="item.warning_type==4" [nzColor]="'green'">{{item.warning_type_tips}}</nz-tag>
+        <nz-tag *ngIf="item.warning_type==5" [nzColor]="'magenta'">{{item.warning_type_tips}}</nz-tag>
+        <nz-tag *ngIf="item.warning_type==6" [nzColor]="'orange'">{{item.warning_type_tips}}</nz-tag>
+      </ng-template>
+      <!-- 库存差异分析 -->
+      <ng-template st-row="inventory_diff_memo" let-item>
+        <ellipsis length="30" tooltip>{{ item?.inventory_diff_memo }}</ellipsis>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

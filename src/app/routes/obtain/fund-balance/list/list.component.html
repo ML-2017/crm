@@ -1,0 +1,89 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <button nz-button nzType="default"
+        (click)="advancedSearch(searchSchema, 'zjyeb_search', advancedQueryCom, {}, searchCallback)">高级查询</button>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="UF报表-资金余额表"
+        [http-url]="exportUrl">导出</button>
+    </div>
+    <!--table-->
+    <nz-table #st nzBordered nzShowPagination nzShowSizeChanger nzSize="small" [nzWidthConfig]="['80px','80px','200px']"
+      [nzData]="data" [nzLoading]="loading" [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize"
+      [nzShowQuickJumper]="true" [nzShowSizeChanger]="true">
+      <thead>
+        <tr>
+          <th rowspan="2">所属公司</th>
+          <th rowspan="2">业务员</th>
+          <th rowspan="2">配送公司</th>
+          <th colspan="4">应收余额</th>
+          <th colspan="8">信用余额</th>
+          <th colspan="6">保证金</th>
+        </tr>
+        <tr>
+          <th>期初</th>
+          <th>借方</th>
+          <th>贷方</th>
+          <th>余额</th>
+          <th>现款订单占用</th>
+          <th>借支订单占用</th>
+          <th>发货占用</th>
+          <th>预计借支</th>
+          <th>转退款待出</th>
+          <th>转退款待入</th>
+          <th>未核销借支</th>
+          <th>信用余额</th>
+          <th>期初</th>
+          <th>借方</th>
+          <th>贷方</th>
+          <th>转退款待出</th>
+          <th>转退款待入</th>
+          <th>期末</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of st.data">
+          <td *ngFor="let col of tableColumn" [class]="col.showPoint?'blue point':''" (click)="openDetail(item,col)">{{deepGet(item, col.index)}}</td>
+        </tr>
+        <tr style="font-weight: bold;">
+          <td colspan="3">合计</td>
+          <td>{{ sums?.qc }}</td>
+          <td>{{ sums?.jf }}</td>
+          <td>{{ sums?.df }}</td>
+          <td>{{ sums?.ysye }}</td>
+          <td>{{ sums?.order_occupancy_of_cash }}</td>
+          <td>{{ sums?.order_occupancy_of_borrow }}</td>
+          <td>{{ sums?.lockmny }}</td>
+          <td>{{ sums?.expected_borrowing_sum }}</td>
+          <td>{{ sums?.trans_amount_wait_out }}</td>
+          <td>{{ sums?.trans_amount_wait_in }}</td>
+          <td>{{ sums?.borrow_apportion }}</td>
+          <td>{{ sums?.credit_balance }}</td>
+          <td>{{ sums?.bzjqc }}</td>
+          <td>{{ sums?.bzjjf }}</td>
+          <td>{{ sums?.bzjdf }}</td>
+          <td>{{ sums?.trans_bond_wait_out }}</td>
+          <td>{{ sums?.trans_bond_wait_in }}</td>
+          <td>{{ sums?.bzjye }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <p class="title">计算公式：</p>
+    <div class="formula">
+      <div class="flex">
+        <span>● 应收余额 = 期初 + 贷方 - 借方</span>
+        <span>● 可用余额 = 信用余额 + 未核销借支</span>
+      </div>
+      <div class="flex">
+        <span>● 信用余额 = 应收余额 - 现款订单占用 - 发货占用 - 转退款待出 + 预计借支</span>
+        <span>● 保证金余额 = 保证金期初+保证金贷方-保证金借方-转退款待出</span>
+      </div>
+    </div>
+  </nz-card>
+</div>

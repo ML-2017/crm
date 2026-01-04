@@ -1,0 +1,64 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>生成数据</span>
+  </div>
+</div>
+<form class="set-divider-color" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item class="mb-xs">
+    <nz-form-label [nzSpan]="2" nzRequired>月份</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-month-picker formControlName="plan_at" nzPlaceHolder="请选择" [nzDisabledDate]="disabledDate"></nz-month-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <div class="mt-sm pl-sm">
+    <nz-tree [nzData]="nodes" nzCheckable nzMultiple nzExpandAll [nzTreeTemplate]="treeTemplateRef" 
+      [nzShowExpand]="false" [nzCheckedKeys]="validateForm.value.types||[]" (nzCheckBoxChange)="treeCheckChange($event)">
+      <ng-template #treeTemplateRef let-node>
+        <span *ngIf="node.isLeaf">{{node.title}}</span>
+        <b *ngIf="!node.isLeaf">{{node.title}}</b>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <!-- <div class="pl-sm">
+    <nz-form-item>
+      <nz-form-label>表1 未结算金额</nz-form-label>
+      <nz-form-control>
+        <nz-checkbox-wrapper (nzOnChange)="log($event)">
+          <label nz-checkbox nzValue="1">发货单回款结算表</label>
+          <label nz-checkbox nzValue="2">JS明细表</label>
+          <label nz-checkbox nzValue="3">剩余尾款</label>
+          <label nz-checkbox nzValue="4">票折金额</label>
+        </nz-checkbox-wrapper>
+        <button nz-button nzType="primary" [disabled]="disabled">生成该表数据</button>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label>表2 入职应付工资金额</nz-form-label>
+      <nz-form-control>
+        <button nz-button nzType="primary">生成该表数据</button>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label>表3 待计提推广费</nz-form-label>
+      <nz-form-control>
+        <button nz-button nzType="primary">生成该表数据</button>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label>表4 已审未付款金额</nz-form-label>
+      <nz-form-control>
+        <nz-checkbox-wrapper (nzOnChange)="log($event)">
+          <label nz-checkbox nzValue="1">付款明细</label>
+          <label nz-checkbox nzValue="2">付款汇总</label>
+        </nz-checkbox-wrapper>
+        <button nz-button nzType="primary" [disabled]="disabled">生成该表数据</button>
+      </nz-form-control>
+    </nz-form-item>
+  </div> -->
+  <nz-form-item class="submit-button">
+    <nz-form-control>
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid">提交</button>
+      <button nz-button (click)="resetForm($event)">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

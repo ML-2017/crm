@@ -1,0 +1,284 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 备案表 #{{ record?.id }}
+    <i *ngIf="i && i.status == 0" class="mr-xs font-24" nz-icon nzIconfont="icon-feibiao"></i>
+    <a *ngIf="i?.version_from?.id" [routerLink]="['/marketing/salerecord', i?.version_from?.id]">> #{{
+      i?.version_from?.id }}</a>
+    <a *ngIf="i?.version_next?.id" [routerLink]="['/marketing/salerecord', i?.version_next?.id]">> #{{
+      i?.version_next?.id }}</a>
+  </div>
+</ng-template>
+<ng-template #extra>
+  <i *ngIf="i?.source" nz-tooltip nzTitle="查看变更项" (click)="viewChange()" class="point change"
+    [ngClass]="isChangeVisible ? 'selected' : ''" nz-icon nz-too nzIconfont="icon-duibi3"></i>
+</ng-template>
+<fs-view-container [extraContent]="extra" [title]="title" (prev)="prev()" (next)="next()" [loading]="!i"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="!isEmpty(i)">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <fs-check-signet [status]="i?.check_result"></fs-check-signet>
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+            <span nz-tooltip *ngIf="i._auth?.edit" nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 备案日期 -->
+            <ng-template sv-row="record_date" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.record_date"
+                [old]="deepGet(item._change, 'record_date')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 业务员 -->
+            <ng-template sv-row="customer" let-item>
+              <span class="pr-sm gray-400">{{
+                item.customer_id ? item.customer_id : ''
+                }}</span>
+              <span class="pr-sm">{{ item?.customer_name }}</span>
+            </ng-template>
+            <!-- 推广人重复PX -->
+            <ng-template sv-row="promoter" let-item>
+              <span class="pr-sm gray-400">{{ item?.promoter?.id }}</span>
+              <fs-change-tooltip *ngIf="item?.repeat_info?.have_repeat_name == 0" class="d-inline-block"
+                [visible]="isChangeVisible" [value]="item.promoter?.name"
+                [old]="deepGet(item._change, 'promoter.name')"></fs-change-tooltip>
+              <span class="red point" *ngIf="item?.repeat_info?.have_repeat_name == 1" nz-tooltip
+                [nzTooltipTitle]="repeatName" (click)="promoterDuplicateName(i)">{{ item.promoter?.name }}</span>
+              <ng-template #repeatName>
+                名重
+              </ng-template>
+              <!-- 判断号重和号码变更 -->
+              <span class="pl-sm red point" *ngIf="
+                  item?.promoter?.have_change_mobile == 1 ||
+                    item?.repeat_info?.have_repeat_mobile == 1;
+                  else elseTemp
+                " nz-tooltip [nzTooltipTitle]="repeatTitle" (click)="promoterMobileChange(i)">{{ item?.promoter_mobile
+                }}</span>
+              <ng-template #elseTemp>
+                <span class="pl-sm">{{ item?.promoter_mobile }}</span>
+              </ng-template>
+              <ng-template #repeatTitle>
+                <div *ngIf="
+                    item?.repeat_info?.have_repeat_mobile == 1;
+                    else otherTemp
+                  ">
+                  不同推广人，号码相同
+                </div>
+                <ng-template #otherTemp>
+                  <div>号码变更</div>
+                </ng-template>
+              </ng-template>
+              <span acl [acl-ability]="'salerecord.promoter.notice'" class="red ml-sm point"
+                *ngIf="i?.change_promoter_count > 0" (click)="promoterChange(i)">
+                [有变动 {{ i?.change_promoter_count }}]
+              </span>
+            </ng-template>
+            <!-- 老客户 -->
+            <ng-template sv-row="is_old" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.is_old_name" [old]="
+                  deepGet(item._change, 'is_old') === undefined
+                    ? undefined
+                    : item._change.is_old == 1
+                    ? '是'
+                    : '否'
+                "></fs-change-tooltip>
+            </ng-template>
+            <!-- 是否需流向 -->
+            <ng-template sv-row="need_flow" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.need_flow_name" [old]="
+                  deepGet(item._change, 'need_flow') === undefined
+                    ? undefined
+                    : item._change.need_flow == 1
+                    ? '是'
+                    : '否'
+                "></fs-change-tooltip>
+            </ng-template>
+            <!-- 客户类型 -->
+            <ng-template sv-row="customer_type_name" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.customer_type_name"
+                [old]="deepGet(item._change, 'customer_type_name')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 客户模式 -->
+            <ng-template sv-row="customer_pattern_name" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.customer_pattern_name"
+                [old]="deepGet(item._change, 'customer_pattern_name')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 销售级别 -->
+            <ng-template sv-row="sale_level_name" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.sale_level_name"
+                [old]="deepGet(item._change, 'sale_level_name')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 省份 -->
+            <ng-template sv-row="province" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.province?.name"
+                [old]="deepGet(item._change, 'city.province_name')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 市区 -->
+            <ng-template sv-row="city" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.city?.name"
+                [old]="deepGet(item._change, 'city.name')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 备注 -->
+            <ng-template sv-row="memo" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item.memo"
+                [old]="deepGet(item._change, 'memo')"></fs-change-tooltip>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--标签-->
+      <nz-tabset [nzTabBarExtraContent]="extraTemplate" [(nzSelectedIndex)]="tabsIndex">
+        <ng-template #extraTemplate>
+          <!-- 新增细单 -->
+          <button *ngIf="tabsIndex == 0" [disabled]="!i?._auth?.edit" (click)="addDetail()" nzSize="small" nz-button
+            nzType="default">
+            新增细单
+          </button>
+          <!-- 绑定合伙人 -->
+          <button
+            *ngIf="tabsIndex == 0"
+            [disabled]="
+              !detail?.instance?.indeterminate &&
+              !detail?.instance?.allTerminalSelected
+            "
+            (click)="bindingPartner()"
+            nzSize="small"
+            nz-button
+            nzType="default"
+          >
+            绑定合伙人
+          </button>
+          <!-- 批量修改协议 -->
+          <button *ngIf="tabsIndex == 0" acl [acl-ability]="'salerecorddtl.code'" class="mr-sm"
+            [disabled]="!detail?.instance?.selectedRows.length" nzSize="small" nz-button nzType="default"
+            (click)="editAgreement()">
+            批量修改协议
+          </button>
+          <!-- 合并细单 -->
+          <span *ngIf="tabsIndex == 0" class="mr-sm" nz-popconfirm nzTitle="确认合并选中项吗?" (nzOnConfirm)="mergeDtl()">
+            <button [disabled]="!detail?.instance?.selectedRows.length" nzSize="small" nz-button nzType="default">
+              合并
+            </button>
+          </span>
+          <!-- 删除 -->
+          <span *ngIf="tabsIndex == 0" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="detail?.instance?.remove()">
+            <button [disabled]="!detail?.instance?.auth.delete" nzSize="small" nz-button nzType="danger">
+              删除
+            </button>
+          </span>
+          <!-- 收款人 -->
+          <button *ngIf="tabsIndex == 1" [disabled]="!i?._auth?.edit" (click)="addPayee()" nzSize="small" nz-button
+            nzType="default">
+            新增收款人
+          </button>
+        </ng-template>
+        <nz-tab nzTitle="备案表明细">
+          <ng-template #st></ng-template>
+        </nz-tab>
+        <nz-tab nzTitle="收款人">
+          <st #payee_st [ngClass]="isChangeVisible ? 'change_color' : ''" [data]="payee" [columns]="payeeColumns"
+            [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName"
+            [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page"
+            [noResult]="STConfig.noResult" [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay"
+            [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+            [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+            (change)="checkboxChange($event)">
+            <!-- 收款人名重复PX -->
+            <ng-template st-row="name" let-item>
+              <span *ngIf="!item.is_old" class="green-samll-block mr-sm"></span>
+              <fs-change-tooltip *ngIf="
+                  item.repeat_info.have_repeat_payee == 1 ||
+                    item.repeat_info.have_repeat_company == 1;
+                  else isRepeat
+                " (click)="checkRepetitionData(item)" class="d-inline-block red point" [visible]="isChangeVisible"
+                [value]="item?.name" [old]="deepGet(item._change, 'name')" nz-tooltip
+                [nzTooltipTitle]="repeatUser"></fs-change-tooltip>
+              <ng-template #isRepeat>
+                <fs-change-tooltip class="d-inline-block" [visible]="isChangeVisible" [value]="item?.name"
+                  [old]="deepGet(item._change, 'name')"></fs-change-tooltip>
+              </ng-template>
+              <!-- <fs-change-tooltip
+                *ngIf="
+                  (item.is_company == 0 &&
+                    item.repeat_info.have_repeat_payee == 0) ||
+                  (item.is_company == 1 &&
+                    item.repeat_info.have_repeat_company == 0) ||
+                  (item.is_company == null &&
+                    (item.repeat_info.have_repeat_company == 0 ||
+                      item.repeat_info.have_repeat_payee == 0))
+                "
+                class="d-inline-block"
+                [visible]="isChangeVisible"
+                [value]="item?.name"
+                [old]="deepGet(item._change, 'name')"
+              ></fs-change-tooltip> -->
+              <ng-template #repeatUser>
+                重复数据
+              </ng-template>
+            </ng-template>
+            <!-- 开户所在地 -->
+            <ng-template st-row="district" let-item>
+              {{ item.province_name }}<span *ngIf="item">/</span>{{ item.city_name }}<span
+                *ngIf="item.city_name">/</span>{{ item.district_name }}
+            </ng-template>
+            <!-- 开户行 -->
+            <ng-template st-row="bank_deposit" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item?.bank_deposit"
+                [old]="deepGet(item._change, 'bank_deposit')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 银行账号 -->
+            <ng-template st-row="bank_account" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item?.bank_account"
+                [old]="deepGet(item._change, 'bank_account')"></fs-change-tooltip>
+            </ng-template>
+            <!-- 备注 -->
+            <ng-template st-row="memo" let-item>
+              <fs-change-tooltip [visible]="isChangeVisible" [value]="item?.memo"
+                [old]="deepGet(item._change, 'memo')"></fs-change-tooltip>
+            </ng-template>
+            <ng-template st-row="mobile" let-item>
+              <span>{{item.is_company==0?item.mobile:''}}</span>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="
+            i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id
+          ">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i>
+          已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

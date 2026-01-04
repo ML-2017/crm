@@ -1,0 +1,393 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <!-- 基础信息 -->
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    基础信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>所属公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select formControlName="sys_company_id" nzPlaceHolder="请选择所属公司" (ngModelChange)="sysCompanyChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of companiesOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="isShowOrder">
+    <nz-form-label [nzSpan]="5">电商订单</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="ysbang_order_ids" [modalSize]="ysbangOrderConfig.modalSize"
+        [data]="ysbangOrderData" [params]="ysbangOrderConfig.params" [url]="ysbangOrderConfig.url"
+        [attr_path]="ysbangOrderConfig.attr" [filter_id]="ysbangOrderConfig.filterId"
+        [filter_name]="ysbangOrderConfig.filterName" [resProcess]="ysbangOrderRes"
+        [tableColumn]="ysbangOrderConfig.columns" (selectChange)="ysbangOrderChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>客户</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="customer_id" [data]="customer" [params]="customerConfig.params"
+        [url]="customerConfig.url" [modalSize]="customerConfig.modalSize" [tableColumn]="customerConfig.columns"
+        [showTable]="customerConfig.showTable" (selectChange)="customerChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>配送公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="delivery_company_id" [data]="company" [url]="companyConfig.url"
+        [params]="companyConfig.params" [scroll]="companyConfig.scroll" [rowClassName]="companyConfig.rowClassName"
+        [modalSize]="companyConfig.modalSize" [tableColumn]="companyConfig.columns"
+        [showTable]="companyConfig.showTable" (selectChange)="companyChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="iSendtoSelectorShow">
+    <nz-form-label [nzSpan]="5">收货人选择
+      <i class="d-inline" nz-tooltip nzTitle="此处只提供选择，请具体编辑以下内容" nz-icon nzType="question-circle"
+        nzTheme="outline"></i></nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="sendto_selector_name" [data]="contact" [type]="'button'"
+        [url]="contactConfig.url" [params]="contactConfig.params" [rowClassName]="contactConfig.rowClassName"
+        [modalSize]="contactConfig.modalSize" [tableColumn]="contactConfig.columns"
+        [showTable]="contactConfig.showTable" (selectChange)="conactChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>收货人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixName">
+        <input type="text" formControlName="sendto_name" nz-input placeholder="请填写收货人" />
+      </nz-input-group>
+      <ng-template #prefixName><i nz-icon nzType="user"></i></ng-template>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>收货电话</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixPhone">
+        <input type="text" formControlName="sendto_phone" nz-input placeholder="请填写收货电话" />
+      </nz-input-group>
+      <ng-template #prefixPhone><i nz-icon nzType="phone"></i></ng-template>
+    </nz-form-control>
+    <span *ngIf="isShowMsg" style="color:#ff3861;margin-left:90px">{{
+      showMsgTitle
+      }}</span>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>收货地址</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="delivery_company_address_id" nzPlaceHolder="请选择收货地址"
+        (ngModelChange)="deliveryCompanyAddressChange($event)" [nzShowSearch]="true">
+        <nz-option [nzValue]="item.id" [nzLabel]="item.address"
+          *ngFor="let item of delivery_company_address_list"></nz-option>
+      </nz-select>
+      <span class="blue point" style="float: right;margin-top: -10px;"
+        (click)="applyDeliveryCompanyAddress()">发货地址申请</span>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>收货地区</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-cascader [nzShowSearch]="true" formControlName="sendto_district_id" [nzOptions]="district"
+        (ngModelChange)="sendtoDistrictChange($event)" nzPlaceHolder="请选择收货地区"></nz-cascader>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">商业入库地址</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixTemplate">
+        <input type="text" formControlName="warehouse_address" nz-input placeholder="请填写商业入库地址" />
+      </nz-input-group>
+      <ng-template #prefixTemplate><i nz-icon nzType="environment"></i></ng-template>
+    </nz-form-control>
+    <span class="red ml-110">*此地址为出库单打印地址，开单时请核对! </span>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>发货要求</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="sendto_require" nzPlaceHolder="请选择发货要求"
+        (ngModelChange)="sendtoRequireChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of sendtoRequireOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.sendto_require == 1">
+    <nz-form-label [nzSpan]="5" nzRequired>指定发货日期</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-date-picker [nzDisabledDate]="disabledSendtoDate" [nzShowToday]="false" formControlName="design_sendto_date"
+        nzPlaceHolder="请选择指定发货日期">
+      </nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>拼单送货上门</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group formControlName="is_group_delivery">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">子业务员</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="4" nz-input formControlName="sub_sale_memo" placeholder="请填写子业务员"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">备注</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 发票信息 -->
+  <nz-divider nzOrientation="left" [nzText]="billDivider"></nz-divider>
+  <ng-template #billDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    发票信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>是否开票</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group [nzDisabled]="record.id>0&&i.type!=1" formControlName="invoice_need">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">发票收件人选择</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="fpsjr_id" [data]="contact" [type]="'button'" [url]="invoiceContactConfig.url"
+        [params]="invoiceContactConfig.params" [rowClassName]="invoiceContactConfig.rowClassName"
+        [modalSize]="invoiceContactConfig.modalSize" [tableColumn]="invoiceContactConfig.columns"
+        [showTable]="invoiceContactConfig.showTable" (selectChange)="fpsjrChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">发票收件人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="text" formControlName="name" nz-input placeholder="请填写发票收件人">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">联系电话</nz-form-label>
+    <nz-form-control [nzSpan]="19" [nzValidateStatus]="phoneStatus">
+      <input nz-input type="text" formControlName="phone" placeholder="请填写联系电话"
+        (ngModelChange)="phoneValidator(validateForm.value.phone)" />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">邮箱</nz-form-label>
+    <nz-form-control [nzSpan]="19" [nzValidateStatus]="emailStatus">
+      <input type="text" formControlName="email" nz-input (ngModelChange)="emailValidator(validateForm.value.email)"
+        placeholder="请填写邮箱">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">资料随货</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group formControlName="invoice_follow">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>发票类型</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group formControlName="invoice_type">
+        <label nz-radio [nzValue]="option.value" *ngFor="let option of invoiceTypeOptions">{{option.label}}</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>付款方式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="payment_type" nzPlaceHolder="请选择付款方式">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of payment"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- <nz-form-item>
+    <nz-form-label [nzSpan]="5">汇款金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixBill">
+        <input type="number" formControlName="bill_amount" nz-input placeholder="请填写汇款金额" />
+        <ng-template #prefixBill><i nz-icon nzType="pay-circle"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item> -->
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>JS标准</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="js_price_type" nzPlaceHolder="请选择JS标准">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of jsPriceTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 运输信息 -->
+  <nz-divider nzOrientation="left" [nzText]="transDivider"></nz-divider>
+  <ng-template #transDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    运输信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>运输方式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="trans_method" nzPlaceHolder="请选择运输方式">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of trans"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">运费</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixFreight">
+        <input type="number" formControlName="freight" nz-input placeholder="请填写运费" />
+        <ng-template #prefixFreight><i nz-icon nzType="pay-circle"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>发货物流</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="express_company_name">
+        <input type="text" formControlName="express_company_name" nz-input placeholder="请填写发货物流" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item> -->
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>发货物流</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="express_company_id" nzPlaceHolder="请选择发货物流"
+        (ngModelChange)="changeExpressCompany($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of expressCompanyOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>默认物流</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group formControlName="default_logistics">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- <nz-form-item>
+    <nz-form-label [nzSpan]="5">查货电话</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixQueryPhone">
+        <input type="tel" formControlName="query_phone" nz-input placeholder="请填写查货电话" />
+        <ng-template #prefixQueryPhone><i nz-icon nzType="phone"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">承运公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixCompany">
+        <input type="tel" formControlName="trans_company" nz-input placeholder="请填写承运公司" />
+        <ng-template #prefixCompany><i nz-icon nzType="bank"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">收货电话</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixReceivePhone">
+        <input type="tel" formControlName="receive_phone" nz-input placeholder="请填写收货电话" />
+        <ng-template #prefixReceivePhone><i nz-icon nzType="phone"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">三方物流公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixCompany3">
+        <input type="text" formControlName="trans_company_3p" nz-input placeholder="请填写三方物流公司" />
+        <ng-template #prefixCompany3><i nz-icon nzType="bank"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">物流单号</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixTransNo">
+        <input type="text" formControlName="trans_no" nz-input placeholder="请填写物流单号" />
+        <ng-template #prefixTransNo><i nz-icon nzType="code"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">到货日期</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-date-picker formControlName="receive_date" nzPlaceHolder="请选择到货日期"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item> -->
+  <!-- 退货处理 -->
+  <nz-divider nzOrientation="left" [nzText]="backDivider"></nz-divider>
+  <ng-template #backDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    退货处理
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">退货标记</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group [nzDisabled]="true" formControlName="back_flag" (ngModelChange)="backflag($event)">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="originIdShow">
+    <nz-form-label [nzSpan]="5">退货原始订单号</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group [nzPrefix]="prefixOrigin">
+        <input type="text" [disabled]="true" formControlName="origin_id" nz-input placeholder="请填写退货原始订单号" />
+        <ng-template #prefixOrigin><i nz-icon nzType="code"></i></ng-template>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="record?.type == 4 || record?.type == 2">
+    <nz-form-label [nzSpan]="5" nzRequired>是否需{{record.type == 4 ? '发' : '收' }}货</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group [nzDisabled]="record?.type == 4" formControlName="need_to_ship"
+        (ngModelChange)="changeIsBack($event)">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- <nz-form-item *ngIf="record?.type == 2 && validateForm.value.need_to_ship==0">
+    <nz-form-label [nzSpan]="5">是否需K换</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group [nzDisabled]="validateForm.value.need_to_ship==1" formControlName="need_to_exchange">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item> -->
+
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_salereqService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

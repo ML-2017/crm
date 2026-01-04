@@ -1,0 +1,69 @@
+@import url('../../../../styles/theme.less');
+@import url('http://418.46.52.73:9000/crm-front/crm-pc-css/viewer.css');
+
+.list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    nz-select {
+        width: 200px;
+    }
+}
+.lists {
+    margin-top: 15px;
+    padding-top: 20px;
+    border-top: solid 1px @gray-200;
+    nz-checkbox-wrapper {
+        width: 100%;
+    }
+    .item {
+        padding: 6px 0;
+        border-bottom: solid 1px @gray-200;
+        .title {
+            display: flex;
+            justify-content: space-between;
+            a {
+                font-size: @font-size-md;
+                font-weight: bold;
+                color: @content-text-color;
+                &:hover {
+                    color: @blue;
+                }
+            }
+            .btns {
+                font-size: @font-size-lg;
+                >* {
+                    cursor: pointer;
+                    margin-left: 10px;
+                    &:hover {
+                        color: @blue;
+                    }
+                }
+            }
+        }
+        .text-content {
+            width: 86%;
+        }
+        .other {
+            height: 32px;
+            line-height: 32px;
+            display: flex;
+            >* {
+                color: @gray-400;
+                margin-right: 15px;
+                display: flex;
+                align-items: center;
+            }
+        }
+    }
+}
+.pages {
+    padding: 20px 0;
+    display: flex;
+    justify-content: flex-end;
+    .total {
+        line-height: 32px;
+        display: inline-block;
+        padding: 0 15px;
+    }
+}

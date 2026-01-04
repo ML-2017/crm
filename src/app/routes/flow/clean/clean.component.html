@@ -1,0 +1,117 @@
+<div class="flows-clean-page">
+  <!-- 步骤标签 -->
+  <div class="steps-info">
+    <div class="item">
+      <i class="count">01</i>流向原始数据导入
+      <span class="arrow"></span>
+    </div>
+    <div class="item active">
+      <i class="count">02</i>流向数据清洗
+      <span class="arrow"></span>
+    </div>
+    <div class="item">
+      <i class="count">03</i>流向确认
+    </div>
+  </div>
+  <!-- 清洗步骤 -->
+  <div class="clean-step">
+    <div [ngClass]="cleanStatusData?.spec?.rate > 0 ? 'item active' : 'item'">
+      <nz-progress class="num" nzType="circle" trailColor="#ddd"
+        [nzPercent]="switchParseInt(cleanStatusData?.spec?.rate)" [nzWidth]="42"></nz-progress>
+      <span class="text">产品规格清洗</span>
+      <div class="statistic" *ngIf="cleanStatusData.spec">
+        匹配成功：<span class="text-blue" (click)="queryCleanData(1, 1)">{{cleanStatusData.spec.success}}</span> 条<br />
+        匹配失败：<span class="text-red" (click)="queryCleanData(1, 2)">{{cleanStatusData.spec.fail}}</span> 条
+      </div>
+    </div>
+    <div [ngClass]="cleanStatusData?.unit?.rate > 0 ? 'item active' : 'item'">
+      <nz-progress class="num" nzType="circle" trailColor="#ddd"
+        [nzPercent]="switchParseInt(cleanStatusData?.unit?.rate)" [nzWidth]="42"></nz-progress>
+      <span class="text">计量单位清洗</span>
+      <div class="statistic" *ngIf="cleanStatusData.unit">
+        匹配成功：<span class="text-blue" (click)="queryCleanData(2, 1)">{{cleanStatusData.unit.success}}</span> 条<br />
+        匹配失败：<span class="text-red" (click)="queryCleanData(2, 2)">{{cleanStatusData.unit.fail}}</span> 条
+      </div>
+    </div>
+    <div [ngClass]="cleanStatusData?.terminal?.rate > 0 ? 'item active' : 'item'">
+      <nz-progress class="num" nzType="circle" trailColor="#ddd"
+        [nzPercent]="switchParseInt(cleanStatusData?.terminal?.rate)" [nzWidth]="42"></nz-progress>
+      <span class="text">终端清洗</span>
+      <div class="statistic" *ngIf="cleanStatusData.terminal">
+        匹配成功：<span class="text-blue" (click)="queryCleanData(3, 1)">{{cleanStatusData.terminal.success}}</span> 条<br />
+        匹配失败：<span class="text-red" (click)="queryCleanData(3, 2)">{{cleanStatusData.terminal.fail}}</span> 条
+      </div>
+    </div>
+    <div [ngClass]="cleanStatusData?.fhd?.rate > 0 ? 'item active' : 'item'">
+      <nz-progress class="num" nzType="circle" trailColor="#ddd"
+        [nzPercent]="switchParseInt(cleanStatusData?.fhd?.rate)" [nzWidth]="42"></nz-progress>
+      <span class="text">发货单匹配</span>
+      <div class="statistic" *ngIf="cleanStatusData.fhd">
+        匹配成功：<span class="text-blue" (click)="queryCleanData(4, 1)">{{cleanStatusData.fhd.success}}</span> 条<br />
+        匹配失败：<span class="text-red" (click)="queryCleanData(4, 2)">{{cleanStatusData.fhd.fail}}</span> 条
+      </div>
+    </div>
+  </div>
+  <div class="clean-step-btn">
+    <button nz-button nzType="primary" (click)="startClean()" [disabled]="!st._data?.length" [nzLoading]="cleanLoading">
+      {{st._data?.length ? '开始清洗' : '请返回上一步导入数据'}}
+    </button>
+  </div>
+  <!-- 高级查询 -->
+  <fs-input-search (advanced)="advancedSearch(searchSchema, 'flow_clean')" class="mr-sm d-inline-block"
+    [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+    [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+  <fs-async-export acl [acl-ability]="'flow_record.export'" #asyncExport [url]="exportUrl"
+    [params]="exportParams"></fs-async-export>
+  <span class="red ml-lg">*注意：红色字体表示内容清洗失败！</span>
+  <!-- 表格 -->
+  <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+    (change)="checkboxChange($event)">
+    <!-- 终端名称 -->
+    <ng-template st-row="terminal_name" let-item>
+      <span [class]="item?.step_3_status == 2?'red':''">{{item?.terminal_name}}</span>
+      <span *ngIf="item?.step_3_status == 2" class="pl-xs red" nz-tooltip nzTitle="匹配主数据失败！">
+        <i class="icon pr-xs" nz-icon nzIconfont="icon-tixingshixin"></i>
+      </span>
+    </ng-template>
+    <!-- 货品名称 -->
+    <ng-template st-row="goods_name" let-item>
+      <span [class]="item?.step_1_status == 2?'red':''">{{item?.goods_name}}</span>
+      <span *ngIf="item?.step_1_status == 2" class="pl-xs red" nz-tooltip nzTitle="匹配主数据失败！">
+        <i class="icon pr-xs" nz-icon nzIconfont="icon-tixingshixin"></i>
+      </span>
+    </ng-template>
+    <!-- 货品规格 -->
+    <ng-template st-row="goods_spec" let-item>
+      <span [class]="item?.step_1_status == 2?'red':''">{{item?.goods_spec}}</span>
+      <span *ngIf="item?.step_1_status == 2" class="pl-xs red" nz-tooltip nzTitle="匹配主数据失败！">
+        <i class="icon pr-xs" nz-icon nzIconfont="icon-tixingshixin"></i>
+      </span>
+    </ng-template>
+    <!-- 货品单位 -->
+    <ng-template st-row="goods_unit" let-item>
+      <span [class]="item?.step_2_status == 2?'red':''">{{item?.goods_unit}}</span>
+      <span *ngIf="item?.step_2_status == 2&&item?.goods_unit" class="pl-xs red" nz-tooltip nzTitle="匹配主数据失败！">
+        <i class="icon pr-xs" nz-icon nzIconfont="icon-tixingshixin"></i>
+      </span>
+    </ng-template>
+    <!-- 销售申请单 -->
+    <ng-template st-row="sale_request_no" let-item>
+      <span [class]="item?.step_4_status == 2?'red':''">{{item?.sale_request_no}}</span>
+      <span *ngIf="item?.fhd_match_fail" class="pl-xs red" nz-tooltip [nzTitle]="item?.fhd_match_fail.fail_type_text">
+        <i class="icon pr-xs" nz-icon nzIconfont="icon-tixingshixin"></i>
+      </span>
+    </ng-template>
+  </st>
+  <!-- 按钮组 -->
+  <div class="action-btn">
+    <button [disabled]="cleanLoading || !cleanStatusData.status === null" nz-button
+      (click)="goStep('import')">上一步</button>
+    <button [disabled]="cleanLoading || !cleanStatusData.status === null" nz-button nzType="primary"
+      (click)="goStep('confirm')">下一步</button>
+  </div>
+</div>

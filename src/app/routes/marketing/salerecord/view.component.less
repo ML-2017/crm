@@ -1,0 +1,69 @@
+@import url("../../../../styles/view.less");
+.prompt {
+    font-size: @font-size-base;
+    font-weight: normal;
+    color: @red;
+}
+.titleGroup {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.basic-edit {
+    float: right;
+    padding: 0 10px;
+    cursor: pointer;
+    &:hover {
+        color: @blue;
+    }
+}
+.basic-info {
+    .check-btn {
+        margin-top: 30px;
+        text-align: right;
+        border-top: solid 1px @gray-100;
+        padding-top: 15px;
+    }
+    ::ng-deep {
+        .check-signet {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+    }
+}
+
+// 标识变更颜色
+::ng-deep {
+    .change_color {
+        .ant-table-tbody > tr.new td {
+            background: #ceffad!important;
+        }
+    }
+}
+
+.detail,
+.check-flow,
+.creator,
+.updater {
+    &:empty {
+        padding: 0;
+        display: none;
+        border-bottom: none;
+    }
+    padding: 15px 0;
+    border-bottom: solid 1px @gray-100;
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+}
+
+::ng-deep {
+    .change {
+        &:hover,
+        &.selected {
+            color: @blue;
+        }
+    }
+}

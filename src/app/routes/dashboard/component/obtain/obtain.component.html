@@ -1,0 +1,31 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 客户名称 -->
+      <ng-template st-row="customer" let-item>
+        <span class="pr-xs gray-400">{{item?.customer_id}}</span>
+        <span class="pr-xs">{{item?.customer?.name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="pr-xs gray-400">{{item?.company_id}}</span>
+        <span class="pr-xs">{{item?.company?.name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+        <span class="pr-xs">{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- expect_return_date -->
+      <ng-template st-row="expect_return_date" let-item>
+        <span [class]="getDateClass(item?.expect_return_date)?'':'red'">{{item?.expect_return_date}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

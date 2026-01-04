@@ -1,0 +1,575 @@
+<div class="list-wrap page">
+  <div class="left">
+    <nz-tree [nzData]="depts" nzBlockNode nzExpandAll [nzTreeTemplate]="TreeTpl">
+      <ng-template #TreeTpl let-node let-origin="origin">
+        <span class="ant-tree-node-content-wrapper" [ngClass]="{ 'ant-tree-node-selected': node.key == dept_id }"
+          (click)="changeDept(node)">{{node.title}}</span>
+      </ng-template>
+    </nz-tree>
+    <div *ngIf="treeLoading" class="shadow"></div>
+  </div>
+  <div class="right">
+    <nz-card [nzBordered]="isCardBordered">
+      <div class="fun-group">
+        <!-- <fs-input-search (advanced)="advancedSearch(searchSchema, 'apply_search')" class="d-inline-block"
+          [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+          [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search> -->
+        <nz-select style="width: 100px;" class="ml-sm" [(ngModel)]="year" (ngModelChange)="yearChange()">
+          <nz-option *ngFor="let option of yearOptions" [nzLabel]="option.label" [nzValue]="option.value"></nz-option>
+        </nz-select>
+      </div>
+      <nz-tabset [(nzSelectedIndex)]="activeIndex" (nzSelectChange)="tabSelectChange($event)">
+        <nz-tab nzTitle="分值">
+          <!--table-->
+          <div class="pb-lg">
+            <nz-table #scoreTable nzBordered [nzShowPagination]="false" nzSize="small"
+              [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="tableData" [nzLoading]="isLoading">
+              <thead>
+                <tr>
+                  <th [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align" *ngFor="let col of columns">
+                    {{ col.title }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of scoreTable.data; let i = index">
+                  <ng-container *ngFor="let col of columns">
+                    <!-- 合并单元格子 -->
+                    <td [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                      [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                      [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                      <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                      <span *ngIf="col?.render == 'type'">
+                        <span *ngIf="item.type == 'target'">任务{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                        <span *ngIf="item.type == 'basis'">基数{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                        <span *ngIf="item.type == 'total'">实际{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                        <span *ngIf="item.type == 'rate'">任务完成率</span>
+                        <span *ngIf="item.type == 'basis_rate'">基数完成率</span>
+                      </span>
+                      <span *ngIf="col?.render == 'detail'">
+                        <span *ngIf="item.type == 'target'">
+                          <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index) }}</span>
+                          <ng-template #elseBlock>
+                            <span>-</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'total'">
+                          <a *ngIf="deepGet(item, col.index); else elseBlock" href="javascript:;"
+                            (click)="view(item,col.index)">{{
+                            deepGet(item, col.index) }}</a>
+                          <ng-template #elseBlock>
+                            <span>-</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'rate'">
+                          <span *ngIf="!item[col.index]; else elseBlock">
+                            <span>0%</span>
+                          </span>
+                          <ng-template #elseBlock>
+                            <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                              col.index))[0]}}%</a>
+                            <span *ngIf="getNum(deepGet(item,
+                            col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                            <span *ngIf="getNum(deepGet(item,
+                              col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'basis'">
+                          <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index) }}</span>
+                          <ng-template #elseBlock>
+                            <span>-</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'basis_rate'">
+                          <span *ngIf="!item[col.index]; else elseBlock">
+                            <span>0%</span>
+                          </span>
+                          <ng-template #elseBlock>
+                            <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                              col.index))[0]}}%</a>
+                            <span *ngIf="getNum(deepGet(item,
+                            col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                            <span *ngIf="getNum(deepGet(item,
+                              col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                          </ng-template>
+                        </span>
+                      </span>
+                      <span *ngIf="col?.render == 'year'">{{year}}</span>
+                    </td>
+                  </ng-container>
+                </tr>
+              </tbody>
+            </nz-table>
+          </div>
+          <!-- 下级table -->
+          <div>
+            <h4>下级达成：</h4>
+            <nz-tabset [(nzSelectedIndex)]="activeIndexOne">
+              <nz-tab nzTitle="部门">
+                <nz-table #scoreSubTable nzBordered nzShowPagination nzShowSizeChanger nzSize="small"
+                  [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="subTableData" [nzLoading]="isLoading"
+                  [(nzPageIndex)]="pi" [(nzPageSize)]="ps" [nzShowQuickJumper]="true">
+                  <thead>
+                    <tr>
+                      <th [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                        *ngFor="let col of subColumns">
+                        {{ col.title }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of scoreSubTable.data; let i = index">
+                      <ng-container *ngFor="let col of subColumns">
+                        <!-- 合并单元格子 -->
+                        <td [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                          [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                          [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                          <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                          <span *ngIf="col?.render == 'type'">
+                            <span *ngIf="item.type == 'target'">任务{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'basis'">基数{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'total'">实际{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'rate'">任务完成率</span>
+                            <span *ngIf="item.type == 'basis_rate'">基数完成率</span>
+                          </span>
+                          <span *ngIf="col?.render == 'detail'">
+                            <span *ngIf="item.type == 'target'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'total'">
+                              <a *ngIf="deepGet(item, col.index); else elseBlock" href="javascript:;"
+                                (click)="view(item,col.index)">{{
+                                deepGet(item, col.index) }}</a>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis_rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                          </span>
+                          <span *ngIf="col?.render == 'year_total'">
+                            {{ item.year_total }}
+                          </span>
+                          <span *ngIf="col?.render == 'year'">{{year}}</span>
+                        </td>
+                      </ng-container>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </nz-tab>
+              <nz-tab nzTitle="人员">
+                <nz-table #scoreSubUserTable nzBordered nzShowPagination nzShowSizeChanger nzSize="small"
+                  [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="subUserTableData"
+                  [nzLoading]="isLoadingUser" [(nzPageIndex)]="piTwo" [(nzPageSize)]="psTwo" [nzShowQuickJumper]="true">
+                  <thead>
+                    <tr>
+                      <th [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                        *ngFor="let col of subUserColumns">
+                        {{ col.title }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of scoreSubUserTable.data; let i = index">
+                      <ng-container *ngFor="let col of subUserColumns">
+                        <!-- 合并单元格子 -->
+                        <td [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                          [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                          [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                          <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                          <span *ngIf="col?.render == 'type'">
+                            <span *ngIf="item.type == 'target'">任务{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'basis'">基数{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'total'">实际{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'rate'">任务完成率</span>
+                            <span *ngIf="item.type == 'basis_rate'">基数完成率</span>
+                          </span>
+                          <span *ngIf="col?.render == 'detail'">
+                            <span *ngIf="item.type == 'target'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'total'">
+                              <a *ngIf="deepGet(item, col.index); else elseBlock" href="javascript:;"
+                                (click)="view(item,col.index)">{{
+                                deepGet(item, col.index) }}</a>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis_rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                          </span>
+                          <span *ngIf="col?.render == 'year_total'">
+                            {{ item.year_total }}
+                          </span>
+                          <span *ngIf="col?.render == 'year'">{{year}}</span>
+                        </td>
+                      </ng-container>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </nz-tab>
+            </nz-tabset>
+          </div>
+        </nz-tab>
+        <nz-tab nzTitle="金额">
+          <!--table-->
+          <div class="pb-lg">
+            <nz-table #moneyTable nzBordered [nzShowPagination]="false" nzSize="small"
+              [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="tableData" [nzLoading]="isLoading">
+              <thead>
+                <tr>
+                  <th [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align" *ngFor="let col of columns">
+                    {{ col.title }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of moneyTable.data; let i = index">
+                  <ng-container *ngFor="let col of columns">
+                    <!-- 合并单元格子 -->
+                    <td [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                      [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                      [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                      <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                      <span *ngIf="col?.render == 'type'">
+                        <span *ngIf="item.type == 'target'">任务{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                        <span *ngIf="item.type == 'basis'">基数{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                        <span *ngIf="item.type == 'total'">实际{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                        <span *ngIf="item.type == 'rate'">任务完成率</span>
+                        <span *ngIf="item.type == 'basis_rate'">基数完成率</span>
+                      </span>
+                      <span *ngIf="col?.render == 'detail'">
+                        <span *ngIf="item.type == 'target'">
+                          <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index) }}</span>
+                          <ng-template #elseBlock>
+                            <span>-</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'total'">
+                          <a *ngIf="deepGet(item, col.index); else elseBlock" href="javascript:;"
+                            (click)="view(item,col.index)">{{
+                            deepGet(item, col.index) }}</a>
+                          <ng-template #elseBlock>
+                            <span>-</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'rate'">
+                          <span *ngIf="!item[col.index]; else elseBlock">
+                            <span>0%</span>
+                          </span>
+                          <ng-template #elseBlock>
+                            <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                              col.index))[0]}}%</a>
+                            <span *ngIf="getNum(deepGet(item,
+                            col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                            <span *ngIf="getNum(deepGet(item,
+                              col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'basis'">
+                          <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index) }}</span>
+                          <ng-template #elseBlock>
+                            <span>-</span>
+                          </ng-template>
+                        </span>
+                        <span *ngIf="item.type == 'basis_rate'">
+                          <span *ngIf="!item[col.index]; else elseBlock">
+                            <span>0%</span>
+                          </span>
+                          <ng-template #elseBlock>
+                            <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                              col.index))[0]}}%</a>
+                            <span *ngIf="getNum(deepGet(item,
+                            col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                            <span *ngIf="getNum(deepGet(item,
+                              col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                              col.index))[1]}}</span>
+                          </ng-template>
+                        </span>
+                      </span>
+                      <span *ngIf="col?.render == 'year'">{{year}}</span>
+                    </td>
+                  </ng-container>
+                </tr>
+              </tbody>
+            </nz-table>
+          </div>
+          <!-- 下级table -->
+          <div>
+            <h4>下级达成：</h4>
+            <nz-tabset [(nzSelectedIndex)]="activeIndexTwo">
+              <nz-tab nzTitle="部门">
+                <nz-table #moneySubTable nzBordered nzShowPagination nzShowSizeChanger nzSize="small"
+                  [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="subTableData" [nzLoading]="isLoading"
+                  [(nzPageIndex)]="piThree" [(nzPageSize)]="psThree" [nzShowQuickJumper]="true">
+                  <thead>
+                    <tr>
+                      <th [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                        *ngFor="let col of subColumns">
+                        {{ col.title }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of moneySubTable.data; let i = index">
+                      <ng-container *ngFor="let col of subColumns">
+                        <!-- 合并单元格子 -->
+                        <td [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                          [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                          [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                          <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                          <span *ngIf="col?.render == 'type'">
+                            <span *ngIf="item.type == 'target'">任务{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'basis'">基数{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'total'">实际{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'rate'">任务完成率</span>
+                            <span *ngIf="item.type == 'basis_rate'">基数完成率</span>
+                          </span>
+                          <span *ngIf="col?.render == 'detail'">
+                            <span *ngIf="item.type == 'target'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'total'">
+                              <a *ngIf="deepGet(item, col.index); else elseBlock" href="javascript:;"
+                                (click)="view(item,col.index)">{{
+                                deepGet(item, col.index) }}</a>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis_rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                          </span>
+                          <span *ngIf="col?.render == 'year_total'">
+                            {{ item.year_total }}
+                          </span>
+                          <span *ngIf="col?.render == 'year'">{{year}}</span>
+                        </td>
+                      </ng-container>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </nz-tab>
+              <nz-tab nzTitle="人员">
+                <nz-table #moneySubUserTable nzBordered nzShowPagination nzShowSizeChanger nzSize="small"
+                  [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzData]="subUserTableData"
+                  [nzLoading]="isLoadingUser" [(nzPageIndex)]="piFour" [(nzPageSize)]="psFour"
+                  [nzShowQuickJumper]="true">
+                  <thead>
+                    <tr>
+                      <th [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                        *ngFor="let col of subUserColumns">
+                        {{ col.title }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let item of moneySubUserTable.data; let i = index">
+                      <ng-container *ngFor="let col of subUserColumns">
+                        <td [nzLeft]="col.left" [nzRight]="col.right" [nzAlign]="col.align"
+                          [attr.rowspan]="col.rowspan ? col.rowspan : 1"
+                          [ngStyle]="{display: !col.rowspan || i % col.rowspan == 0 ? '' : 'none'}">
+                          <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                          <span *ngIf="col?.render == 'type'">
+                            <span *ngIf="item.type == 'target'">任务{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'basis'">基数{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'total'">实际{{activeIndex==0?'（万分）':'（万元）'}}</span>
+                            <span *ngIf="item.type == 'rate'">任务完成率</span>
+                            <span *ngIf="item.type == 'basis_rate'">基数完成率</span>
+                          </span>
+                          <span *ngIf="col?.render == 'detail'">
+                            <span *ngIf="item.type == 'target'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'total'">
+                              <a *ngIf="deepGet(item, col.index); else elseBlock" href="javascript:;"
+                                (click)="view(item,col.index)">{{
+                                deepGet(item, col.index) }}</a>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis'">
+                              <span *ngIf="deepGet(item, col.index); else elseBlock">{{deepGet(item, col.index)
+                                }}</span>
+                              <ng-template #elseBlock>
+                                <span>-</span>
+                              </ng-template>
+                            </span>
+                            <span *ngIf="item.type == 'basis_rate'">
+                              <span *ngIf="!item[col.index]; else elseBlock">
+                                <span>0%</span>
+                              </span>
+                              <ng-template #elseBlock>
+                                <a href="javascript:;" (click)="view(item,col.index)">{{getNum(deepGet(item,
+                                  col.index))[0]}}%</a>
+                                <span *ngIf="getNum(deepGet(item,
+                                col.index))[1]<0" class="ml-md red">差：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                                <span *ngIf="getNum(deepGet(item,
+                                  col.index))[1]>0" class="ml-md green">超：{{getNum(deepGet(item,
+                                  col.index))[1]}}</span>
+                              </ng-template>
+                            </span>
+                          </span>
+                          <span *ngIf="col?.render == 'year_total'">
+                            {{ item.year_total }}
+                          </span>
+                          <span *ngIf="col?.render == 'year'">{{year}}</span>
+                        </td>
+                      </ng-container>
+                    </tr>
+                  </tbody>
+                </nz-table>
+              </nz-tab>
+            </nz-tabset>
+          </div>
+        </nz-tab>
+      </nz-tabset>
+    </nz-card>
+  </div>
+</div>

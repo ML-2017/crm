@@ -1,0 +1,108 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'customer_contact')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <span acl [acl-ability]="'ysbang.generate-order'" class="ml-sm" nz-popconfirm nzTitle="是否生成销售申请单?"
+        (nzOnConfirm)="add()">
+        <button [disabled]="!isCanAdd" nz-button nzType="primary">
+          生成销售申请单
+        </button>
+      </span>
+      <!-- <span class="ml-sm" nz-popconfirm nzTitle="是否获取面单并打印?" (nzOnConfirm)="printLogistics()">
+        <button nz-button nzType="primary">
+          获取面单并打印
+        </button>
+      </span> -->
+      <!-- <span class="ml-sm" nz-popconfirm nzTitle="是否删除物流?" (nzOnConfirm)="deleteLogistics()">
+        <button nz-button nzType="danger">
+          删除物流
+        </button>
+      </span> -->
+      <span acl [acl-ability]="'ysbang.generate-logistics-order'" class="ml-sm" nz-popconfirm nzTitle="是否生成物流单?"
+        (nzOnConfirm)="addLogistics()">
+        <button [disabled]="!isCanAddLogistics" nz-button nzType="primary">
+          生成物流单
+        </button>
+      </span>
+      <span acl [acl-ability]="'ysbang.cancel-order'" class="ml-sm" nz-popconfirm nzTitle="是否取消发货?"
+        (nzOnConfirm)="cancelLogistics()">
+        <button [disabled]="selectedRows.length === 0" nz-button nzType="primary">
+          取消发货
+        </button>
+      </span>
+      <fs-async-export acl [acl-ability]="'ysbang.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 退款状态 -->
+      <ng-template st-row="is_return_txt" let-item>
+        <span [class]="item.is_return==1?'red':''">{{item.is_return_txt}}</span>
+      </ng-template>
+      <!-- 送货地址 -->
+      <ng-template st-row="address" let-item>
+        <ellipsis length="16" tooltip>{{item?.order_data?.address }}</ellipsis>
+      </ng-template>
+      <!-- 货品信息 -->
+      <ng-template st-row="appName" let-item>
+        <div *ngFor="let item of item?.order_data?.drugInfo">
+          <span class="pr-xs gray-400">{{item?.drugCode}}</span>
+          <ellipsis length="28" tooltip>{{item?.appName}}</ellipsis>
+        </div>
+      </ng-template>
+      <ng-template st-row="newQty" let-item>
+        <div *ngFor="let item of item?.order_data?.drugInfo">
+          <span>{{item?.newQty}}</span>
+        </div>
+      </ng-template>
+      <ng-template st-row="price" let-item>
+        <div *ngFor="let item of item?.order_data?.drugInfo">
+          <span>{{item?.price}}</span>
+        </div>
+      </ng-template>
+      <ng-template st-row="newAmount" let-item>
+        <div *ngFor="let item of item?.order_data?.drugInfo">
+          <span>{{item?.newAmount}}</span>
+        </div>
+      </ng-template>
+      <!-- status -->
+      <ng-template st-row="status" let-item>
+        <span [class]="item.status==0?'red':''">{{item.status_name}}</span>
+      </ng-template>
+      <!-- 原因 -->
+      <ng-template st-row="reason" let-item>
+        <span class="red">{{item?.reason}}</span>
+      </ng-template>
+      <!-- 运单号 -->
+      <ng-template st-row="logistic_bill_no" let-item>
+        <span *ngIf="item?.logistic_bill_no" class="blue point"
+          (click)="getLogisticBillNo(item.logistic_bill_no)">{{item?.logistic_bill_no}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>
+
+<ng-template #logisticTrackTpl>
+  <div [ngStyle]="{ 'padding-top': '16px' }">
+    <nz-timeline>
+      <nz-timeline-item *ngFor="let item of logisticTrackList; let i = index" [nzColor]="i === 0 ? 'green' : 'gray'">
+        <p class="color-000">{{item.desc}}</p>
+        <p>{{item.scan_date}}</p>
+      </nz-timeline-item>
+    </nz-timeline>
+  </div>
+</ng-template>

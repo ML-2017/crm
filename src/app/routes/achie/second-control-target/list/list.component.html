@@ -1,0 +1,97 @@
+<div class="otc-page">
+  <div class="left">
+    <nz-tree [nzData]="personnel" nzBlockNode nzExpandAll [nzTreeTemplate]="TreeTpl">
+      <ng-template #TreeTpl let-node let-origin="origin">
+        <span class="ant-tree-node-content-wrapper" [ngClass]="{ 'ant-tree-node-selected': node.key == selectId }"
+          (click)="changeDept(node)">{{node.title}}</span>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <div class="right">
+    <nz-spin [nzSpinning]="loading">
+      <div class="head">
+        <div class="person">
+          {{currentSelectPerson?.name}}
+          <span *ngIf="currentSelectPerson?.province?.name">({{currentSelectPerson?.province?.name}}</span>
+          <span *ngIf="currentSelectPerson?.resident_city?.name">-{{currentSelectPerson?.resident_city?.name}})</span>
+        </div>
+        <div class="btn-group">
+          <nz-select *ngIf="scope!=1" nzAllowClear [(ngModel)]="deptUser" style="width:200px" nzShowSearch
+            nzPlaceHolder="搜索部门人员" class="ml-sm" (ngModelChange)="deptUserChange($event)">
+            <nz-option *ngFor="let option of dataInfo" [nzLabel]="option.name" [nzValue]="option.id"></nz-option>
+          </nz-select>
+          <nz-select class="ml-sm" [(ngModel)]="year" (ngModelChange)="yearChange()">
+            <nz-option *ngFor="let option of yearOptions" [nzLabel]="option.label" [nzValue]="option.value"></nz-option>
+          </nz-select>
+          <button acl [acl-ability]="'behavior_target.show'" class="ml-sm" nz-button nzType="primary"
+            (click)="behaviorTargetConfig()">指标配置</button>
+          <button class="ml-sm" nz-button nzType="primary" down-file http-method="POST" [http-body]="exportParams"
+            file-name="{{year}}-OTC自营指标管理导出.xlsx" [http-url]="exportUrl">导出</button>
+        </div>
+      </div>
+      <div *ngIf="scope!=1; else departmentStaff">
+        <div *ngFor="let item of data; let i = index">
+          <span class="department_staff">{{item.name}}</span>
+          <nz-table [nzData]="item.data.keys" nzSize="small" [nzBordered]="true" [nzShowPagination]="false"
+            [nzWidthConfig]="widthConfig">
+            <thead *ngIf="i < 1">
+              <tr>
+                <th nzAlign="center" [attr.rowspan]="2">标准项</th>
+                <th nzAlign="center" [attr.rowspan]="2">子项</th>
+                <th nzAlign="center" [attr.rowspan]="2">指标值</th>
+                <th nzAlign="center" [attr.colspan]="13">指标达成</th>
+              </tr>
+              <tr>
+                <th nzAlign="center" *ngFor="let month of generateMonth" [nzWidth]="100">{{month}}月</th>
+                <th nzAlign="center">合计</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let key of item.data.keys; let i = index">
+                <ng-container>
+                  <ng-container *ngFor="let col of columns; let k = index">
+                    <ng-container>
+                      <td [ngClass]="item.data[key][col && col.complent] ? 'green-cell' : ''" nzAlign="center">
+                        {{item.data[key][col.index]}}
+                      </td>
+                    </ng-container>
+                  </ng-container>
+                </ng-container>
+              </tr>
+            </tbody>
+          </nz-table>
+        </div>
+      </div>
+      <ng-template #departmentStaff>
+        <nz-table [nzData]="data?.keys" nzSize="small" [nzBordered]="true" [nzShowPagination]="false"
+          [nzWidthConfig]="widthConfig">
+          <thead>
+            <tr>
+              <th nzAlign="center" [attr.rowspan]="2">标准项</th>
+              <th nzAlign="center" [attr.rowspan]="2">子项</th>
+              <th nzAlign="center" [attr.rowspan]="2">指标值</th>
+              <th nzAlign="center" [attr.colspan]="13">指标达成</th>
+            </tr>
+            <tr>
+              <th nzAlign="center" *ngFor="let month of generateMonth" [nzWidth]="100">{{month}}月</th>
+              <th nzAlign="center">合计</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let key of data?.keys; let i = index">
+              <ng-container>
+                <ng-container *ngFor="let col of columns; let k = index">
+                  <ng-container>
+                    <td [ngClass]="data[key][col && col.complent] ? 'green-cell' : ''" nzAlign="center">
+                      {{data[key][col.index]}}
+                    </td>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+            </tr>
+          </tbody>
+        </nz-table>
+      </ng-template>
+    </nz-spin>
+  </div>
+</div>

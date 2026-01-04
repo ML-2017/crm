@@ -1,0 +1,84 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" style="left: 244px"
+    [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'jzblb_search', null,{},searchCallback)"
+        class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto"
+        [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="业务员客户余额表"
+        [http-url]="exportUrl">导出</button>
+    </div>
+    <nz-spin [nzSpinning]="loading">
+      <!--table-->
+      <nz-table #st nzBordered nzSize="small" [nzData]="data"
+        [nzWidthConfig]="['80px','140px','140px','200px','80px','80px','80px','80px','80px','80px','80px','80px','80px','80px','120px','80px','80px','80px','80px','100px']"
+        [nzFrontPagination]="false" [nzTotal]="total" [(nzPageIndex)]="pi" [(nzPageSize)]="ps"
+        [nzShowQuickJumper]="true" [nzShowSizeChanger]="true" (nzPageIndexChange)="changePageIndex($event)"
+        (nzPageSizeChange)="changePageSize($event)">
+        <thead>
+          <tr>
+            <th rowspan="2">所属公司</th>
+            <th rowspan="2">部门</th>
+            <th rowspan="2">业务员</th>
+            <th rowspan="2">配送公司</th>
+            <th colspan="11">货款</th>
+            <th colspan="5">保证金</th>
+          </tr>
+          <tr>
+            <th>期初</th>
+            <th>电汇</th>
+            <th>承兑</th>
+            <th>转款</th>
+            <th>余额汇总</th>
+            <th>发货单未核销总额</th>
+            <th>核销后客户余额</th>
+            <th>借支金额</th>
+            <th>还款金额</th>
+            <th>欠款金额</th>
+            <th>客户最终余额</th>
+
+            <th>期初</th>
+            <th>电汇</th>
+            <th>承兑</th>
+            <th>转款</th>
+            <th>保证金汇总</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of st.data">
+            <td *ngFor="let col of tableColumn">{{deepGet(item, col.index)}}</td>
+          </tr>
+          <tr style="font-weight: bold;">
+            <td>合计</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>{{(sumData.hk_qc_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_dh_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_cd_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_zk_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_yt_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_fhd_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_hxhkh_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_jz_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_hk_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_qk_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.hk_khzz_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.bzj_qc_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.bzj_dh_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.bzj_cd_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.bzj_zk_moneys_sum).toFixed(2)}}</td>
+            <td>{{(sumData.bzj_hz_moneys_sum).toFixed(2)}}</td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </nz-spin>
+  </nz-card>
+</div>

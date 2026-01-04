@@ -1,0 +1,99 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered" class="main-list">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, searchRecallKey, null, {}, searchCallback)"
+        class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto"
+        [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button class="ml-sm" nzType="primary" [disabled]="!canAddSettlement"
+        (click)="selectFlow()">生成结算</button>
+      <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="true"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" (error)="error($event)"
+      (change)="checkboxChange($event)">
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="pr-xs gray-400">{{item?.dept_id}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="manager" let-item>
+        <span class="pr-xs gray-400">{{item?.manager_id}}</span>
+        <span>{{item?.cstname}}</span>
+      </ng-template>
+      <!-- 配送商业 -->
+      <ng-template st-row="company" let-item>
+        <span class="pr-xs gray-400">{{item?.delivery_company_id}}</span>
+        <span>{{item?.ccusname}}</span>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="promoter" let-item>
+        <span class="pr-xs gray-400">{{item?.operator_id}}</span>
+        <span>{{item?.cpersonname}}</span>
+      </ng-template>
+      <!-- 存货名称 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 协议表 -->
+      <ng-template st-row="agreement_info" let-item>
+        <span *ngIf="item?.agreement_info">
+          <span>#{{item?.agreement_info?.id}}</span>
+          <span *ngIf="item?.agreement_dtl_info">/{{item?.agreement_dtl_info?.id}}</span>
+        </span>
+        <span class="red" *ngIf="!item?.agreement_info">无协议</span>
+      </ng-template>
+      <!-- 流向数量 -->
+      <ng-template st-row="drug_flow_formal_qty" let-item>
+        <span class="blue point" (click)="checkData(item,'1')">{{item?.drug_flow_formal_qty}}</span>
+      </ng-template>
+      <!-- 已结数量 -->
+      <ng-template st-row="settled_qty" let-item>
+        <span class="blue point" (click)="checkData(item,'2')">{{item?.settled_qty}}</span>
+      </ng-template>
+      <!-- 压批数量 -->
+      <ng-template st-row="batch_qty" let-item>
+        <span class="blue point" (click)="checkData(item,'3')">{{item?.batch_qty}}</span>
+      </ng-template>
+      <!-- 预占数量 -->
+      <ng-template st-row="settling_qty" let-item>
+        <span class="blue point" (click)="checkData(item,'4')">{{item?.settling_qty}}</span>
+      </ng-template>
+      <!-- 合计 -->
+      <!-- body tpl-->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+  <app-settlement-account-add-statement #addStatement *ngIf="isVisible" [record]="record" [flowData]="flowData"
+    (isVisibleChange)="handleCancel($event)"></app-settlement-account-add-statement>
+</div>

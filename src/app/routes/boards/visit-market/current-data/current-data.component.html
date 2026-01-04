@@ -1,0 +1,27 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <div class="data_box mt10">
+    <div class="list" *ngFor="let item of dataList">
+      <div>{{item.title}}</div>
+      <div class="list_data">
+        <div [class]="item.num1>50&&item.no!=2?'text-green bold':item.num1<=50&&item.no!=2?'text-ff3861 bold':'bold'">
+          {{item.num1}}<span *ngIf="item.no==2">（{{item.num3}}）</span> <span *ngIf="item.no!=2">%</span>
+        </div>
+        <div>较昨日 <span class="icon">
+            <i nz-icon nzIconfont="icon-high" class="arrows" *ngIf="item?.contrast == 'up'"></i>
+            <i nz-icon nzIconfont="icon-low" class="arrows bg_red" *ngIf="item?.contrast == 'down'"></i>
+          </span><span>{{getAbs(item.num2)}}<span *ngIf="item.no!=2">%</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="data_box">
+    <div class="list" *ngFor="let item of dataList2">
+      <div>{{item.title}}</div>
+      <div class="list_data">
+        <div [class]="item.num1>50?'text-green bold':'text-ff3861 bold'">{{item.num1}}%</div>
+        <div></div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema">
+      </fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'customer_contact')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <nz-select [(ngModel)]="year" class="pl-sm" [nzDropdownMatchSelectWidth]="false" [ngStyle]="{width: '100px'}"
+        nzPlaceHolder="请选择年份" (ngModelChange)="yearChange()">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of yearOptions"></nz-option>
+      </nz-select>
+      <nz-select [(ngModel)]="filler_month" class="pl-sm" [nzDropdownMatchSelectWidth]="false"
+        [ngStyle]="{width: '100px'}" nzPlaceHolder="请选择月份" (ngModelChange)="monthChange()">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of monthOptions"></nz-option>
+      </nz-select>
+      <button acl [acl-ability]="'hospital_dev.add'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <span acl [acl-ability]="'hospital_dev.add'" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm">删除</button>
+      </span>
+      <button acl [acl-ability]="'hospital_dev.add'" nz-button class="ml-sm" nzType="primary"
+        (click)="import()">导入</button>
+      <button acl [acl-ability]="'hospital_dev.add'" nz-button class="ml-sm" nzType="primary"
+        (click)="importFlow()">导入提报销量</button>
+      <fs-async-export acl [acl-ability]="'hospital_dev.add'" #asyncExport [url]="exportUrl" btn_text="导出两率表"
+        [params]="exportParams"></fs-async-export>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{ selectedRows.length }}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st class="detail-table" [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+      [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+      [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [expand]="expand" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- ID表头 -->
+      <ng-template st-row="id_title" type="title" let-t>
+        <span class="mr-sm">ID</span>
+        <span class="point" nz-icon [nzType]="isExpandAll ? 'down' : 'right'" nzTheme="outline"
+          (click)="expandAll()"></span>
+      </ng-template>
+      <!-- ID -->
+      <ng-template st-row="id" let-item>
+        <i class="point" nz-icon [nzType]="item.expand ? 'down' : 'right'" nzTheme="outline"
+          (click)="rowExpand(item)"></i>
+        <span class="ml-sm">{{item.id}}</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 mr-sm">{{item?.creator?.dept_id}}</span>
+        <span>{{item?.creator?.dept_name}}</span>
+      </ng-template>
+      <!-- 区域负责人 -->
+      <ng-template st-row="manager" let-item>
+        <span class="gray-400 mr-sm">{{item?.creator?.id}}</span>
+        <span>{{item?.creator?.name}}</span>
+      </ng-template>
+      <!-- 终端名称 -->
+      <ng-template st-row="terminal" let-item>
+        <span class="gray-400 mr-sm">{{item?.terminal?.id}}</span>
+        <ellipsis *ngIf="item?.terminal?.name" tooltip length="20">{{item?.terminal?.name}}</ellipsis>
+      </ng-template>
+      <!-- 产品名称 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 mr-sm">{{item?.goods?.id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 是否标杆 -->
+      <ng-template st-row="is_bg" let-item>
+        <span>{{item?.is_bg===1?'是':'否'}}</span>
+      </ng-template>
+      <!-- 推广人 -->
+      <ng-template st-row="promoter" let-item>
+        <span class="gray-400 mr-sm">{{item?.promoter_id!=0?item?.promoter_id:''}}</span>
+        <span>{{item?.promoter}}</span>
+      </ng-template>
+      <ng-template #expand let-item>
+        <div style="width: 1200px;">
+          <st #dtl class="detail-table-show" [data]="item.month_list" [columns]="columnsDtl" [pi]="STConfig.pi"
+            [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+            [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+            [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+            (error)="error($event)" (change)="checkboxChange($event)">
+          </st>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

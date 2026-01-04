@@ -1,0 +1,335 @@
+@import url('./theme.less');
+@import url('./mixins.less');
+
+// wrapper section .content
+.wrapper {
+  background-color: @white;
+
+  .content {
+    margin-top: @header-search-height + 35px + 35px + 10px;
+
+    .ant-card {
+      overflow: hidden;
+    }
+  }
+}
+
+.alain-default__fixed .alain-default__content {
+  margin-top: 52px;
+  @media (max-width: 767px) {
+    margin-top: 64px;
+  }
+}
+
+// list wrap
+.list-wrap {
+  position: relative;
+  margin: 0 -24px;
+  .ant-card {
+    .ant-card-body {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+  }
+  // 表头固定
+  .ant-table {
+    .ant-table-body {
+      overflow-x: auto;
+      max-height: calc(100vh - 280px);
+      &::-webkit-scrollbar {
+        width: 0;
+      }
+      > table {
+        > thead {
+          > tr {
+            > th {
+              position: sticky;
+              z-index: 2;
+              top: 0;
+              &.ant-table-th-left-sticky,
+              &.ant-table-th-right-sticky {
+                z-index: 3;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// view layout
+.view-layout-container {
+  .list-wrap {
+    .ant-table {
+      .ant-table-body {
+        max-height: none;
+      }
+    }
+  }
+}
+
+// scroll
+.scrollbar-style-mixin(div);
+.scrollbar-style-mixin(span);
+
+// text align
+.text-center {
+  text-align: center;
+}
+
+// right header tabs
+reuse-tab {
+  &.ad-rt {
+    padding: 0;
+  }
+}
+
+// page header
+.alain-default .page-header {
+  > div {
+    padding: 0 24px;
+  }
+  .page-header__detail .page-header__title {
+    display: none;
+  }
+}
+
+// list btn list
+.list-btn-group {
+  padding: 25px 0 15px;
+}
+
+// functional group
+.fun-group {
+  height: 48px;
+  line-height: 48px;
+  margin: 0 0 8px 0;
+  .ant-btn-group {
+    .ant-btn {
+      line-height: 1;
+    }
+  }
+  .point {
+    margin-left: 10px;
+  }
+}
+
+// layout default
+layout-default {
+  overflow-y: hidden;
+}
+
+.pt64 {
+  margin-top: 114px;
+}
+
+// 重新覆盖自定义nztable样式
+st {
+  &.ant-table-default {
+    .ant-table {
+      border-top: none;
+      .ant-table-thead {
+        th {
+          padding: 8px 8px !important;
+          background: @gray-100!important;
+        }
+      }
+    }
+  }
+}
+
+// 覆盖nztable默认样式
+.ant-table {
+  border: none;
+  border-top: solid 1px lighten(@gray-200, 2%);
+  border-bottom: solid 1px lighten(@gray-100, 1%);
+  border-radius: 0 !important;
+  color: @content-text-color;
+  .operate {
+    text-align: center;
+  }
+  .ant-table-thead {
+    th {
+      font-weight: bold;
+      padding-top: 8px !important;
+      padding-bottom: 8px !important;
+      border-top: solid 1px rgba(255, 255, 255, 0.8);
+      background: lighten(@blue, 52%) !important;
+      &:first-child {
+        padding-left: 8px !important;
+      }
+    }
+  }
+  .ant-table-body {
+    margin: 0 !important;
+  }
+  .ant-table-tbody {
+    ul {
+      display: none !important;
+    }
+    > tr {
+      &:hover {
+        &.even > td,
+        > td {
+          // background: lighten(@gray-200, 2%)!important;
+          background: @white;
+        }
+      }
+      &.red {
+        * {
+          color: @red!important;
+        }
+      }
+      &.orange {
+        * {
+          color: @orange!important;
+        }
+      }
+      &.blue-00bbff {
+        * {
+          color: @blue-00bbff!important;
+        }
+      }
+      &.even {
+        > td {
+          background: lighten(@gray-100, 1%) !important;
+        }
+      }
+    }
+  }
+}
+
+// 下划线
+.text-underline {
+  text-decoration: underline;
+}
+
+// clear ul style
+.clearUlStyle,
+ul {
+  padding: 0;
+  margin: 0;
+  > li {
+    list-style-type: none;
+  }
+}
+
+// 去掉st组件加载白色透明效果
+.ant-table-wrapper {
+  .ant-spin-blur {
+    opacity: 1 !important;
+  }
+  .ant-spin-container::after {
+    background: transparent !important;
+  }
+}
+
+.sv__container {
+  .ant-row {
+    margin-bottom: 0;
+  }
+}
+
+// 终端
+.terminals_item {
+  // max-height: 100px;
+  // overflow-y: auto;
+  display: flex;
+  align-items: flex-start;
+  .title {
+    color: @blue;
+    padding: 6px 0;
+  }
+  > div {
+    padding: 6px 0;
+  }
+  .list {
+  }
+}
+
+// SF所有type=number强制设置宽度100%
+nz-input-number {
+  width: 100% !important;
+}
+
+// 去掉input为number类型时的箭头
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+}
+
+// 小色块
+.red-samll-block {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: @red;
+}
+
+.green-samll-block {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: @green;
+}
+
+.gray-samll-block {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: @gray-400;
+}
+
+// 所有表单项垂直间距设置
+.ant-form {
+  .ant-form-item {
+    margin-bottom: 6px;
+  }
+}
+
+// 禁用行样式
+.disabled-tr-row {
+  color: darken(@gray-200, 10%) !important;
+}
+
+// tinymce 隐藏编辑框默认提示
+.tox-notifications-container,
+.tox-statusbar__branding {
+  display: none !important;
+}
+
+// 保留空白字符
+.white-pre {
+  white-space: pre;
+}
+
+// 转款退款明细表单CLASS
+.transfers-money-detail-edit {
+  .ant-tabs-tab {
+    &.ant-tabs-tab-disabled {
+      display: none !important;
+    }
+  }
+}
+
+// 表头筛选下拉内容过多(溢出滚动)
+.ant-table-filter-dropdown .ant-dropdown-menu {
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+// 分割文字统一设置颜色
+.set-divider-color {
+  .ant-divider {
+    .ant-divider-inner-text {
+      color: @blue;
+    }
+  }
+}

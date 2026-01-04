@@ -1,0 +1,60 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered" class="main-list">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'apply_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button class="ml-sm" nzType="primary" (click)="addSetting()">新增</button>
+      <button nz-button class="ml-sm" nzType="primary" (click)="importFile()">导入</button>
+      <!-- -- ----  待扩展功能-- -- --- -  -->
+      <!-- <button nz-button class="ml-sm" nzType="primary" (click)="add(tplContent,tplFooter)">新增</button>
+      <ng-template #tplContent>
+        <div nz-row nzType="flex" nzJustify="space-around">
+          <button nz-button nzType="default">复制上一年</button>
+          <button nz-button nzType="primary" (click)="importFile()">导入excel</button>
+        </div>
+        <div></div>
+      </ng-template>
+      <ng-template #tplFooter>
+        <button nz-button nzType="default" (click)="closeTplModal()">
+          关闭
+        </button>
+      </ng-template> -->
+      <nz-popconfirm acl [acl-ability]="'deptgoodssa.invalid'" [nzTitle]="'确定要操作已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>失效</button>
+      </nz-popconfirm>
+      <button acl [acl-ability]="'deptgoodssa.export'" nz-button down-file [http-data]="exportParams"
+        file-name="业绩指标.xlsx" [http-url]="exportUrl">导出</button>
+    </div>
+
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="true"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="is_assessment" let-item>
+        <span>{{item?.is_assessment==0?"否":'是'}}</span>
+      </ng-template>
+      <ng-template st-row="is_centre_assessment" let-item>
+        <span>{{item?.is_centre_assessment==0?"否":'是'}}</span>
+      </ng-template>
+      <ng-template st-row="score_discount" let-item>
+        <span>{{getTrunc(item?.score_discount)}}%</span>
+      </ng-template>
+      <ng-template st-row="companys" let-item>
+        <span class="gray-400 mr-sm">{{item?.company_ids}}</span>
+        <span>{{item?.companys[0]?.name}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

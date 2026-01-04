@@ -1,0 +1,17 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    发票信息<span class="text-blue mr-md"> [{{record?.invoice?.cinfotypecode||"-"}}]</span>
+    <a [href]="record?.invoice?.attach?.download_path" target="_self">{{record?.invoice?.attach?'下载电子发票':''}}</a>
+  </div>
+</div>
+<nz-spin *ngIf="!record" class="modal-spin"></nz-spin>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+</st>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

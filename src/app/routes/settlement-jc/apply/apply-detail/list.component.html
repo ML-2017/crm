@@ -1,0 +1,70 @@
+<st class="mt-xs mb-xs" #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+    [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+    [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="collectionsTpl" [footer]="STConfig.footer"
+    (error)="error($event)" (change)="checkboxChange($event)">
+    <!-- 消息 -->
+    <ng-template st-row="message" let-item>
+        <div *ngIf="item?.message.length>0">
+            <div *ngFor="let k of item?.message; index as i" class="pl-xs red mb-10">
+                <ellipsis tooltip>{{i+1}}、{{ k }}</ellipsis>
+            </div>
+        </div>
+    </ng-template>
+    <!-- 流向 -->
+    <ng-template st-row="drug_flow_formal_id" let-item>
+        <a class="pr-xs" [routerLink]="['/flows/drugflowformal']" [queryParams]="{ id: item?.drug_flow_formal_id }">{{
+            item.drug_flow_formal_id }}</a>
+    </ng-template>
+    <!-- 税率 -->
+    <ng-template st-row="itaxrate" let-item>
+        <span>{{item?.itaxrate}}%</span>
+    </ng-template>
+    <!-- 终端完成率 -->
+    <ng-template st-row="completion_rate" let-item>
+        <span>{{item?.task_terminal?item?.task_terminal?.task_terminal_ledger?.completion_rate:0}}%</span>
+    </ng-template>
+    <!-- 标准配送费率 -->
+    <ng-template st-row="delivery_rate" let-item>
+        <span>{{item?.delivery_rate*100}}%</span>
+    </ng-template>
+    <!-- 任务表 -->
+    <ng-template st-row="task_terminal" let-item>
+        <span>{{item.task_terminal_id}}</span>/
+        <a class="pr-xs" [routerLink]="['/settlement-jc/client-task']"
+            [queryParams]="{ id: item?.task_terminal?.task?.id }">{{
+            item?.task_terminal?.task?.id}}</a>
+    </ng-template>
+    <!-- 基内JS金额 -->
+    <ng-template st-row="basis_sales_money" let-item>
+        <span nz-tooltip [nzTitle]="item?.basis_sales_money" *ngIf="item?.basis_sales_money>0; else elseBlock">
+            {{item?.basis_sales_money}}
+        </span>
+        <ng-template #elseBlock>
+            <span>{{item?.basis_sales_money}}</span>
+        </ng-template>
+    </ng-template>
+    <!-- 基外JS金额 -->
+    <ng-template st-row="promotion_sales_money" let-item>
+        <span nz-tooltip [nzTitle]="item?.promotion_sales_money" *ngIf="item?.promotion_sales_money>0; else elseBlock">
+            {{item?.promotion_sales_money}}
+        </span>
+        <ng-template #elseBlock>
+            <span>{{item?.promotion_sales_money}}</span>
+        </ng-template>
+    </ng-template>
+    <ng-template #collectionsTpl let-s>
+        <tr>
+            <td [ngStyle]="{'font-weight':'bold'}" [nzLeft]="i==0 ? '0px' : null"
+                *ngFor="let c of columns; let i=index">
+                <span *ngIf="i==0">
+                    合计
+                </span>
+                <span *ngIf="c.statistical">
+                    {{s[c.key]?.text}}
+                </span>
+            </td>
+        </tr>
+    </ng-template>
+</st>

@@ -1,0 +1,63 @@
+<div class="print-wraper">
+  <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+    <ng-template #message>
+      未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar"
+        target="_blank">Lodop插件</a>后刷新页面
+    </ng-template>
+  </nz-alert>
+  <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+    <ng-template #checkedLodop>
+      <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境, 请稍后...
+    </ng-template>
+  </nz-alert>
+
+  <!-- 打印区 -->
+  <div *ngIf="!error && isLoadLodop" class="print">
+    <div *ngIf="data.length > 0; else elseBlock">
+      <div class="fun-bar">
+        <button class="mb-sm" [hidden]="isPrintLabel" [nzLoading]="loading" nz-button nzType="default"
+          (click)="print(true)">打印预览</button>
+        <button class="mb-sm" [nzLoading]="loading" nz-button nzType="primary" (click)="print(false)">打印</button>
+        <div class="mb-sm" *ngIf="isPrintFhd">
+          <span class="ml-sm">打印模版：</span>
+          <nz-select class="w150" nzPlaceHolder="请选择打印模版" [(ngModel)]="printDiscountTemplate" nzAllowClear>
+            <nz-option [nzValue]="'sowDiscount'" nzLabel="折扣不单独打印"></nz-option>
+            <nz-option [nzValue]="'hiddenDiscount'" nzLabel="折扣单独打印"></nz-option>
+            <nz-option [nzValue]="'empty'" nzLabel="空白"></nz-option>
+          </nz-select>
+        </div>
+        <div class="mb-sm" *ngIf="isPrintFhd">
+          <span class="ml-sm">发货单打印机：</span>
+          <nz-select class="w260" nzPlaceHolder="请选择发货单打印机" [(ngModel)]="deliveryOrderPinter"
+            (ngModelChange)="changeDeliveryOrderPinter($event)">
+            <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+          </nz-select>
+        </div>
+        <div class="mb-sm" *ngIf="isPrintLabel">
+          <span class="ml-sm">标签打印机：</span>
+          <nz-select class="w260" nzPlaceHolder="请选择物流标签打印机" [(ngModel)]="logisticsTagsPinter"
+            (ngModelChange)="changeLogisticsTagsPinter($event)">
+            <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+          </nz-select>
+        </div>
+      </div>
+    </div>
+    <ng-template #elseBlock>
+      <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+      <div class="text-center red" *ngIf="!loading">{{data.length === 0 ? '没有可打印的数据' : ''}}</div>
+    </ng-template>
+  </div>
+  <!-- 打印记录列表 -->
+  <div class="print-history">
+    <st #print_st [data]="printUrl" size="small" [req]="{params: printParams}"
+      [res]="{reName:{list: 'data',  total: 'count'}}" [columns]="printColumns"></st>
+  </div>
+</div>
+<style type="text/css">
+  .print-tpl {
+    width: 100%;
+    display: none;
+  }
+</style>
+<!-- 物流标签打印模板 -->
+<div class="print-tpl"></div>

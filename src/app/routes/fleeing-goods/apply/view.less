@@ -1,0 +1,53 @@
+@import url('../../../../styles/view.less');
+
+.check,
+.customer,
+.goods,
+.dtl,
+.creator,
+.updater {
+    padding: 15px 0;
+    border-bottom: solid 1px @gray-100;
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    } 
+}
+.goods,
+.history {
+    ul {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        li {
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            list-style-type: none;
+            line-height: 32px;
+            min-height: 32px;
+            border-bottom: solid 1px @gray-100;
+            >span {
+                white-space: nowrap;
+                overflow-x: auto;
+            }
+            &:first-child {
+                border-top: solid 1px @gray-100;
+                box-shadow: 0 1px 1px @white inset;
+                background: lighten(@blue, 52%);
+                font-weight: bold;
+            }
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+    }
+}
+.basic-edit {
+    float: right;
+    padding: 0 10px;
+    cursor: pointer;
+    &:hover {
+        color: @blue;
+    }
+}

@@ -1,0 +1,48 @@
+@import url('../../../../../styles//theme.less');
+::ng-deep {
+    .modal-title {
+        cursor: default;
+        display: flex;
+        width: 100%;
+        align-items: center;
+        .title {
+            position: relative;
+            width: 15%;
+            cursor: move;
+            &:before {
+                content: '';
+                display: inline-block;
+                position: absolute;
+                width: 4px;
+                height: 16px;
+                background: @blue;
+                left: -8px;
+                top: 4px;
+            }
+        }
+        .mock-input-wrapper {
+            * {
+                font-size: @font-size-base;
+            }
+        }
+        .form-item {
+            width: 60%;
+            display: flex;
+            align-items: center;
+            .label {
+                margin-right: 10px;
+                font-size: @font-size-base;
+            }
+            .value {
+                width: 60%;
+            }
+        }
+    }
+    .select-table-wrap {
+        .ant-btn:not(.disabled) {
+            color: @white;
+            background: @blue;
+            border-color: @blue;
+        }
+    }
+}

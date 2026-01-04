@@ -1,0 +1,80 @@
+<div class="list-wrap page" *ngIf="personnel.length>0">
+  <!-- 左侧 -->
+  <div class="left">
+    <nz-tree [nzData]="personnel" nzBlockNode nzExpandAll [nzTreeTemplate]="TreeTpl">
+      <ng-template #TreeTpl let-node let-origin="origin">
+        <span class="ant-tree-node-content-wrapper" [ngClass]="{ 'ant-tree-node-selected': node.key == dept_id }"
+          (click)="changeDept(node)">{{node.title}}</span>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <!-- 右侧 -->
+  <div class="right">
+    <nz-card [nzBordered]="isCardBordered">
+      <div class="fun-group">
+        <p class="title">事业部：</p>
+        <input style="width: 140px;" nz-input placeholder="请输入事业部" [(ngModel)]="params.bus_name" />
+        <p class="title ml8">姓名：</p>
+        <input style="width: 120px" nz-input placeholder="请输入姓名" [(ngModel)]="params.user_name" />
+        <p class="title ml8">时间段：</p>
+        <nz-range-picker style="width: 200px;" [nzAllowClear]="true" [(ngModel)]="dateRange"
+          (ngModelChange)="onChangeDate($event)"></nz-range-picker>
+        <button class="ml-sm" nz-button nzType="primary" (click)="searchFrom()">搜索</button>
+        <button class="ml-sm" nz-button nzType="default" (click)="searchReset()">重置</button>
+        <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="params"
+          file-name="工作日报.xlsx" [http-url]="exportUrl">导出</button>
+      </div>
+      <!--table-->
+      <div class="pb-lg">
+        <nz-table #table #st nzBordered nzSize="small" [nzScroll]="tableData?.length?{ x: '1300px' }:{}"
+          [nzData]="tableData" [nzLoading]="isLoading" [nzFrontPagination]="false" [nzTotal]="total"
+          [(nzPageIndex)]="pi" [(nzPageSize)]="ps" [nzShowQuickJumper]="true" [nzShowSizeChanger]="true"
+          (nzPageIndexChange)="changePageIndex($event)" (nzPageSizeChange)="changePageSize($event)">
+          <thead>
+            <tr>
+              <th *ngFor="let col of columns">
+                {{ col.title }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of table.data; let i = index">
+              <ng-container *ngFor="let col of columns">
+                <td>
+                  <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                  <div *ngIf="col?.render == 'collect'">
+                    <nz-table [nzSize]="size" [nzPageSize]="100" #basicTable [nzData]="item.work_data">
+                      <thead>
+                        <tr>
+                          <th>工作日期</th>
+                          <th>是否出差</th>
+                          <th>是否外出</th>
+                          <th>非拜访工作计划数</th>
+                          <th>拜访工作计划数</th>
+                          <th>非拜访工作总结数</th>
+                          <th>实际已拜访数</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let data of basicTable.data">
+                          <td>{{data.work_date}}</td>
+                          <td>{{data.is_evection_visit}}</td>
+                          <td>{{data.is_out_visit_plan}}</td>
+                          <td>{{data.non_visit_plan_num}}</td>
+                          <td>{{data.visit_plan_num}}</td>
+                          <td>{{data.non_visit_num}}</td>
+                          <td>{{data.visit_num}}</td>
+                        </tr>
+                      </tbody>
+                    </nz-table>
+                  </div>
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+        </nz-table>
+      </div>
+    </nz-card>
+  </div>
+
+</div>

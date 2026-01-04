@@ -1,0 +1,32 @@
+@import url('../../../../../styles/theme.less');
+:host {
+    ::ng-deep {
+        .change_color {
+            .ant-table-tbody > tr.new td {
+                background: #ceffad!important;
+            }
+        } 
+        .terminals_item {
+            label {
+                overflow: hidden;
+                max-height: 40px;
+                >span:last-child {
+                    color: rgba(0, 0, 0, 0.9);
+                }
+            }
+            .partners {
+                padding-left: 22px;
+                color: @gray-400;
+                >span {
+                    display: inline-block;
+                    padding-right: 6px;
+                    &.edit-btn {
+                        &:hover {
+                            color: @blue;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

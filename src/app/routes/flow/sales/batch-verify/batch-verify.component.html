@@ -1,0 +1,37 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    流向核实确认
+  </div>
+</div>
+<nz-spin *ngIf="!record" class="modal-spin"></nz-spin>
+<form *ngIf="record" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item [nzFlex]="true" [ngClass]="'confirm-flow'">
+    <nz-form-label [nzSm]="4">确认流向</nz-form-label>
+    <nz-form-control [nzSm]="20">
+      <div class="lists">
+        <div class="item" *ngFor="let item of record">
+          <span>{{item.company}}</span>
+          <span>{{item.count}} (条)</span>
+        </div>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item [nzFlex]="true">
+    <nz-form-label [nzSm]="4">销售月份</nz-form-label>
+    <nz-form-control [nzSm]="20">
+      <nz-month-picker formControlName="check_month"></nz-month-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <span class="red" *ngIf="record.length<=0">当前选择数据中不存在未核实的数据，请重新选择！</span>
+      <button nz-button (click)="close($event)">
+        取消
+      </button>
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid||record.length<=0"
+        [nzLoading]="_flowService.http.loading">
+        确定
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

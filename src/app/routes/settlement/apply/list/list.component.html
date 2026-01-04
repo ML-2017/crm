@@ -1,0 +1,161 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBodyStyle]="{padding: canXsjlAcl ? '10px' : '15px'}" class="main-list" [nzBordered]="isCardBordered">
+    <nz-tabset *ngIf="!canXsjlAcl" [(nzSelectedIndex)]="tabIndex" [nzTabBarStyle]="{'margin-bottom': '8px'}"
+      nzSize="small" (nzSelectedIndexChange)="tabSelectIndexChange($event)">
+      <nz-tab [nzTitle]="tab.name" *ngFor="let tab of tabs"></nz-tab>
+    </nz-tabset>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'apply_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'settlement.create'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <nz-popconfirm acl [acl-ability]="'settlement.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="true"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="footerTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 审批状态 -->
+      <ng-template st-row="flow_status" let-item>
+        <div class="flow-status">
+          <a (click)="check(item)">
+            <span>{{item?._flow?.process_name ? item._flow?.process_name : item?._flow?.status_name}}</span>
+            <span class="pl-xs orange" *ngIf="item?._flow?.status == 1 && item?._flow?.checker_id">● 审</span>
+            <span class="pl-xs" *ngIf="item?._flow?.status == 2">● 完</span>
+          </a>
+        </div>
+      </ng-template>
+      <!-- 录入日期 -->
+      <ng-template st-row="createdAt" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="create_date_from" endKey="create_date_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" type="title" let-t>
+        <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)"
+          (reset)="filterReset($event)"></fs-dept-filter>
+      </ng-template>
+      <!-- 客户 -->
+      <ng-template st-row="customer" let-item>
+        <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="s1" let-item>
+        <fs-user-tooltip [data]="item.s1"></fs-user-tooltip>
+        <div class="gray-400 text-center" *ngIf="!item.s1">无记录</div>
+      </ng-template>
+      <!-- 片区经理 -->
+      <ng-template st-row="s2" let-item>
+        <fs-user-tooltip [data]="item.s2"></fs-user-tooltip>
+        <div class="gray-400 text-center" *ngIf="!item.s2">无记录</div>
+      </ng-template>
+      <!-- 结算会计 -->
+      <ng-template st-row="s3" let-item>
+        <fs-user-tooltip [data]="item.s3"></fs-user-tooltip>
+        <div class="gray-400 text-center" *ngIf="!item.s3">无记录</div>
+      </ng-template>
+      <!-- 结算组长 -->
+      <ng-template st-row="s4" let-item>
+        <fs-user-tooltip [data]="item.s4"></fs-user-tooltip>
+        <div class="gray-400 text-center" *ngIf="!item.s4">无记录</div>
+      </ng-template>
+      <!-- 财务副经理 -->
+      <ng-template st-row="s5" let-item>
+        <fs-user-tooltip [data]="item.s5"></fs-user-tooltip>
+        <div class="gray-400 text-center" *ngIf="!item.s5">无记录</div>
+      </ng-template>
+      <!-- 费用形式 -->
+      <ng-template st-row="fyType" let-item>
+        <span>{{item.fy_type_name}}</span>
+        <span class="text-blue p-sm">{{item.fy_kd}}%</span>
+      </ng-template>
+      <!-- 流向借支 -->
+      <ng-template st-row="isJz" let-item>
+        <span class="gray-400" *ngIf="item.is_jz == 0">
+          <i nz-icon nzType="close" nzTheme="outline"></i>
+        </span>
+        <span class="text-blue" *ngIf="item.is_jz == 1">
+          <i nz-icon nzType="check" nzTheme="outline"></i>
+        </span>
+        <span class="text-blue p-sm">{{item.jz_kd}}%</span>
+      </ng-template>
+      <ng-template st-row="memo" let-item>
+        <ellipsis length="16" tooltip>{{item?.memo}}</ellipsis>
+      </ng-template>
+      <!-- body tempate -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | _currency}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+      <!-- footer template -->
+      <ng-template #footerTpl>
+        <div class="table-footer" *ngIf="st?._oldData?.sum">
+          <!-- 本单金额 -->
+          <div class="jsTotal">
+            <div class="title">本单金额(元)</div>
+            <div class="content">
+              <span>{{jsTotalSum | formatCash}}</span>
+              <span>{{st?._oldData?.sum?.js_total | formatCash}}</span>
+            </div>
+          </div>
+          <!-- 共付金额 -->
+          <div class="payTotal">
+            <div class="title">共付金额(元)</div>
+            <div class="content">
+              <span>{{payTotalSum | formatCash}}</span>
+              <span>{{st?._oldData?.sum?.pay_total | formatCash}}</span>
+            </div>
+          </div>
+          <!-- 尾款金额 -->
+          <div class="restTotal">
+            <div class="title">尾款金额(元)</div>
+            <div class="content">
+              <span>{{restTotalSum | formatCash}}</span>
+              <span>{{st?._oldData?.sum?.rest_total | formatCash}}</span>
+            </div>
+          </div>
+          <!-- 历史尾款 -->
+          <div class="historyTotal">
+            <div class="title">历史尾款(元)</div>
+            <div class="content">
+              <span>{{historyTotalSum | formatCash}}</span>
+              <span>{{st?._oldData?.sum?.rest_history_total | formatCash}}</span>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

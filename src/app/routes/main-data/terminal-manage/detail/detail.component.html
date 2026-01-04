@@ -1,0 +1,37 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">终端详情</div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<div class="terminal-manage set-divider-color">
+    <sv-container [col]="4">
+        <fs-sv [columns]="basicColumns" [data]="i"></fs-sv>
+    </sv-container>
+    <!-- 终端分级 -->
+    <nz-divider nzOrientation="left" [nzText]="terminalDivider"></nz-divider>
+    <ng-template #terminalDivider>
+        <i nz-icon nzType="profile" theme="outline"></i>
+        终端分级
+    </ng-template>
+    <sv-container [col]="3">
+        <fs-sv [columns]="terminalColumns" [data]="i"></fs-sv>
+    </sv-container>
+    <!-- 销售情况 -->
+    <nz-divider nzOrientation="left" [nzText]="sellDivider"></nz-divider>
+    <ng-template #sellDivider>
+        <i nz-icon nzType="profile" theme="outline"></i>
+        销售情况
+    </ng-template>
+    <div class="total-statistics" *ngIf="totalStatistics">
+        <div class="item" *ngFor="let item of totalStatisticsItem">
+            <div class="name">{{item.title}}</div>
+            <div class="num">{{totalStatistics[item.index] | formatCash}}</div>
+        </div>
+    </div>
+    <st #st [data]="url" [columns]="dtlColumns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+        [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+        [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+        [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+        [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+        (error)="error($event)">
+    </st>
+</div>

@@ -1,0 +1,43 @@
+.alain-default {
+    &__fixed {
+        .reuse-tab {
+            left: 223px;
+        }
+    }
+    &__collapsed {
+        .reuse-tab { 
+            left: 87px;
+        }
+    }
+    .reuse-tab {
+        padding: 0;
+        z-index: 18;
+        .ant-tabs-nav {
+            .ant-tabs-tab {
+                padding: 1px 5px 5px 5px;
+                margin: 0;
+                &:hover {
+                    .reuse-tab__op {
+                        color: @white;
+                        opacity: 1;
+                        display: inline-block;
+                        background: @red;
+                    }
+                }
+                .name {
+                    padding-right: 26px;
+                }
+                &-active {
+                    background: @blue;
+                    color: @white;
+                }
+                .reuse-tab__op {
+                    top: 13px;
+                    right: 8px;
+                    display: inline-block;
+                    opacity: .4;
+                }
+            }
+        }
+    }
+}

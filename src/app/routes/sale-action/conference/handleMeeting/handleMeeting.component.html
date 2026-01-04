@@ -1,0 +1,14 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+        <span>{{btnType=='end'?'结束会议':'开始会议'}}</span>
+    </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<sf *ngIf="i" #sf mode="edit" [schema]="btnType=='end' ? endSchema : schema" [ui]="ui" [formData]="i || i.from"
+    button="none">
+    <div class="modal-footer">
+        <button nz-button type="button" (click)="close()">关闭</button>
+        <button nz-button type="submit" nzType="primary" (click)="save(sf.value)" [disabled]="!sf.valid"
+            [nzLoading]="_conferenceService.http.loading">保存</button>
+    </div>
+</sf>

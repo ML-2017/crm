@@ -1,0 +1,39 @@
+@import url('../../../../styles/theme.less');
+:host {
+    .table-footer {
+        display: flex;
+        margin: -16px;
+        border: solid 1px @gray-100;
+        background: @white;
+        .fkMoney {
+            display: flex;
+            flex-wrap: wrap;
+            .title {
+                width: 100px;
+                padding: 6px 10px;
+                background: @gray-100;
+            }
+            .content {
+                padding: 6px 10px;
+                width: ~'calc(100% - 100px)';
+                font-size: @font-size-md;
+                font-weight: bold;
+            }
+        }
+    }
+    .defult-popconfirm{
+      position: relative;
+      display: inline-block;
+
+      .dp-content{
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        z-index: -1;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+}

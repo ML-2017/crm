@@ -1,0 +1,22 @@
+{
+    "page.title.menu": "菜单管理",
+    "page.title.customer_management": "客户管理",
+    "page.title.goods": "货品基础信息",
+    "page.title.hospital": "医院维护",
+    "page.title.drug_store": "药店维护",
+    "page.title.factory": "生产厂家",
+    "page.title.goods_dept": "部门信息",
+    "page.title.dept_goods": "货品信息",
+    "page.title.province": "省",
+    "page.title.city": "市",
+    "page.title.district": "县/区",
+    "page.title.alias_type": "别名分类",
+    "page.title.alias_list": "别名记录",
+    "page.title.courier_company": "快递公司",
+    "page.title.attach_file": "电子档案",
+    "page.title.custom_contact": "客户联系人",
+    "page.title.visit": "客户商机",
+    "page.title.pricereq": "价格申请",
+    "page.title.price": "客户价格",
+    "page.title.salereq": "销售申请"
+}

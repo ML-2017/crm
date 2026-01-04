@@ -1,0 +1,26 @@
+<div class="slider-wrap">
+    <nz-carousel #carousel [nzAutoPlay]="isAutoplay">
+        <div nz-carousel-content *ngFor="let item of images">
+            <div class="title">{{item.file_name}}</div>
+            <img [appImageHttp]="item.show_path"/>
+        </div>
+    </nz-carousel>
+    <!-- 关闭 -->
+    <div class="colse" (click)="colse()">
+        <i nz-icon nzType="close" theme="outline"></i>
+    </div>
+    <!-- 上一张 -->
+    <a class="prev-btn" (click)="prev()">
+        <i nz-icon nzType="left" nzTheme="outline"></i>
+    </a>
+    <!-- 自动播放 -->
+    <a class="autoplay" (click)="autoplay()">
+        <i *ngIf="isAutoplay" nz-icon nzType="pause" nzTheme="outline"></i>
+        <i *ngIf="!isAutoplay" nz-icon nzType="caret-right" nzTheme="outline"></i>
+    </a>
+    <!-- 下一张 -->
+    <a class="next-btn" (click)="next()">
+        <i nz-icon nzType="right" nzTheme="outline"></i>
+    </a>
+    <div class="mask-bg"></div>
+</div>

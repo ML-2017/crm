@@ -1,0 +1,136 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'pricereq_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export acl [acl-ability]="'centralized_procurement_task_ledger.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <span class="ml-sm" acl [acl-ability]="'centralized_procurement_settlement.calc_index'" nz-popconfirm
+        nzTitle="确认重计选中项吗?" (nzOnConfirm)="reCalculate()">
+        <button [disabled]="!selectId" nz-button nzType="primary" class="mr-sm">重计</button>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChangeOne($event)">
+      <!-- 区域经理 -->
+      <ng-template st-row="creator" let-item>
+        <span class="pr-xs gray-400">{{item?.creator_id}}</span>
+        <span>{{item?.creator?.name}}</span>
+      </ng-template>
+      <!-- 推广人 -->
+      <ng-template st-row="promoter" let-item>
+        <span class="pr-xs gray-400">{{item?.promoter_id}}</span>
+        <span>{{item?.promoter?.name}}</span>
+      </ng-template>
+      <!-- 效期 -->
+      <ng-template st-row="validated_month" let-item>
+        <span>{{item?.effective_month}}~{{item?.validated_month}}</span>
+      </ng-template>
+      <!-- 品类 -->
+      <ng-template st-row="goods_class" let-item>
+        <span class="pr-xs gray-400">{{item?.goods_class_id}}</span>
+        <span>{{item?.goods_class?.name}}</span>
+      </ng-template>
+      <!-- 完成率 -->
+      <ng-template st-row="completion_rate_" let-item>
+        <span>{{item.completion_rate}}%</span>
+      </ng-template>
+    </st>
+    <div>
+      <nz-radio-group style="margin: 20px 0 20px 0;" [(ngModel)]="radioValue">
+        <label nz-radio nzValue="2">盒</label>
+        <label nz-radio nzValue="1">片</label>
+      </nz-radio-group>
+      <fs-async-export #asyncExport [url]="exportUrlDtl" [params]="exportDtlParams"></fs-async-export>
+    </div>
+    <st #taskTerminal1 *ngIf="radioValue=='1'" [data]="taskTerminalUrl" [columns]="taskColumns" [pi]="STConfig.pi"
+      [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+      [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}"
+      [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+      [footer]="STConfig.footer" (error)="error($event)" [body]="bodyTpl1" (change)="checkboxChange($event)">
+      <!-- 省市区 -->
+      <ng-template st-row="province" let-item>
+        <span>{{item?.hospital?.province_name}}/{{item?.hospital?.city_name}}/{{item?.hospital?.district_name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 医院名称 -->
+      <ng-template st-row="hospital" let-item>
+        <span class="pr-xs gray-400">{{item?.hospital_id}}</span>
+        <span>{{item?.hospital?.name}}</span>
+      </ng-template>
+      <!-- 完成率 -->
+      <ng-template st-row="completion_rate" let-item>
+        <span>{{item.completion_rate}}%</span>
+      </ng-template>
+      <!-- body tpl-->
+      <ng-template #bodyTpl1 let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of taskColumns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+    <st #taskTerminal2 *ngIf="radioValue=='2'" [data]="taskTerminalUrl" [columns]="taskColumns2" [pi]="STConfig.pi"
+      [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+      [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}"
+      [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+      [footer]="STConfig.footer" (error)="error($event)" [body]="bodyTpl2" (change)="checkboxChange($event)">
+      <!-- 省市区 -->
+      <ng-template st-row="province" let-item>
+        <span>{{item?.hospital?.province_name}}/{{item?.hospital?.city_name}}/{{item?.hospital?.district_name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 医院名称 -->
+      <ng-template st-row="hospital" let-item>
+        <span class="pr-xs gray-400">{{item?.hospital_id}}</span>
+        <span>{{item?.hospital?.name}}</span>
+      </ng-template>
+      <!-- 完成率 -->
+      <ng-template st-row="completion_rate" let-item>
+        <span>{{item.completion_rate}}%</span>
+      </ng-template>
+      <!-- body tpl-->
+      <ng-template #bodyTpl2 let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of taskColumns2; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

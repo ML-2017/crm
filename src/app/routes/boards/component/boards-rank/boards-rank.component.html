@@ -1,0 +1,13 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <div class="navs">
+    <!-- 切换nav -->
+    <div class="nav-li" *ngFor="let item of navList" [ngClass]="{ act: item.value == nav }" (click)="changeNav(item.value)">
+      {{ item.label }}
+    </div>
+  </div>
+  <div class="content m-flex-1 m-flex">
+    <mai-bar-chart-rank #chart style="width: 100%;height: 100%;" [colors]="['#1890ff', '#e7be00', '#ec2f96', '#2cd363', '#e73724']">
+    </mai-bar-chart-rank>
+  </div>
+</div>

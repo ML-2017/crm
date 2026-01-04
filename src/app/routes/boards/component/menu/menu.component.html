@@ -1,0 +1,26 @@
+<div class="m-mb-20 m-relative">
+  <div class="page-title">
+    <div class="text">{{ title }}</div>
+    <!-- <i
+      nz-icon
+      [nzType]="open ? 'caret-down' : 'caret-up'"
+      nzTheme="outline"
+      style="font-size: 30px; color: #08c;cursor: pointer;"
+      (click)="tiggerMenu()"
+    ></i> -->
+  </div>
+  <!-- <div *ngIf="open" class="m-flex-center page-menu m-mt-3 ">
+    <div
+      class="pm-li"
+      [ngClass]="{ act: item.link == currentUrl }"
+      [routerLink]="item.link"
+      *ngFor="let item of menuList"
+    >
+      {{ item.title }}
+    </div>
+  </div> -->
+  <div *ngIf="showBack && !isHomeUrl" class="back-btn m-flex">
+    <div class="back" (click)="gotoBack()"></div>
+    <div class="home" (click)="gotoHome()"></div>
+  </div>
+</div>

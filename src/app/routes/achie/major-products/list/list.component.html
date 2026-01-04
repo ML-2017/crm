@@ -1,0 +1,90 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'searchGoods')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="重点产品达成列表"
+        [http-url]="exportUrl">导出</button>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 部门表头 -->
+      <ng-template st-row="dept" type="title" let-t>
+        <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)"
+          (reset)="filterReset($event)"></fs-dept-filter>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <div class="tooltip-wrap">
+          {{ item?.dept?.name }}
+        </div>
+      </ng-template>
+      <ng-template st-row="goods_class" let-item>
+        <span class="gray-400 pr-sm">{{item?.goods_class?.id}}</span>
+        <span>{{item?.goods_class?.name}}</span>
+      </ng-template>
+      <ng-template st-row="month_1" let-item>
+        <span>{{item?.month_1}}</span> /
+        <span [style.color]="setColor(item?.month_1,item?.achievement[0].total)">{{item?.achievement[0].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_2" let-item>
+        <span>{{item?.month_2}}</span> /
+        <span [style.color]="setColor(item?.month_2,item?.achievement[1].total)">{{item?.achievement[1].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_3" let-item>
+        <span>{{item?.month_3}}</span> /
+        <span [style.color]="setColor(item?.month_3,item?.achievement[2].total)">{{item?.achievement[2].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_4" let-item>
+        <span>{{item?.month_4}}</span> /
+        <span [style.color]="setColor(item?.month_4,item?.achievement[3].total)">{{item?.achievement[3].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_5" let-item>
+        <span>{{item?.month_5}}</span> /
+        <span [style.color]="setColor(item?.month_5,item?.achievement[4].total)">{{item?.achievement[4].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_6" let-item>
+        <span>{{item?.month_6}}</span> /
+        <span [style.color]="setColor(item?.month_6,item?.achievement[5].total)">{{item?.achievement[5].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_7" let-item>
+        <span>{{item?.month_7}}</span> /
+        <span [style.color]="setColor(item?.month_7,item?.achievement[6].total)">{{item?.achievement[6].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_8" let-item>
+        <span>{{item?.month_8}}</span> /
+        <span [style.color]="setColor(item?.month_8,item?.achievement[7].total)">{{item?.achievement[7].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_9" let-item>
+        <span>{{item?.month_9}}</span> /
+        <span [style.color]="setColor(item?.month_9,item?.achievement[8].total)">{{item?.achievement[8].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_10" let-item>
+        <span>{{item?.month_10}}</span> /
+        <span [style.color]="setColor(item?.month_10,item?.achievement[9].total)">{{item?.achievement[9].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_11" let-item>
+        <span>{{item?.month_11}}</span> /
+        <span
+          [style.color]="setColor(item?.month_11,item?.achievement[10].total)">{{item?.achievement[10].total}}</span>
+      </ng-template>
+      <ng-template st-row="month_12" let-item>
+        <span>{{item?.month_12}}</span> /
+        <span
+          [style.color]="setColor(item?.month_12,item?.achievement[11].total)">{{item?.achievement[11].total}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

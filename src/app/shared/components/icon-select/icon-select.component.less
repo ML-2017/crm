@@ -1,0 +1,42 @@
+@import url('../../../../styles/theme.less');
+
+:host ::ng-deep {
+    .icon-select {
+        position: relative;
+        nz-input-group {
+            width: 100%;
+        }
+        &.expand {
+            .icon-list {
+                overflow-y: auto;
+                height: 50vh;
+                padding: 10px;
+            }
+        }
+        .anticon {
+            cursor: pointer;
+        }
+        .icon-list {
+            height: 0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            overflow: hidden;
+            transition: .2s;
+            position: absolute;
+            z-index: 999;
+            background: @white;
+            box-shadow: 0 0 2px rgba(0, 0, 0, .4);
+            li {
+                list-style-type: none;
+                font-size: 1rem;
+                cursor: pointer;
+                padding: 6px 0;
+                &:hover {
+                    color: @blue;
+                }
+            }
+        }
+    }
+}

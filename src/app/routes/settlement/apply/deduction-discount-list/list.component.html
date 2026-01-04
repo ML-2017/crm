@@ -1,0 +1,43 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">抵扣票折</div>
+</div>
+<div class="fun-group">
+  <nz-select [ngStyle]="{ width: '150px' }" [(ngModel)]="params.type" [nzAllowClear]="true" nzPlaceHolder="请选择票折类型">
+    <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of ticketDiscountTypeOptions"></nz-option>
+  </nz-select>
+  <input class="ml-sm mr-sm" [ngStyle]="{ width: '200px' }" nz-input placeholder="请输入终端名称"
+    [(ngModel)]="params.terminal_name" />
+  <nz-range-picker [ngStyle]="{ width: '220px' }" [nzAllowClear]="true" [(ngModel)]="dateRange"
+    (ngModelChange)="onChangeDate($event)"></nz-range-picker>
+  <button class="ml-sm" nz-button nzType="primary" (click)="search()">搜索</button>
+  <button class="ml-sm" nz-button nzType="default" (click)="searchReset()">重置</button>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 货品 -->
+  <ng-template st-row="goods" let-item>
+    <span class="gray-400 mr-sm">{{item?.ticket_discount_ledger_dtl?.ticket_discount_ledger?.goods?.id}}</span>
+    <span>{{item?.ticket_discount_ledger_dtl?.ticket_discount_ledger?.goods?.name}}</span>
+  </ng-template>
+  <!-- 规格 -->
+  <ng-template st-row="goods_type" let-item>
+    <ellipsis length="12" tooltip>{{item?.ticket_discount_ledger_dtl?.ticket_discount_ledger?.goods?.type}}</ellipsis>
+  </ng-template>
+  <!-- 终端 -->
+  <ng-template st-row="terminal" let-item>
+    <span class="gray-400 mr-sm ml-sm">{{item?.ticket_discount_ledger_dtl?.terminal?.id}}</span>
+    <ellipsis length="12" tooltip>{{item?.ticket_discount_ledger_dtl?.terminal?.name}}</ellipsis>
+  </ng-template>
+</st>
+<!-- 脚 -->
+<div class="modal-footer m-flex m-justify-content-start">
+  <div class="flex">
+    二次议价抵扣：<b class="blue mr-md">{{st?._oldData?.yj_amount | formatCash}}（元）</b>
+    库存补差抵扣：<b class="blue mr-md">{{st?._oldData?.bc_amount | formatCash}}（元）</b>
+    总计：<b class="red mr-md">{{st?._oldData?.total | formatCash}}（元）</b>
+  </div>
+</div>

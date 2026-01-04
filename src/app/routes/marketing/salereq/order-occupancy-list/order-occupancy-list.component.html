@@ -1,0 +1,36 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">订单占用明细</div>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page"
+  [noResult]="STConfig.noResult" [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay"
+  [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl" [rowClassName]="rowClassName"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 区域经理 -->
+  <ng-template st-row="creator" let-item>
+    <span class="gray-400 pr-xs">{{item?.creator?.id}}</span>
+    <span>{{item?.creator?.name}}</span>
+  </ng-template>
+  <!-- 部门 -->
+  <ng-template st-row="dept" let-item>
+    <span class="gray-400 pr-xs">{{item.creator.dept_id}}</span>
+    <span>{{item.creator.dept_name}}</span>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>
+<div class="modal-footer">
+  <button nz-button type="submit" [nzType]="'primary'" (click)="close()">关闭</button>
+</div>

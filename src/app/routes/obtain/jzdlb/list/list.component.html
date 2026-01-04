@@ -1,0 +1,121 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" style="left: 244px"
+    [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'jzdlb_search', null)" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'jz.record.update.plan.repayment.at'" nz-button class="ml-sm mr-sm" nzType="primary"
+        (click)="updateTime()">更新计划还款日期和回款周期</button>
+      <nz-button-group acl [acl-ability]="'jz_record.edit.type'">
+        <button nz-button nzType="primary" [disabled]="isDisabledUpdateType" (click)="updateType()">
+          更新计息借支类别
+        </button>
+        <button nz-button nzType="primary" nz-tooltip nzTooltipTitle="只有付款方式为部门借支才能操作更新"
+          [disabled]="isDisabledUpdateType">
+          <i nz-icon nzType="question-circle" nzTheme="outline"></i>
+        </button>
+      </nz-button-group>
+      <nz-button-group acl [acl-ability]="'jz_record.edit.creator'">
+        <button class="ml-sm" nz-button nzType="primary" [disabled]="!isDisabledUpdateManagerType"
+          (click)="updateManager()">
+          更改计息区域经理
+        </button>
+        <button nz-button nzType="primary" nz-tooltip nzTooltipTitle="只有相同的所属公司才能操作更改"
+          [disabled]="!isDisabledUpdateManagerType">
+          <i nz-icon nzType="question-circle" nzTheme="outline"></i>
+        </button>
+      </nz-button-group>
+      <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [multiSort]="STConfig.multiSort" [scroll]="STConfig.scroll"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="footerTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="id" let-item>
+        <span class="blue point" (click)="viewPage(item)">{{ item.id }}</span>
+      </ng-template>
+      <!-- 借支类别 -->
+      <ng-template st-row="type" let-item>
+        {{item.type_name}}
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="gray-400 mr-sm">{{item.company.id}}</span>
+        <span>{{item.company.name}}</span>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span class="gray-400 mr-sm">{{item?.operator_id&&item?.operator_id>0?item?.operator_id:null}}</span>
+        <span>{{item?.operator?.name}}</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 mr-sm">{{item?.dept_id&&item?.dept_id>0?item?.dept_id:null}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="manager" let-item>
+        <span class="gray-400 mr-sm">{{item?.manager_id&&item?.manager_id>0?item?.manager_id:null}}</span>
+        <span>{{item?.manager?.name}}</span>
+      </ng-template>
+      <!-- 计息区域经理 -->
+      <ng-template st-row="jx_creator" let-item>
+        <span class="gray-400 mr-sm">{{item?.jx_creator_id }}</span>
+        <span>{{item?.jx_creator?.name}}</span>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <span class="gray-400 mr-sm">{{item?.updater?.id}}</span>
+        <span>{{item?.updater?.name}}</span>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+      <!-- footer tpl -->
+      <ng-template #footerTpl>
+        <div class="table-footer">
+          <!-- 借支金额 -->
+          <div class="fkMoney">
+            <div class="title">借支金额(元)</div>
+            <div class="content">
+              <span>{{st?._oldData?.total | formatCash}}</span>
+            </div>
+          </div>
+          <!-- 欠款金额 -->
+          <div class="fkMoney">
+            <div class="title">欠款金额(元)</div>
+            <div class="content">
+              <span>{{st?._oldData?.weihuan_total | formatCash}}</span>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

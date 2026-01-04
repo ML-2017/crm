@@ -1,0 +1,44 @@
+<div class="list-wrap">
+  <page-header [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button class="ml-sm" nzType="primary" (click)="add()">新增</button>
+      <nz-popconfirm *ngIf="selectedRows.length" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="batchRemove()">
+        <button nz-button nzType="danger" class="ml-sm" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st 
+      [data]="url" 
+      [columns]="columns" 
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size" 
+      [rowClassName]="STConfig.rowClassName" 
+      [res]="STConfig.res" 
+      [req]="STConfig.req" 
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page" 
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="{}"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)"></st>
+  </nz-card>
+</div>

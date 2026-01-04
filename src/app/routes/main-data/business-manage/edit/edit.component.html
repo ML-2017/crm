@@ -1,0 +1,271 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+        <span *ngIf="record.id else elseBlock">{{title}} {{record.id}} 信息</span>
+        <ng-template #elseBlock>
+          <span>新增</span>
+        </ng-template>
+      </div>
+  </div>
+  <nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+  <form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm(validateForm.getRawValue())">
+    <div nz-row>
+      <ng-container>
+        <!-- 基础信息 -->
+        <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+        <ng-template #baseDivider>
+          <i nz-icon nzType="profile" theme="outline"></i>
+          基础信息
+        </ng-template>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">商业公司名称</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="name" nz-input placeholder="请填写商业公司名称">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">商业公司ERP编码</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="code" nz-input placeholder="请填写商业公司ERP编码">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8" *ngIf="isView">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">省市区县</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <nz-cascader formControlName="region" [nzOptions]="district"></nz-cascader>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8" *ngIf="isView">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">合同有效期</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <nz-date-picker formControlName="contract_expire_day" nzPlaceHolder="请选择合同有效期"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="isView">
+        <!-- 资质信息 -->
+        <nz-divider nzOrientation="left" [nzText]="aptitudeDivider"></nz-divider>
+        <ng-template #aptitudeDivider>
+          <i nz-icon nzType="profile" theme="outline"></i>
+          资质信息
+        </ng-template>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">医疗机构执业许可证</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="licence_no" nz-input placeholder="请填写医疗机构执业许可证">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">许可证有效期至</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <nz-date-picker formControlName="licence_expire_day" nzPlaceHolder="请选择许可证有效期至"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">GSP编号</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="gsp_no" nz-input placeholder="请填写GSP编号">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">GSP证书有效期至</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <nz-date-picker formControlName="gsp_no_expire_day" nzPlaceHolder="请选择GSP证书有效期至"></nz-date-picker>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="isView">
+        <!-- 经营信息 -->
+        <nz-divider nzOrientation="left" [nzText]="manageDivider"></nz-divider>
+        <ng-template #manageDivider>
+          <i nz-icon nzType="profile" theme="outline"></i>
+          经营信息
+        </ng-template>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">法人</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="artificial_person" nz-input placeholder="请填写法人">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">销售区域</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="sale_area" nz-input placeholder="请填写销售区域">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">财务负责人</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="finance_chief" nz-input placeholder="请填写财务负责人">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">财务联系电话</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="finance_chief_tel" nz-input placeholder="请填写财务联系电话">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="isView">
+        <!-- 开票信息 -->
+        <nz-divider nzOrientation="left" [nzText]="invoiceDivider"></nz-divider>
+        <ng-template #invoiceDivider>
+          <i nz-icon nzType="profile" theme="outline"></i>
+          开票信息
+        </ng-template>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">开票名称</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="invoice_title" nz-input placeholder="请填写开票名称">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">纳税人识别号</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="scc_no" nz-input placeholder="请填写纳税人识别号">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">开户行</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="bank" nz-input placeholder="请填写开户行">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">银行账号</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="bank_account" nz-input placeholder="请填写银行账号">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">地址</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="invoice_address" nz-input placeholder="请填写地址">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">电话</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="invoice_tel" nz-input placeholder="请填写电话">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="isView">
+        <!-- 收货信息 -->
+        <nz-divider nzOrientation="left" [nzText]="goodsDivider"></nz-divider>
+        <ng-template #goodsDivider>
+          <i nz-icon nzType="profile" theme="outline"></i>
+          收货信息
+        </ng-template>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">收货人</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="consignee" nz-input placeholder="请填写收货人">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">收货人电话</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="consignee_tel" nz-input placeholder="请填写收货人电话">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">仓库联系人</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="warehouse_liaison" nz-input placeholder="请填写仓库联系人">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="8">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="8">仓库联系人电话</nz-form-label>
+            <nz-form-control [nzSpan]="16">
+              <input type="text" formControlName="warehouse_liaison_tel" nz-input placeholder="请填写仓库联系人电话">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="16">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="4" nzRequired>仓库地址</nz-form-label>
+            <nz-form-control [nzSpan]="20">
+              <input type="text" formControlName="warehouse_address" nz-input placeholder="请填写仓库地址">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </ng-container>
+      <ng-container>
+        <!-- 物流标签 -->
+        <nz-divider nzOrientation="left" [nzText]="logisticsDivider"></nz-divider>
+        <ng-template #logisticsDivider>
+          <i nz-icon nzType="profile" theme="outline"></i>
+          物流标签
+        </ng-template>
+        <div nz-col nzSpan="12">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="5">物流标签公司简称</nz-form-label>
+            <nz-form-control [nzSpan]="19">
+              <input type="text" formControlName="short_name_of_express" nz-input placeholder="请填写物流标签公司简称">
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+        <div nz-col nzSpan="12">
+          <nz-form-item>
+            <nz-form-label [nzSpan]="5" >是否打印物流标签</nz-form-label>
+            <nz-form-control [nzSpan]="19">
+              <nz-radio-group formControlName="is_print_of_express">
+                <label nz-radio [nzValue]="1">是</label>
+                <label nz-radio [nzValue]="0">否</label>
+              </nz-radio-group>
+            </nz-form-control>
+          </nz-form-item>
+        </div>
+      </ng-container>
+    </div>
+    <nz-form-item class="submit-button" *ngIf="!isView">
+      <nz-form-control [nzSpan]="24">
+        <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_mainDataService.http.loading">确定</button>
+        <button nz-button (click)="close($event)">关闭</button>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+  

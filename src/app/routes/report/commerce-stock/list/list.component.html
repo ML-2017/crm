@@ -1,0 +1,125 @@
+<div class="list-wrap">
+    <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+      <ng-template #phAction>
+        <!--search-->
+        <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+      </ng-template>
+    </page-header>
+    <nz-card [nzBordered]="isCardBordered">
+      <div class="fun-group">
+        <fs-input-search (advanced)="advancedSearch(searchSchema, 'business_manage_search')" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+        <button acl [acl-ability]="'comp.invent.export.report'" nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="商业公司库存报表列表" [http-url]="exportUrl">导出</button>
+        <button acl [acl-ability]="'comp.invent.create.report'" nz-button class="ml-sm" nzType="primary" (click)="generateReport()" [nzLoading]="isLoading">刷新数据</button>
+        <span class="pl-md">
+          报表每晚自动统计，最新统计时间：
+          <i nz-icon nzType="loading" *ngIf="isLoading else elseBlock"></i>
+          <ng-template #elseBlock>
+            {{lastUpdateTime}}
+          </ng-template>
+        </span>
+      </div>
+      <!--table-->
+      <st #st
+        [data]="url"
+        [columns]="columns"
+        [pi]="STConfig.pi"
+        [ps]="STConfig.ps"
+        [size]="STConfig.size"
+        [rowClassName]="STConfig.rowClassName"
+        [res]="STConfig.res"
+        [req]="STConfig.req"
+        [bordered]="STConfig.bordered"
+        [page]="STConfig.page"
+        [noResult]="STConfig.noResult"
+        [loading]="STConfig.loading"
+        [loadingDelay]="STConfig.loadingDelay"
+        [scroll]="STConfig.scroll"
+        [multiSort]="STConfig.multiSort"
+        [rowClickTime]="STConfig.rowClickTime"
+        [header]="STConfig.header"
+        [footer]="STConfig.footer"
+        (error)="error($event)"
+        (change)="checkboxChange($event)">
+      <!-- 批次 -->
+      <ng-template st-row="batch" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let inedx; let i = index">
+            {{obj.goods_batch}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 月份 -->
+      <ng-template st-row="month" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.month}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 上月进货(数量) -->
+      <ng-template st-row="lastIncoming" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.last_incoming}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 上月销量(数量) -->
+      <ng-template st-row="lastVolume" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.last_sales_volume}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 本月初库存 -->
+      <ng-template st-row="currentInventory" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.this_inventory}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 上月初库存 -->
+      <ng-template st-row="prevInentory" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.last_inventory}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 前三月平均销量(数量) -->
+      <ng-template st-row="average" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.average_sales_three_months}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 库存预计周转天数(季度) -->
+      <ng-template st-row="quarter" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.quarter_turnover_days}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 库存预计周转天数(月度) -->
+      <ng-template st-row="monthly" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.monthly_turnover_days}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 库存状态描述 -->
+      <ng-template st-row="status" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="setTableStripe(item.children, obj, i)" *ngFor="let obj of item?.children; let i = index">
+            {{obj.descr}}
+          </div>
+        </div>
+      </ng-template>
+      </st>
+    </nz-card>
+  </div>

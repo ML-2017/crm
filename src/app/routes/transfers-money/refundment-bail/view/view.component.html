@@ -1,0 +1,162 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 保证金退款单 #{{record?.id}}
+    <!-- 窜货 -->
+    <span *ngIf="i?.is_fleeing_goods" class="type-tag ml-sm">
+      <i class="back">窜</i>
+    </span>
+  </div>
+</ng-template>
+<fs-view-container #view [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="!isEmpty(i)">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+            <a class="pl-xs" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+              [nzPopoverContent]="attachContent">
+              [<i nz-icon nzType="paper-clip" theme="outline"></i>附件]
+              <ng-template #attachTitle>附件{{i?.attach_files.length}}个</ng-template>
+              <ng-template #attachContent>
+                <div class="attachment" *ngIf="i.attach_files">
+                  <span class="d-block" *ngFor="let item of i.attach_files; index as idx">
+                    <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                      [file-name]="item?.file_name">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{item.file_name}}
+                    </a>
+                    <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(i.attach_files, idx, item)">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{item.file_name}}
+                    </a>
+                  </span>
+                </div>
+              </ng-template>
+            </a>
+            <span acl [acl-ability]="'transfer.btk.print'" nz-tooltip nzTitle="打印" (click)="printer($event)"
+              class="basic-edit">
+              <i nz-icon nzType="printer" nzTheme="outline"></i>
+            </span>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="上传" (click)="basicUpload($event)" class="basic-edit">
+              <i nz-icon nzType="upload" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 配送公司 -->
+            <ng-template sv-row="company" let-item>
+              <span class="pr-xs gray-400">{{item?.company?.id}}</span>
+              <span>{{item?.company?.name}}</span>
+              <button *ngIf="item?.is_delivery_company_show_fleeing_goods>0" nz-button class="ml-sm" nzType="danger"
+                nzSize="small" (click)="untreatedFleeingGoods(item,'delivery_company')">窜</button>
+            </ng-template>
+            <!-- 货品 -->
+            <ng-template sv-row="goods" let-item>
+              <span class="pr-xs gray-400">{{item?.goods?.id}}</span>
+              <span>{{item?.goods?.name}}</span>
+            </ng-template>
+            <!-- 区域经理 -->
+            <ng-template sv-row="manager" let-item>
+              <span class="p-sm gray-400">{{item.manager?.id}}</span>
+              <span>{{item.manager?.name}}</span>
+              <span class="p-sm">[{{item.dept?.id}}{{item.dept?.name}}]</span>
+            </ng-template>
+            <!-- 备注 -->
+            <ng-template sv-row="memo" let-item>
+              <ellipsis lines="1" tooltip>{{item.memo}}</ellipsis>
+            </ng-template>
+            <!-- 是否推广保证金 -->
+            <ng-template sv-row="is_tg" let-item>
+              <span class="red" *ngIf="item?.is_tg">是</span>
+              <span class="green" *ngIf="!item?.is_tg">否</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="p-sm gray-400">{{item.dept_id}}</span>
+              <span>{{item.dept_name}}</span>
+            </ng-template>
+            <!-- 业务员 -->
+            <ng-template sv-row="operator" let-item>
+              <span class="p-sm gray-400">{{item?.operator?.id}}</span>
+              <span>{{item?.operator?.name}}</span>
+              <button *ngIf="item?.is_customer_show_fleeing_goods>0" nz-button class="ml-sm" nzType="danger"
+                nzSize="small" (click)="untreatedFleeingGoods(item,'customer')">窜</button>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+        <sv-container [col]="4">
+          <div class="item h-line"></div>
+          <fs-sv class="item" [columns]="paymentCompany" [data]="i">
+            <!-- 金额 -->
+            <ng-template sv-row="amount" let-item>
+              <b class="red">{{item?.amount}}</b>
+              <span (click)="checkWhxAmount(item)" class="red ml-sm point">（未核销金额：{{item?.whx_amount}}）</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--明细-->
+      <div class="dtl">
+        <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction"
+          (nzSelectedIndexChange)="tabsChange($event)">
+          <nz-tab [nzTitle]="detailTabTitle">
+            <ng-template #detailTabTitle>
+              申请单明细({{detailInstance?.instance?.st?._oldData?.count}})
+            </ng-template>
+            <ng-template #detailContainer></ng-template>
+          </nz-tab>
+        </nz-tabset>
+        <ng-template #extraAction>
+          <div class="btn-group">
+            <button *ngIf="i?._auth?.edit && currentTabIndex == 0" (click)="detailInstance?.instance?.add()"
+              nzSize="small" nz-button nzType="default">新增细单</button>
+            <nz-popconfirm *ngIf="currentTabIndex == 0" [nzTitle]="'确定要批量删已选项？'"
+              (nzOnConfirm)="detailInstance?.instance?.remove()">
+              <button [disabled]="!detailInstance?.instance?.auth.delete" nzSize="small" nz-button nzType="danger"
+                nz-popconfirm>删除</button>
+            </nz-popconfirm>
+          </div>
+        </ng-template>
+      </div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i> 已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

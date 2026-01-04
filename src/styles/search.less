@@ -1,0 +1,36 @@
+#search {
+    border-bottom: solid 1px @gray-200;
+    padding: 15px 0;
+    .ant-form {
+        display: flex;
+        @media screen and (max-width: 768px) {
+            display: block;
+        }
+        sf-item {
+            width: 90%;
+            sf-object {
+                >nz-row {
+                    display: flex;
+                    flex-wrap: wrap;
+                    justify-content: flex-end;
+                }
+            }
+        }
+        .sf-btns {
+            display: flex;
+            width: 140px;
+            .ant-form-item-control {
+                white-space: nowrap;
+            }
+        }
+        .ant-form-item {
+            .ant-form-item-control-wrapper {
+                width: 100%;
+            }
+        }
+    }
+    nz-form-item {
+        display: flex;
+        padding-bottom: 12px;
+    }
+}

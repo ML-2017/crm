@@ -1,0 +1,50 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 单号 -->
+      <ng-template st-row="discount_id" let-item>
+        <a *ngIf="item?.source_type == 1" [routerLink]="['/discount/sum']"
+          [queryParams]="{id: item?.discount_id}">{{item?.discount_id}}</a>
+        <a *ngIf="item?.source_type == 2" [routerLink]="['/discount/sale-book']"
+          [queryParams]="{id: item?.discount_id}">{{item?.discount_id}}</a>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods?.id}}</span>
+        <span class="pr-xs">{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 是否计入业绩 -->
+      <ng-template st-row="is_performance" let-item>
+        <span>{{item.is_performance==1 ? '是' : '否'}}</span>
+      </ng-template>
+      <!-- 本次使用金额 -->
+      <ng-template st-row="money" let-item>
+        <fs-single-edit #single class="d-inline-block" [isEdit]="item._auth.edit"
+          (onchange)="editDtlChange({ money: $event }, item, single)" type="number"
+          [value]="item.money"></fs-single-edit>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

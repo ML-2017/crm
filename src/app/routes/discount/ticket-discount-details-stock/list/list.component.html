@@ -1,0 +1,78 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered" class="main-list">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'apply_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export acl [acl-ability]="'ticket_discount.dtl.report.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="true"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 所属部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 mr-sm">{{item?.ticket_discount_ledger?.dept?.id}}</span>
+        <span>{{item?.ticket_discount_ledger?.dept?.name}}</span>
+      </ng-template>
+      <!-- 商业名称 -->
+      <ng-template st-row="company" let-item>
+        <span class="gray-400 mr-sm">{{item?.ticket_discount_ledger?.company?.id}}</span>
+        <span>{{item?.ticket_discount_ledger?.company?.name}}</span>
+      </ng-template>
+      <!-- 商业分子公司 -->
+      <ng-template st-row="commercial_company" let-item>
+        <span class="gray-400 mr-sm">{{item?.delivery_child_company_id}}</span>
+        <span>{{item?.delivery_child_company_name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 mr-sm">{{item?.ticket_discount_ledger?.goods?.id}}</span>
+        <span>{{item?.ticket_discount_ledger?.goods?.name}}</span>
+      </ng-template>
+      <!-- 终端 -->
+      <ng-template st-row="terminal" let-item>
+        <span>[{{item?.terminal?.type_name}}]</span>
+        <span class="gray-400 mr-sm ml-sm">{{item?.terminal?.id}}</span>
+        <span>{{item?.terminal?.name}}</span>
+      </ng-template>
+      <!-- 关联JS -->
+      <ng-template st-row="settlement" let-item>
+        <nz-tag *ngIf="item?.settlement_dtls.length<=0;else elseBlock" [nzColor]="'#cccccc'">无</nz-tag>
+        <ng-template #elseBlock>
+          <nz-tag *ngFor="let item of item?.settlement_dtls"
+            [nzColor]="getTagColor(item?.settlement?._flow?.status)">{{item?.settlement_id}}
+            [{{item?.settlement?._flow?.status_name}}]</nz-tag>
+        </ng-template>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item?.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

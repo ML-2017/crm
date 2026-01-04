@@ -1,0 +1,17 @@
+<div #input class="input-group">
+    <div>
+        <i class="icon" nz-icon nzType="search" (click)="onSearch()" theme="outline"></i>
+        <input type="text" nz-input [placeholder]="placeholder" [(ngModel)]="value" />
+        <i *ngIf="value" class="close" nz-icon nzType="close-circle" theme="fill" (click)="clear($event, 'clear')"></i>
+    </div>
+    <!-- 刷新按钮 -->
+    <button nz-button nzType="default" class="ml-sm" (click)="refurbish()"><i nz-icon nzType="reload" nzTheme="outline"></i></button>
+    <!-- 高级查询按钮 -->
+    <div class="ml-sm advanced-search-btn">
+      <button *ngIf="isAdvancedSearch"  (click)="advancedSearch()" nz-button  nzType="default">
+        {{buttonText}}
+      </button>
+      <i *ngIf="queryNum > 0" nz-icon nzType="close-circle" nzTheme="fill" (click)="clear($event, 'clearAdvanced')"></i>
+    </div>
+
+</div>

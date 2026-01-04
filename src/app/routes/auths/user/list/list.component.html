@@ -1,0 +1,62 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'user_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'user.create'" nz-button class="ml-sm" nzType="primary" (click)="add()">新增</button>
+      <nz-popconfirm acl [acl-ability]="'user.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="roles" let-item>
+        <span *ngFor="let role of item?.roles">{{role.display_name}} </span>
+      </ng-template>
+      <ng-template st-row="branching" let-item>
+        <span *ngFor="let item of item?.branching">{{item.text}} </span>
+      </ng-template>
+      <ng-template st-row="companys" let-item>
+        <span *ngFor="let company of item?.bind_sys_company">{{company.name}} </span>
+      </ng-template>
+      <ng-template st-row="manager" let-item>
+        <span *ngFor="let manager of item?.uf_managers">{{manager?.name}} </span>
+      </ng-template>
+      <ng-template st-row="assist_depts" let-item>
+        <span>
+          {{item?.assist_depts.length>0?item?.assist_depts[0].name:''}}
+        </span>
+        <span class="blue point" *ngIf="item?.assist_depts.length>1" nz-popover nzPopoverTitle="辅助部门"
+          [nzPopoverContent]="contentTemplate" nzPopoverPlacement="leftBottom">
+          [更多]
+        </span>
+        <ng-template #contentTemplate>
+          <div style="max-height:420px;overflow-y: auto">
+            <p *ngFor="let role of item?.assist_depts">{{role.name}}</p>
+          </div>
+        </ng-template>
+      </ng-template>
+      <ng-template st-row="position" let-item>
+        <ellipsis length="10" tooltip>{{item?.position}}</ellipsis>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

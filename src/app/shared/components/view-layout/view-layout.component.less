@@ -1,0 +1,61 @@
+@import url("../../../../styles/theme.less");
+
+:host {
+    height: 100%;
+    ::ng-deep {
+        .header {}
+        .view-layout-container {
+            height: 100%;
+            display: flex;
+            #expand-button {
+                cursor: pointer;
+                position: absolute;
+                z-index: 666;
+                right: 0;
+                top: 38vh;
+                width: 8px;
+                height: 24px;
+                background: darken(@gray-200, 40%);
+                transition: 0.2s;
+                &:hover {
+                    background: @blue;
+                }
+                >i {
+                    position: absolute;
+                    top: 6px;
+                    right: -3px;
+                    font-size: 10px;
+                    color: @white;
+                    transform: scale(0.6);
+                }
+            }
+            &.expand-right-column {
+                #expand-button {
+                    right: 240px;
+                    width: 5px;
+                }
+                .left {
+                    width: ~"calc(100% - 240px)";
+                }
+                .right {
+                    display: block;
+                }
+            }
+            .left {
+                width: 100%;
+                height: 100%;
+                overflow: hidden;
+                position: relative;
+                padding: 10px;
+                border-right: solid 2px @gray-100;
+            }
+            .right {
+                display: none;
+                padding: 10px;
+                width: 240px;
+                height: 100%;
+                transition: 0.2s;
+            }
+        }
+    }
+}

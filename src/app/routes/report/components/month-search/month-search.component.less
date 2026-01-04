@@ -1,0 +1,28 @@
+@import url('../../../../../styles/theme.less');
+
+:host {
+    line-height: 33px;
+    ::ng-deep {
+        .input-group {
+            display: flex;
+            >div {
+                position: relative;
+                height: 33px;
+            }
+
+            .close {
+                cursor: pointer;
+                position: absolute;
+                right: 30px;
+                top: 50%;
+                transform: translateY(-50%);
+                z-index: @basic-index;
+            }
+           
+            .advanced-search-btn {
+                left: -1px;
+                height: 33px;
+            }
+        }
+    }
+}

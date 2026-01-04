@@ -1,0 +1,53 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'drugflow_search')" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'ai_header.add'" class="ml-sm" nz-button nzType="primary" (click)="add()">新增</button>
+      <nz-button-group class="pl-sm">
+        <button acl [acl-ability]="'ai_header.import'" nz-button (click)="importFile()">导入</button>
+        <button acl [acl-ability]="'ai_header.export'" nz-button down-file [http-data]="exportParams" file-name="智能表头导出.xlsx" [http-url]="exportUrl">导出</button>
+      </nz-button-group>
+      <nz-button-group acl [acl-ability]="'ai_header.change_status'" class="pl-sm">
+        <button nz-button [disabled]="!selectedRows.length" (click)="statusChange(1)">启用</button>
+        <button nz-button [disabled]="!selectedRows.length" (click)="statusChange(0)">停用</button>
+      </nz-button-group>
+      <nz-popconfirm acl [acl-ability]="'ai_header.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point"> 
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st 
+      [data]="url" 
+      [columns]="columns" 
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size" 
+      [rowClassName]="STConfig.rowClassName" 
+      [res]="STConfig.res" 
+      [req]="STConfig.req" 
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page" 
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="STConfig.scroll"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)" 
+      (change)="checkboxChange($event)">
+    </st>
+  </nz-card>
+</div>

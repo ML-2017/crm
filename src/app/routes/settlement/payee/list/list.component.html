@@ -1,0 +1,135 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'settlement_payee_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+        <fs-async-export acl [acl-ability]="'settlement.payee.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <button acl [acl-ability]="'settlement.payee.edit_pk'" class="ml-sm" nz-button nzType="default"
+        [disabled]="!selectedRows.length" (click)="edit_pk()">批量修改排款日期/开票单位</button>
+      <button acl [acl-ability]="'settlement.payee.edit_oa'" class="ml-sm" nz-button nzType="default"
+        [disabled]="!selectedRows.length" (click)="edit_oa()">批量修改OA流水单号</button>
+      <div class="defult-popconfirm ml-sm">
+        <button acl [acl-ability]="'settlement.merge.create'"
+          [disabled]="!selectedRows.length || sysCompanyWeight.length > 1" nz-button nzType="default"
+          (click)="beforeMerge()">{{sysCompanyWeight.length > 1 ? '同一所属公司才可合并' : '合并记录'}}</button>
+        <nz-popconfirm #popconfirm [nzTitle]="'确定要合并记录吗？'" (nzOnConfirm)="merge()"> <span nz-popconfirm
+            class="dp-content"></span></nz-popconfirm>
+      </div>
+      <nz-popconfirm acl [acl-ability]="'settlement.payee.destroy'" [nzTitle]="'确定要删除已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: '2900px'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="footerTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 付款信息 -->
+      <ng-template st-row="merge" let-item>
+        <div *ngIf="item.merge; else elseMerge">
+          <div *ngIf="item.merge.pay_at; else elsePayAt">
+            <span>{{item.merge?.payer?.name}}</span>
+            <span class="pl-sm gray-400">{{item.merge?.pay_at}}</span>
+          </div>
+          <ng-template #elsePayAt>未付款</ng-template>
+        </div>
+        <ng-template #elseMerge>未合并</ng-template>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="customer" let-item>
+        <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+      </ng-template>
+      <!-- 开户所在地 -->
+      <ng-template st-row="region" let-item>
+        {{item?.payee?.province_name}}
+        <span *ngIf="item?.payee?.city_name">/</span>
+        {{item?.payee?.city_name}}
+        <span *ngIf="item?.payee?.district_name">/</span>
+        {{item?.payee?.district_name}}
+      </ng-template>
+      <!-- 合并记录 -->
+      <ng-template st-row="mergeRecord" let-item>
+        <a (nzVisibleChange)="mergeRecord($event, item.merge?.id)" nz-popover nzPopoverPlacement="leftTop"
+          [nzPopoverTitle]="item.merge?.id" nzPopoverTrigger="click"
+          [nzPopoverContent]="contentTemplate">{{item.merge?.id}}</a>
+        <ng-template #contentTemplate>
+          <nz-spin *ngIf="!mergeData" nzSimple></nz-spin>
+          <div *ngIf="mergeData">
+            <div *ngFor="let col of mergeColumn">
+              <div *ngIf="col.index == 'payees'; else elsePayees">
+                <!-- JS单/会计审核/排款日期 -->
+                <span style="width: 200px; font-weight: bold;">{{col.title}}</span>：
+                <div class="scroll-auto">
+                  <div *ngFor="let payee of mergeData.payees">
+                    <span>{{payee?.settlement?.id}}/</span>
+                    <span>{{payee?.settlement?.s3?.name}} {{payee?.settlement?.s3_at | date:'yyyy-MM-dd'}}/</span>
+                    <span>{{payee?.pk_at | date:'yyyy-MM-dd'}}</span>
+                  </div>
+                </div>
+              </div>
+              <ng-template #elsePayees>
+                <span style="width: 200px; font-weight: bold;">{{col.title}}</span>：
+                <span>{{deepGet(mergeData, col.index)}}</span>
+              </ng-template>
+
+            </div>
+          </div>
+        </ng-template>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <ellipsis length="16" tooltip>{{item.memo}}</ellipsis>
+      </ng-template>
+      <ng-template st-row="mobile" let-item>
+        <span>{{item?.payee?.is_company==0?item?.payee?.mobile:''}}</span>
+      </ng-template>
+      <!-- body tpl-->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | _currency}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+      <!-- footer tpl -->
+      <ng-template #footerTpl>
+        <div class="table-footer">
+          <!-- 付款金额 -->
+          <div class="fkMoney">
+            <div class="title">付款金额(元)</div>
+            <div class="content">
+              <span>{{fkMoneySum | formatCash}}</span>/<span>{{st?._oldData?.sum_fk_money | formatCash}}</span>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

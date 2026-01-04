@@ -1,0 +1,74 @@
+<div class="kernel-board-page">
+  <app-boards-component-scale-page (resizePage)="pageResize()">
+    <app-boards-menu [title]="'数字化营销平台'"></app-boards-menu>
+    <div class="m-flex-1 m-flex">
+      <!-- 左边 -->
+      <div class="page-left m-flex-column">
+        <div class="m-pb-20">
+          <mai-part-box [notitle]="true">
+            <mai-time-box></mai-time-box>
+          </mai-part-box>
+        </div>
+        <div class="m-flex-1">
+          <div class="m-pb-20" style="height: 35%;">
+            <mai-part-box>
+              <div class="title-content">
+                <div>重点产品销量情况</div>
+                <div class="title-link" routerLink="/boards/weight-product">
+                  详情信息<i
+                    nz-icon
+                    nzType="double-right"
+                    nzTheme="outline"
+                  ></i>
+                </div>
+              </div>
+              <app-boards-component-boards-key-product
+                #keyProductList
+                [url]="keyProducteUrl"
+              ></app-boards-component-boards-key-product>
+            </mai-part-box>
+          </div>
+          <div style="height: 65%;">
+            <mai-part-box>
+              <div class="title-content">目标金额完成情况</div>
+              <app-boards-kernel-money #money></app-boards-kernel-money>
+            </mai-part-box>
+          </div>
+        </div>
+      </div>
+      <!-- 中间 -->
+      <div class="page-center m-flex-1 m-flex-column">
+        <mai-map-card #mapCard></mai-map-card>
+        <div class="m-flex-1">
+          <mai-map-chart
+            #map
+            [params]="mapData"
+            [colors]="['#313695', '#4575b4', '#74add1','#5030a2']"
+            (onChange)="getMapAreaData($event)"
+          ></mai-map-chart>
+        </div>
+      </div>
+      <!-- 右边 -->
+      <div class="page-right">
+        <div class="m-pb-20" style="height: 55%;">
+          <mai-part-box>
+            <div class="title-content">指标分数完成情况</div>
+            <app-boards-kernel-score
+              #score
+              class="m-mb-20"
+            ></app-boards-kernel-score>
+          </mai-part-box>
+        </div>
+        <div style="height: 45%;">
+          <mai-part-box>
+            <div class="title-content">销售地区排行Top5</div>
+            <app-boards-component-boards-rank
+              #rank
+              [url]="rankUrl"
+            ></app-boards-component-boards-rank>
+          </mai-part-box>
+        </div>
+      </div>
+    </div>
+  </app-boards-component-scale-page>
+</div>

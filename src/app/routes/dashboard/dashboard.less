@@ -1,0 +1,295 @@
+@import url('../../../styles/theme.less');
+
+.dashboard-wrapper {
+    margin: 10px -14px;
+    .user {
+        display: flex;
+        align-items: center;
+        .ant-avatar {
+            width: 52px;
+            height: 52px;
+        }
+        .desc {
+            padding-left: 10px;
+            font-size: (@font-size-base + 1);
+            line-height: 26px;
+        }
+    }
+    .statistics-wrap {
+        color: @white;
+        .left-content {
+            margin-right: -6px;
+        }
+        .rounded-md {
+            position: relative;
+            min-height: 100px;
+            overflow: hidden;
+            padding: 10px;
+        }
+        .rounded-la {
+            position: relative;
+            min-height: 210px;
+            overflow: hidden;
+            padding: 10px;
+        }
+    }
+
+    .salereq,
+    .salerecord,
+    .settlement,
+    .agreement,
+    .cockpit,
+    .client,
+    .company,
+    .weight-products {
+        ::ng-deep {
+            nz-spin {
+                color: @white;
+                .ant-spin-dot-item {
+                    background-color: #ffffff;
+                }
+            }
+        }
+        .name {
+            font-weight: 400;
+            font-size: @font-size-md;
+            text-shadow: 0 1px 0 rgba(0,0,0,0.14);
+        }
+        .icon {
+            position: absolute;
+            text-align: right;
+            color: @white;
+            bottom: 15px;
+            opacity: 0.4;
+            right: 15px;
+            z-index: 10;
+            font-weight: bold;
+            font-size: @font-size-lg * 2.2;
+            &:hover {
+                opacity: 1;
+                cursor: pointer;
+                transition: 0.8;
+            }
+        }
+        .content {
+            position: relative;
+            .num {
+                font-size: @font-size-base * 3;
+            }
+            .unit {
+                font-size: @font-size-md;
+            }
+        }
+    }
+
+    // 中心驾驶舱
+    .cockpit {
+      background-color: rgb(99, 138, 128);
+      min-height: 200px;
+    }
+
+    // 重点产品销量情况
+    .weight-products {
+      background-color: rgb(42,38,64);
+    }
+
+    .title {
+        color: #fff;
+        font-size: 15px;
+    }
+
+    .specificContent {
+        display: flex;
+        margin-top: 20px;
+        width: 100%;
+        .specificPrice{
+            margin-left: 15px;
+            .priceStyle {
+                margin-bottom:10px;
+                .priceTitle {
+                    margin-bottom:0px;
+                    font-size:14px;
+                }
+                .num {
+                    font-size: 22px;
+                    font-weight: 400;
+                    // margin-top: -10px;
+                    line-height: 18px;
+                }
+                .unit {
+                    font-size: 15px;
+                }
+            }
+        }
+    }
+
+    // 销售
+    .salereq {
+        background-color: #1890ff;
+    }
+
+    // 备案
+    .salerecord {
+        background-color: #45a912;
+    }
+
+    // 结算单
+    .settlement {
+        background-color: #0ca0a0;
+    }
+
+    // 协议
+    .agreement {
+        background-color: #ec2f96;
+    }
+
+    // 客户
+    .client {
+        background-color: #EF8C8C;
+    }
+
+    // 公司
+    .company {
+        background-color: #F2A86F;
+    }
+
+    .visit-add {
+        font-size: @font-size-base * 1.6;
+        &:hover {
+            color: @blue;
+        }
+    }
+
+    // 用户
+    .user-data {
+        color: lighten(@content-text-color, 32%);
+        border-radius: 4px;
+        overflow: hidden;
+        background: @white;
+        padding: 22px;
+        .name {
+            font-size: @font-size-base * 1.4;
+            color: @content-text-color;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            .account-setting {
+                cursor: pointer;
+                color: lighten(@content-text-color, 32%);
+                &:hover {
+                    color: @blue;
+                }
+            }
+        }
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: @font-size-md;
+            >li {
+                width: 50%;
+                line-height: 26px;
+            }
+        }
+    }
+
+    // 问题查询
+    .question-query {
+        .content {
+            .item {
+                padding: 10px 0;
+                >div {
+                    &:nth-child(1) {
+                        padding-right: 10px;
+                    }
+                }
+            }
+            .query-msg {
+                padding: 10px;
+            }
+            .select-group {
+                display: flex;
+                >* {
+                    &:nth-child(1) {
+                        padding-right: 10px;
+                    }
+                }
+            }
+        }
+        .desc {
+            font-size: 13px;
+            color: darken(@gray-400, 10%);
+        }
+    }
+}
+
+::ng-deep {
+    .ant-timeline-item {
+        padding-bottom: 16px;
+        &.ant-timeline-item-last {
+            .ant-timeline-item-content {
+                min-height: auto;
+            }
+        }
+    }
+}
+
+::ng-deep {
+    // 覆盖原有日历格式高度
+    .my-schedule {
+        // 隐藏日历(年月)
+        .ant-radio-group {
+            display: none;
+        }
+        .icon-task {
+            font-size: (@font-size-md * 1.5);
+            position: relative;
+            top: -10px;
+            color: @green;
+        }
+        // 缩小日历格子高度
+        .ant-fullcalendar-fullscreen {
+            .ant-fullcalendar-date {
+                height: 44px;
+                .ant-fullcalendar-content {
+                    overflow: visible;
+                }
+            }
+        }
+    }
+    .technical-assistance {
+        margin-top: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        border-top: solid 1px @gray-100;
+        border-left: solid 1px @gray-100;
+        .item {
+            display: flex;
+            width: 50%;
+            padding: 6px 0!important;
+            align-items: flex-start;
+            border-right: solid 1px @gray-100;
+            border-bottom: solid 1px @gray-100;
+            .icon {
+                color: darken(@gray-100, 4%);
+                padding-left: 12px;
+                font-size: @font-size-lg * 2.5;
+            }
+            .right {
+                h6 {
+                    color: lighten(@black, 40%);
+                }
+                p {
+                    padding: 0!important;
+                    margin: 0!important;
+                    &:nth-child(1) {
+                        color: @black;
+                    }
+                    &:nth-child(2) {
+                        color: @black;
+                    }
+                }
+            }
+        }
+    }
+}

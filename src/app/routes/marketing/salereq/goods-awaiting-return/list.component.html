@@ -1,0 +1,72 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card class="main-list" [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, searchRecallKey)" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <span acl [acl-ability]="'salereq.return.mark'" class="ml-sm" nz-popconfirm nzTitle="确认标记已处理选中项吗?"
+        (nzOnConfirm)="markProcessed()">
+        <button nz-button nzType="primary" [disabled]="!auth.mark">
+          标记已处理
+        </button>
+      </span>
+      <fs-async-export acl [acl-ability]="'salereq.return.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{ selectedRows.length }}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 客户 -->
+      <ng-template st-row="customer" let-item>
+        <span class="pr-xs gray-400">{{item?.customer_id}}</span>
+        <span>{{item?.customer_name}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>
+
+<!-- 确认生成退货单模板 -->
+<ng-template #backTpl>
+  <div [ngStyle]="{ 'padding-top': '16px' }">
+    <div style="margin-bottom: 30px;">
+      是否需收货：
+      <nz-radio-group [(ngModel)]="isBack" (ngModelChange)="changeIsBack($event)">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </div>
+    <div style="margin-bottom: 30px;">
+      是否需换货：
+      <nz-radio-group [(ngModel)]="need_to_exchange">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </div>
+    <div *ngIf="need_to_exchange==1">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="7">换货区域经理</nz-form-label>
+        <nz-form-control [nzSpan]="17">
+          <fs-select-table [(ngModel)]="exchange_user_id" [data]="userData" [url]="userConfig.url"
+            [params]="userConfig.params" [modalSize]="userConfig.modalSize"
+            [tableColumn]="userConfig.columns"></fs-select-table>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </div>
+</ng-template>

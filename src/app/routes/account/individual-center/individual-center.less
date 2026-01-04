@@ -1,0 +1,128 @@
+@import url('../../../../styles/theme.less');
+
+:host {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 0;
+    .avatar {
+        text-align: center;
+        padding: 18px 0;
+        .name {
+            font-size: @font-size-base * 1.2;
+            font-weight: bold;
+            padding: 15px 0;
+        }
+        >.ant-avatar {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 140px;
+            height: 140px;
+            font-size: (@font-size-base * 4);
+            line-height: 100px;
+            border: solid 3px rgba(0,0,0,0.2);
+            border-radius: 50%;
+        }
+    }
+    .info {
+        border-bottom: solid 1px lighten(@gray-200, 6%);
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+        ul {
+            >li {
+                line-height: 1.8;
+                >span {
+                    &:nth-child(1) {
+                        font-weight: bold;
+                        display: inline-block;
+                        text-align: right;
+                        margin-right: 10px;
+                    }
+                }
+            }
+        }
+    }
+    .roles {
+        padding-bottom: 15px;
+        .title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        ul {
+            li {
+                line-height: 1.8;
+                display: inline-block;
+                border: dashed 1px @gray-200;
+                margin: 2px;
+                border-radius: @radiusSmall;
+                padding: 0 10px;
+            }
+        }
+    }
+    .clerk {
+        .title {
+            .roles .title;
+            margin-bottom: 0;
+        }
+        .assistant-li {
+            // position: relative;
+            // width: 33%;
+            padding: 12px 15px;
+            // margin: 12px 12px 12px 0;
+            line-height: 28px;
+            border: dashed 1px @gray-200;
+            &:nth-child(3n) {
+                margin-right: 0;
+            }
+            .btn {
+                position: absolute;
+                top: 6px;
+                right: 15px;
+            }
+            >span {
+                display: inline-block;
+                &:nth-child(1) {
+                    font-weight: bold;
+                }
+                &:nth-child(2) {
+                    padding-left: 6px;
+                }
+            }
+        }
+    }
+    .col-left,
+    .col-right {
+        background: @white;
+        padding: 15px;
+        box-shadow: 0 2px 2px rgba(0,0,0,0.1);
+    }
+    .col-left {
+        width: 30%;
+    }
+    .col-right {
+        margin-left: 15px;
+        width: ~"calc(70% - 7.5px)";
+    }
+    // upload
+    .upload-wrapper {
+        position: relative;
+        padding-right: 100px;
+        ::ng-deep {
+            .ant-upload { 
+                display: block;
+                .ant-btn {
+                    width: 100%;
+                }
+            }
+            .upload-btn {
+                width: 90px;
+                position: absolute;
+                right: 0;
+                top: 0;
+            }
+        }
+    }
+}
+.flex{
+  display: flex;
+}

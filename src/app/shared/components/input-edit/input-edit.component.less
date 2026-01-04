@@ -1,0 +1,32 @@
+@import url('../../../../styles/theme.less');
+:host {
+    cursor: pointer;
+    &:hover {
+        color: @blue;
+        .edit-icon {
+            color: @blue;
+        }
+    }
+    .edit-icon {
+        color: @gray-400;
+    }
+}
+::ng-deep {
+    .ant-popover-inner-content {
+        display: flex;
+        align-items: center;
+        i {
+            cursor: pointer;
+            font-size: @font-size-lg;
+            padding: 6px 10px;
+            border: solid 1px @gray-100;
+            border-radius: @radiusSmall;
+            margin-left: 8px;
+            &.save {
+                background: @blue;
+                border-color: @blue;
+                color: @white;
+            }
+        }
+    }
+}

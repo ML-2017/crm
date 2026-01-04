@@ -1,0 +1,20 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search [isAdvancedSearch]="false" class="d-inline-block" [debounce]="ISConfig.debounce"
+        [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"></fs-input-search>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 部门 -->
+      <ng-template st-row="depts" let-item>
+        <div [ngStyle]="{ 'white-space': 'initial' }">{{joinDepts(item.depts)}}</div>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

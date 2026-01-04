@@ -1,0 +1,70 @@
+<ng-template #title>
+  <div class="title">
+      <i nz-icon nzType="idcard" theme="fill"></i> #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div class="basic-info" *ngIf="i">
+          <sv-container>
+            <sv-title>基础数据</sv-title>
+            <fs-sv [columns]="basicColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+        <!--申请单-->
+        <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+          <nz-tab nzTitle="申请单">
+            <st #st
+              [data]="priceReq" 
+              [columns]="priceReqColumns" 
+              [pi]="STConfig.pi"
+              [ps]="STConfig.ps"
+              [size]="STConfig.size" 
+              [rowClassName]="STConfig.rowClassName" 
+              [res]="STConfig.res" 
+              [req]="STConfig.req" 
+              [bordered]="STConfig.bordered"
+              [page]="STConfig.page" 
+              [expand]="expand"
+              [noResult]="STConfig.noResult"
+              [loading]="STConfig.loading"
+              [loadingDelay]="STConfig.loadingDelay"
+              [scroll]="STConfig.scroll"
+              [multiSort]="STConfig.multiSort"
+              [rowClickTime]="STConfig.rowClickTime"
+              [header]="STConfig.header"
+              [body]="detailTpl"
+              [footer]="STConfig.footer"
+              (error)="error($event)" 
+              (change)="checkboxChange($event)"></st>
+          </nz-tab>
+        </nz-tabset>
+        <ng-template #extraAction></ng-template>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--客户-->
+      <div class="customer">
+          <sv-container [col]="1">
+            <sv-title><b>客户</b></sv-title>
+            <fs-sv [columns]="customerColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+        <!--创建人-->
+        <div class="creator">
+          <sv-container [col]="1">
+            <sv-title><b>创建人</b></sv-title>
+            <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+        <!--最后修改人-->
+        <div class="updater">
+          <sv-container [col]="1">
+            <sv-title><b>最后修改人</b></sv-title>
+            <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+          </sv-container>
+        </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

@@ -1,0 +1,61 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    #{{record.id}}　({{record.promoter.name}}) 尾款明细111</div>
+</div>
+<div class="fun-group">
+  <button acl [acl-ability]="'centralized_procurement_settlement.rest_log.create'" nz-button class="ml-sm"
+    nzType="primary" (click)="add()">新增</button>
+  <span acl [acl-ability]="'centralized_procurement_settlement.rest_log.destroy'" class="ml-sm" nz-popconfirm
+    nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+    <button nz-button nzType="danger">删除</button>
+  </span>
+  <span class="point">
+    已选择
+    <strong class="text-primary">{{selectedRows.length}}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 费用形式 -->
+  <ng-template st-row="fy_type" let-item>
+    <span>{{ item?.settlement_fy_type_text }}</span>
+    <span class="ml-sm blue">{{ item?.settlement_fy_kd }}%</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="creator" let-item>
+    <span class="pr-xs gray-400">{{item?.creator_id}}</span>
+    <span>{{item?.creator_name}}</span>
+  </ng-template>
+  <!-- 部门 -->
+  <ng-template st-row="dept" let-item>
+    <span class="pr-xs gray-400">{{item?.dept_id}}</span>
+    <span>{{item?.dept_name}}</span>
+  </ng-template>
+  <!-- 状态 -->
+  <ng-template st-row="is_flow_finish" let-item>
+    <span>{{item?.is_flow_finish?'已生效':'未生效'}}</span>
+  </ng-template>
+  <!-- 合计 -->
+  <!-- body tpl-->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>
+<div class="modal-footer">
+  <button nz-button type="submit" [nzType]="'primary'" (click)="close()">关闭</button>
+</div>

@@ -1,0 +1,46 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>销售数据</span>
+  </div>
+  <div class="top_data">
+    <div class="mr30">
+      <div class="top_data_title">销售总额（元）</div>
+      <div class="m-mb-5 m-flex m-align-items-center">
+        <div *ngFor="let item of saleUnit" class="unit">{{item}}</div>
+      </div>
+      <div class="m-mb-5 m-flex m-align-items-center">
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[0]"></div>
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[1]"></div>
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[2]"></div>
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[3]"></div>
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[4]"></div>
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[5]"></div>
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[6]"></div>
+        <div class="p-num" [ngClass]="'p-' + saleNumArr[7]"></div>
+      </div>
+    </div>
+    <div>
+      <div class="top_data_title">订单总量</div>
+      <div class="m-mb-5 m-flex m-align-items-center">
+        <div *ngFor="let item of orderUnit" class="unit">{{item}}</div>
+      </div>
+      <div class="m-mb-5 m-flex m-align-items-center">
+        <div class="p-num" [ngClass]="'p-' + orderNumArr[0]"></div>
+        <div class="p-num" [ngClass]="'p-' + orderNumArr[1]"></div>
+        <div class="p-num" [ngClass]="'p-' + orderNumArr[2]"></div>
+        <div class="p-num" [ngClass]="'p-' + orderNumArr[3]"></div>
+        <div class="p-num" [ngClass]="'p-' + orderNumArr[4]"></div>
+        <div class="p-num" [ngClass]="'p-' + orderNumArr[5]"></div>
+      </div>
+    </div>
+  </div>
+  <div class="little_title">各地区销售额TOP10</div>
+  <div class="data_list">
+    <div *ngFor="let item of dataList">
+      <span class="city">{{item.province_name}}</span>
+      <span class="num"><span class="color_goldenrod">{{item.total_amount}}</span>万元</span>
+    </div>
+  </div>
+</div>

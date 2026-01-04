@@ -1,0 +1,31 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    退货监管码信息
+  </div>
+</div>
+<div>
+  <div class="content" [ngStyle]="{ display: 'flex', 'align-items': 'center' }">
+    <nz-upload [(nzFileList)]="fileList" [nzBeforeUpload]="beforeUpload" [nzAccept]="accept" [nzLimit]="limit"
+      [nzSize]="size" [nzFileType]="fileType" [nzMultiple]="multiple">
+      <button nz-button>
+        <i nz-icon nzType="upload"></i><span>请选择文件，限.xls, .xlsx</span>
+      </button>
+    </nz-upload>
+    <span class="red" [ngStyle]="{ 'margin-left': '30px' }">注：请将数据放在第一个Sheet页(Sheet1)</span>
+  </div>
+  <nz-divider [nzText]="text">
+    <ng-template #text>
+      <i nz-icon nzType="arrow-down"></i>
+      监管码数据
+    </ng-template>
+  </nz-divider>
+  <textarea nz-input placeholder="请导入监管码" [nzAutosize]="{ minRows: 6, maxRows: 9 }" [(ngModel)]="codeData"></textarea>
+  <div style="margin-top: 10px;">一行一个码、退货数量：{{record.quantity}}、监管码数量：{{originalData.length}}</div>
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <!-- [disabled]="!codeData" -->
+    <button nz-button type="submit" nzType="primary" [nzLoading]="isLoadingOne" (click)="save()">
+      确定
+    </button>
+  </div>
+</div>

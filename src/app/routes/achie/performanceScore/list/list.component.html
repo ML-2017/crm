@@ -1,0 +1,63 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search [isAdvancedSearch]="!isSkip"
+        (advanced)="advancedSearch(searchSchema, 'yjsmxb_search', null,{},searchCallback)" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <nz-month-picker *ngIf="!isSkip" class="ml-sm" [(ngModel)]="date" [nzAllowClear]="false"
+        (ngModelChange)="onChangeMonth($event)" nzPlaceHolder="月份搜索"></nz-month-picker>
+      <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+      <button *ngIf="isSkip" class="ml-sm" nz-button (click)="resetList()">
+        重置
+      </button>
+      <span *ngIf="isSkip" class="red ml-lg">*注意：当前页面为跳转页面，只查跳转后查询结果，查询全部请重置。</span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 单位 -->
+      <ng-template st-row="delivery_company" let-item>
+        <span class="gray-400 pr-xs">{{item?.sale_request?.delivery_company?.id}}</span>
+        <span>{{item?.sale_request?.delivery_company?.name}}</span>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span class="gray-400 pr-xs">{{item?.sale_request?.operator?.id}}</span>
+        <span>{{item?.sale_request?.operator?.name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="creator" let-item>
+        <span class="gray-400 pr-xs">{{item?.sale_request?.creator?.id}}</span>
+        <span>{{item?.sale_request?.creator?.name}}</span>
+      </ng-template>
+      <!-- 销售部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 pr-xs">{{item.dept_id}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 是否计入部门业绩 -->
+      <ng-template st-row="is_count_performance" let-item>
+        <span>{{item?.is_count_performance==0?'否':'是'}}</span>
+      </ng-template>
+      <!-- 货品编号 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 pr-xs">{{item.goods_id}}</span>
+        <span>{{item?.goods.name}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

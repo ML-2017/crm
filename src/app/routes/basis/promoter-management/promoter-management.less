@@ -1,0 +1,83 @@
+@import url('../../../../styles/theme.less');
+
+:host ::ng-deep {
+    .become-customer {
+        display: inline-block;
+        background: @green;
+        border-radius: @radiusSmall;
+        color: @white;
+        padding: 1px 4px;
+        font-size: .5rem;
+        margin: 0 4px;
+        &.no {
+            background: @gray-400;
+        }
+    }
+    .me-customer {
+        .become-customer;
+    }
+}
+
+.cursor {
+    cursor: pointer;
+}
+
+// dropdown filter
+.custom-filter-dropdown {
+    padding: 8px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, .2);
+    nz-radio-group {
+        label {
+            display: block;
+            padding: 8px 0;
+        }
+    }
+
+    .button {
+        display: flex;
+        justify-content: space-between;
+        color: @blue;
+        border-top: solid 1px lighten(@gray-200,4%);
+        padding: 6px 0;
+        >span {
+            cursor: pointer;
+        }
+    }
+  }
+
+  /***** fun-bar *****/
+  .fun-bar {
+    margin-bottom: 10px;
+      >* {
+          display: inline-block;
+      }
+      .ant-input-affix-wrapper {
+        margin: 8px 10px 0 0;
+      }
+  }
+
+  /******* main-list ******/
+  .main-list {
+      position: relative;
+    .green {
+        color: #52c41a;
+    }
+    .orange {
+        color: #fa8c16;
+    }
+    ::ng-deep {
+        .ant-card-body {
+            padding-top: 10px;
+        }
+    }
+  }
+
+  /******** search-tag *******/
+  .search-tag {
+      background: @white;
+      .se__item {
+          margin: 0;
+      }
+  }

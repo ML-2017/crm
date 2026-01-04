@@ -1,0 +1,9 @@
+<div
+  id="scale-box"
+  class="m-flex-column"
+  [ngClass]="{ scale: isScale }"
+  [style.width]="width ? width + 'px' : '100%'"
+  [style.height]="height ? height + 'px' : '100%'"
+>
+  <ng-content></ng-content>
+</div>

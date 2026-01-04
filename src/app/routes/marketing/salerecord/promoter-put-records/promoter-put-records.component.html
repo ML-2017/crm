@@ -1,0 +1,102 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    批量备案终端
+  </div>
+</div>
+<nz-steps [nzCurrent]="current">
+  <nz-step nzTitle="第一步：上传终端名称"></nz-step>
+  <nz-step nzTitle="第二步：确认终端"></nz-step>
+  <nz-step nzTitle="第三步：备案终端结果"></nz-step>
+</nz-steps>
+<div *ngIf="current==0">
+  <nz-divider nzText="文件上传" nzOrientation="left"></nz-divider>
+  <div class="content" [ngStyle]="{ display: 'flex', 'align-items': 'center' }">
+    <nz-upload [(nzFileList)]="fileList" [nzBeforeUpload]="beforeUpload" [nzAccept]="accept" [nzLimit]="limit"
+      [nzSize]="size" [nzFileType]="fileType" [nzMultiple]="multiple">
+      <button nz-button>
+        <i nz-icon nzType="upload"></i><span>请选择文件，限.xls, .xlsx</span>
+      </button>
+    </nz-upload>
+    <span class="red" [ngStyle]="{ 'margin-left': '30px' }">注：请将数据放在第一个Sheet页(Sheet1)</span>
+  </div>
+  <nz-divider nzText="终端明细(可直接复制粘贴)" nzOrientation="left"></nz-divider>
+  <textarea nz-input placeholder="请导入或输入需备案的终端(一行一个终端名称，请手动换行)" [nzAutosize]="{ minRows: 6, maxRows: 9 }"
+    [(ngModel)]="terminal_list"></textarea>
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button nz-button type="submit" nzType="primary" [disabled]="!terminal_list" (click)="next()">
+      下一步(确认终端)
+    </button>
+  </div>
+</div>
+<div *ngIf="current==1">
+  <nz-divider nzText="终端确认" nzOrientation="left"></nz-divider>
+  <div style="margin-bottom: 20px;">
+    <nz-progress [nzPercent]="progress"></nz-progress>
+  </div>
+  <nz-table [nzFrontPagination]="false" [nzLoading]="isLoading" #basicTable [nzData]="terminal_data" [nzSize]="'small'"
+    [nzBordered]="true" [nzWidthConfig]="['50%','50%']">
+    <thead>
+      <tr>
+        <th>原始终端名称</th>
+        <th>确认备案终端</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of terminal_data">
+        <td>
+          <input style="width: 300px;" nz-input placeholder="请填写原始终端名称" [(ngModel)]="data.terminal_name" />
+          <i nz-icon nzIconfont="icon-shuaxin" class="point font-18 ml-sm" (click)="refreshTerminal(data)"></i>
+        </td>
+        <td>
+          <div class="list mb-sm" *ngFor="let item of data.terminal_list; index as idx">
+            <label *ngIf="idx < 2" nz-checkbox [(ngModel)]="item.check" class="pr-xs">
+              <span class="gray-400 pr-xs">{{item?.id}}</span>
+              <span>{{item?.name}}</span>
+            </label>
+          </div>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+  <div class="modal-footer">
+    <button nz-button type="button" [disabled]="isLoading" (click)="pre()">上一步(导入终端)</button>
+    <button nz-button type="submit" nzType="primary" [disabled]="isLoading || !isIncludeTerminal" (click)="save()">
+      确认备案终端
+    </button>
+  </div>
+</div>
+<div *ngIf="current==2">
+  <nz-divider nzText="备案结果" nzOrientation="left"></nz-divider>
+  <div>
+    <span>备案成功：</span>
+    <span>{{ resultData.success_count }}条</span>
+  </div>
+  <div>
+    <span>备案失败：</span>
+    <span>{{ resultData.error_count }}条 </span>
+    <button nz-button down-file nzSize="small" class="ml-sm" nzType="primary" [http-data]="exportParams"
+      file-name="失败终端备案" [http-url]="exportUrl" [disabled]="resultData.error_count <= 0">
+      导出失败结果
+    </button>
+  </div>
+  <nz-divider nzText="备案失败数据" nzOrientation="left"></nz-divider>
+  <nz-table [nzFrontPagination]="false" #basicTable [nzData]="resultData.error_detail" [nzSize]="'small'"
+    [nzBordered]="true">
+    <thead>
+      <tr>
+        <th>终端名称</th>
+        <th>失败原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of resultData.error_detail">
+        <td>{{ data.terminal_name }}</td>
+        <td>{{ data.status == 2 ? '已备案' : '终端不存在' }}</td>
+      </tr>
+    </tbody>
+  </nz-table>
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+  </div>
+</div>

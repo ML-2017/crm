@@ -1,0 +1,34 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    推广人号码变更记录
+  </div>
+</div>
+<nz-spin *ngIf="loading" class="modal-spin"></nz-spin>
+<st
+  #st
+  [ngStyle]="{ display: loading ? 'none' : '' }"
+  [data]="data"
+  [columns]="columns"
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName"
+  [res]="STConfig.res"
+  [req]="STConfig.req"
+  [bordered]="STConfig.bordered"
+  [page]="STConfig.page"
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [footer]="STConfig.footer"
+  (error)="error($event)"
+>
+  <!-- 最后修改人 -->
+  <ng-template st-row="creator" let-item>
+    <span class="mr-xs gray-400">{{ item?.creator?.id }}</span>
+    <span>{{ item?.creator?.name }}</span>
+  </ng-template>
+</st>

@@ -1,0 +1,289 @@
+<div class="list-wrap page">
+  <div class="left">
+    <nz-tree [nzData]="depts" nzBlockNode nzExpandAll [nzTreeTemplate]="TreeTpl">
+      <ng-template #TreeTpl let-node let-origin="origin">
+        <span class="ant-tree-node-content-wrapper" [ngClass]="{ 'ant-tree-node-selected': node.key == dept_id }"
+          (click)="changeDept(node)">{{node.title}}</span>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <div class="right">
+    <nz-card [nzBordered]="isCardBordered">
+      <div class="fun-group">
+        <nz-select [ngStyle]="{ width: '100px' }" class="ml-sm" [(ngModel)]="year" (ngModelChange)="yearChange()">
+          <nz-option *ngFor="let option of yearOptions" [nzLabel]="option.label" [nzValue]="option.value"></nz-option>
+        </nz-select>
+      </div>
+      <!--table  -->
+      <div class="pb-lg">
+        <nz-table #table #st [nzData]="tableData" nzBordered [nzShowPagination]="false" nzSize="small"
+          [nzLoading]="isLoading" [(nzPageIndex)]="pi" [(nzPageSize)]="ps"
+          [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzWidthConfig]="['160px']">
+          <thead>
+            <tr>
+              <th>{{dept_name}}(指标/计划/达成)</th>
+              <th>属性</th>
+              <th>{{year}}年</th>
+              <th>1月</th>
+              <th>2月</th>
+              <th>3月</th>
+              <th>4月</th>
+              <th>5月</th>
+              <th>6月</th>
+              <th>7月</th>
+              <th>8月</th>
+              <th>9月</th>
+              <th>10月</th>
+              <th>11月</th>
+              <th>12月</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of table.data; index as i">
+              <ng-container *ngFor="let leg of item?.typesData; index as legIndex">
+                <ng-container *ngFor="let subleg of leg.devData; index as sublegIndex">
+                  <tr>
+                    <td *ngIf="legIndex == 0 && sublegIndex == 0" [rowSpan]="item?.typesData.length">
+                      {{ item.goods_class.name }}
+                    </td>
+                    <td *ngIf="sublegIndex == 0" [rowSpan]="1">
+                      {{ leg.type_text }}
+                    </td>
+                    <td>
+                      <span>{{subleg.target.target_year}}</span>/
+                      <span
+                        [class]="subleg.plan.year_total<subleg.target.target_year?'red':subleg.plan.year_total>subleg.target.target_year?'green':''">{{subleg.plan.year_total}}</span>/
+                      <span
+                        [class]="subleg.achievement.year_total<subleg.plan.year_total?'red':''">{{subleg.achievement.year_total}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_1}}</span>/
+                      <span
+                        [class]="subleg.plan.month_1<subleg.target.month_1?'red':subleg.plan.month_1>subleg.target.month_1?'green':''">{{subleg.plan.month_1}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_1<subleg.plan.month_1?'red':''">{{subleg.achievement.month_1}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_2}}</span>/
+                      <span
+                        [class]="subleg.plan.month_2<subleg.target.month_2?'red':subleg.plan.month_2>subleg.target.month_2?'green':''">{{subleg.plan.month_2}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_2<subleg.plan.month_2?'red':''">{{subleg.achievement.month_2}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_3}}</span>/
+                      <span
+                        [class]="subleg.plan.month_3<subleg.target.month_3?'red':subleg.plan.month_3>subleg.target.month_3?'green':''">{{subleg.plan.month_3}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_3<subleg.plan.month_3?'red':''">{{subleg.achievement.month_3}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_4}}</span>/
+                      <span
+                        [class]="subleg.plan.month_4<subleg.target.month_4?'red':subleg.plan.month_4>subleg.target.month_4?'green':''">{{subleg.plan.month_4}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_4<subleg.plan.month_4?'red':''">{{subleg.achievement.month_4}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_5}}</span>/
+                      <span
+                        [class]="subleg.plan.month_5<subleg.target.month_5?'red':subleg.plan.month_5>subleg.target.month_5?'green':''">{{subleg.plan.month_5}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_5<subleg.plan.month_5?'red':''">{{subleg.achievement.month_5}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_6}}</span>/
+                      <span
+                        [class]="subleg.plan.month_6<subleg.target.month_6?'red':subleg.plan.month_6>subleg.target.month_6?'green':''">{{subleg.plan.month_6}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_6<subleg.plan.month_6?'red':''">{{subleg.achievement.month_6}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_7}}</span>/
+                      <span
+                        [class]="subleg.plan.month_7<subleg.target.month_7?'red':subleg.plan.month_7>subleg.target.month_7?'green':''">{{subleg.plan.month_7}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_7<subleg.plan.month_7?'red':''">{{subleg.achievement.month_7}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_8}}</span>/
+                      <span
+                        [class]="subleg.plan.month_8<subleg.target.month_8?'red':subleg.plan.month_8>subleg.target.month_8?'green':''">{{subleg.plan.month_8}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_8<subleg.plan.month_8?'red':''">{{subleg.achievement.month_8}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_9}}</span>/
+                      <span
+                        [class]="subleg.plan.month_9<subleg.target.month_9?'red':subleg.plan.month_9>subleg.target.month_9?'green':''">{{subleg.plan.month_9}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_9<subleg.plan.month_9?'red':''">{{subleg.achievement.month_9}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_10}}</span>/
+                      <span
+                        [class]="subleg.plan.month_10<subleg.target.month_10?'red':subleg.plan.month_10>subleg.target.month_10?'green':''">{{subleg.plan.month_10}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_10<subleg.plan.month_10?'red':''">{{subleg.achievement.month_10}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_11}}</span>/
+                      <span
+                        [class]="subleg.plan.month_11<subleg.target.month_11?'red':subleg.plan.month_11>subleg.target.month_11?'green':''">{{subleg.plan.month_11}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_11<subleg.plan.month_11?'red':''">{{subleg.achievement.month_11}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_12}}</span>/
+                      <span
+                        [class]="subleg.plan.month_12<subleg.target.month_12?'red':subleg.plan.month_12>subleg.target.month_12?'green':''">{{subleg.plan.month_12}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_12<subleg.plan.month_12?'red':''">{{subleg.achievement.month_12}}</span>
+                    </td>
+                  </tr>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+          </tbody>
+        </nz-table>
+      </div>
+      <!-- 子部门/人员 -->
+      <div>
+        <nz-table #subTable #st [nzData]="subTableData" nzBordered [nzShowPagination]="false" nzSize="small"
+          [nzLoading]="isLoading" [(nzPageIndex)]="pi" [(nzPageSize)]="ps"
+          [nzScroll]="tableData?.length?{ x: '1300px' }:{}" [nzWidthConfig]="['110px']">
+          <thead>
+            <tr>
+              <th>责任部门/人(指标/计划/达成)</th>
+              <th>产品信息</th>
+              <th>属性</th>
+              <th>{{year}}年</th>
+              <th>1月</th>
+              <th>2月</th>
+              <th>3月</th>
+              <th>4月</th>
+              <th>5月</th>
+              <th>6月</th>
+              <th>7月</th>
+              <th>8月</th>
+              <th>9月</th>
+              <th>10月</th>
+              <th>11月</th>
+              <th>12月</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of subTable.data; index as i">
+              <ng-container *ngFor="let leg of item.achievement_data; index as legIndex">
+                <ng-container *ngFor="let subleg of leg.typesData; index as sublegIndex">
+                  <tr>
+                    <td *ngIf="legIndex == 0 && sublegIndex == 0" [rowSpan]="item.rowSpan">
+                      {{ item.name }}
+                    </td>
+                    <td *ngIf="sublegIndex == 0" [rowSpan]="leg.typesData.length">
+                      {{ leg.goods_class.name }}
+                    </td>
+                    <td>
+                      {{ subleg.type_text}}
+                    </td>
+                    <td>
+                      <span>{{subleg.target.target_year}}</span>/
+                      <span
+                        [class]="subleg.plan.year_total<subleg.target.target_year?'red':subleg.plan.year_total>subleg.target.target_year?'green':''">{{subleg.plan.year_total}}</span>/
+                      <span
+                        [class]="subleg.achievement.year_total<subleg.plan.year_total?'red':''">{{subleg.achievement.year_total}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_1}}</span>/
+                      <span
+                        [class]="subleg.plan.month_1<subleg.target.month_1?'red':subleg.plan.month_1>subleg.target.month_1?'green':''">{{subleg.plan.month_1}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_1<subleg.plan.month_1?'red':''">{{subleg.achievement.month_1}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_2}}</span>/
+                      <span
+                        [class]="subleg.plan.month_2<subleg.target.month_2?'red':subleg.plan.month_2>subleg.target.month_2?'green':''">{{subleg.plan.month_2}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_2<subleg.plan.month_2?'red':''">{{subleg.achievement.month_2}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_3}}</span>/
+                      <span
+                        [class]="subleg.plan.month_3<subleg.target.month_3?'red':subleg.plan.month_3>subleg.target.month_3?'green':''">{{subleg.plan.month_3}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_3<subleg.plan.month_3?'red':''">{{subleg.achievement.month_3}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_4}}</span>/
+                      <span
+                        [class]="subleg.plan.month_4<subleg.target.month_4?'red':subleg.plan.month_4>subleg.target.month_4?'green':''">{{subleg.plan.month_4}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_4<subleg.plan.month_4?'red':''">{{subleg.achievement.month_4}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_5}}</span>/
+                      <span
+                        [class]="subleg.plan.month_5<subleg.target.month_5?'red':subleg.plan.month_5>subleg.target.month_5?'green':''">{{subleg.plan.month_5}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_5<subleg.plan.month_5?'red':''">{{subleg.achievement.month_5}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_6}}</span>/
+                      <span
+                        [class]="subleg.plan.month_6<subleg.target.month_6?'red':subleg.plan.month_6>subleg.target.month_6?'green':''">{{subleg.plan.month_6}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_6<subleg.plan.month_6?'red':''">{{subleg.achievement.month_6}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_7}}</span>/
+                      <span
+                        [class]="subleg.plan.month_7<subleg.target.month_7?'red':subleg.plan.month_7>subleg.target.month_7?'green':''">{{subleg.plan.month_7}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_7<subleg.plan.month_7?'red':''">{{subleg.achievement.month_7}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_8}}</span>/
+                      <span
+                        [class]="subleg.plan.month_8<subleg.target.month_8?'red':subleg.plan.month_8>subleg.target.month_8?'green':''">{{subleg.plan.month_8}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_8<subleg.plan.month_8?'red':''">{{subleg.achievement.month_8}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_9}}</span>/
+                      <span
+                        [class]="subleg.plan.month_9<subleg.target.month_9?'red':subleg.plan.month_9>subleg.target.month_9?'green':''">{{subleg.plan.month_9}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_9<subleg.plan.month_9?'red':''">{{subleg.achievement.month_9}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_10}}</span>/
+                      <span
+                        [class]="subleg.plan.month_10<subleg.target.month_10?'red':subleg.plan.month_10>subleg.target.month_10?'green':''">{{subleg.plan.month_10}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_10<subleg.plan.month_10?'red':''">{{subleg.achievement.month_10}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_11}}</span>/
+                      <span
+                        [class]="subleg.plan.month_11<subleg.target.month_11?'red':subleg.plan.month_11>subleg.target.month_11?'green':''">{{subleg.plan.month_11}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_11<subleg.plan.month_11?'red':''">{{subleg.achievement.month_11}}</span>
+                    </td>
+                    <td>
+                      <span>{{subleg.target.month_12}}</span>/
+                      <span
+                        [class]="subleg.plan.month_12<subleg.target.month_12?'red':subleg.plan.month_12>subleg.target.month_12?'green':''">{{subleg.plan.month_12}}</span>/
+                      <span
+                        [class]="subleg.achievement.month_12<subleg.plan.month_12?'red':''">{{subleg.achievement.month_12}}</span>
+                    </td>
+                  </tr>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+          </tbody>
+        </nz-table>
+      </div>
+    </nz-card>
+  </div>
+</div>

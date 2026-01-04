@@ -1,0 +1,94 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>主表 【#{{ record?.id }}】明细</span>
+
+  </div>
+</div>
+<div class=" fun-group">
+  <fs-input-search [isAdvancedSearch]="false" class="d-inline-block" [debounce]="ISConfig.debounce"
+    [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+    (onInput)="inputSearch($event)"></fs-input-search>
+  <button acl [acl-ability]="'sale_discount.recharge'" nz-button nzType="primary" (click)="recharge()"
+    class="ml-sm">充值</button>
+  <fs-async-export acl [acl-ability]="'sale_discount_dtl.export'" #asyncExport [url]="exportUrl" [params]="exportParams"
+    [method]="'post'"></fs-async-export>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 协议附件 -->
+  <ng-template st-row="attach" let-item>
+    <div class="attachment" *ngIf="item.attach_files.length">
+      <a nz-popover nzPopoverTitle="附件" [nzPopoverContent]="attachmentFiles" nzPopoverPlacement="right">
+        <i nz-icon nzType="folder" nzTheme="outline"></i> [{{item?.attach_files.length}}]个附件
+      </a>
+      <ng-template #attachmentFiles>
+        <span class="d-block" *ngFor="let file of item.attach_files; index as i">
+          <a class="d-block" *ngIf="!isImg(file?.file_name)" down-file [http-url]="file?.show_path"
+            [file-name]="file?.file_name">
+            <i nz-icon nzType="paper-clip" theme="outline"></i>
+            {{file.file_name}}
+          </a>
+          <a class="d-block" *ngIf="isImg(file?.file_name)" (click)="viewAttach(item.attach_files, i, file)">
+            <i nz-icon nzType="paper-clip" theme="outline"></i>
+            {{file.file_name}}
+          </a>
+        </span>
+      </ng-template>
+    </div>
+  </ng-template>
+  <!-- 状态 -->
+  <ng-template st-row="status_name" let-item>
+    <span>已生效</span>
+  </ng-template>
+  <!-- 来源单号 -->
+  <ng-template st-row="main_id" let-item>
+    <span class="blue point" (click)="viewPage(item)">{{ item?.main_id }}</span>
+    <span class="type-tag" [ngSwitch]="item?.main?.type">
+      <!-- 退货单 -->
+      <i class="back" *ngSwitchCase="2">{{item?.main?.need_to_ship===0?'K':''}}退</i>
+      <!-- 应急补发 -->
+      <i class="repair" *ngSwitchCase="3">补</i>
+      <!-- 换货 -->
+      <i class="barter" *ngSwitchCase="4">{{item?.main?.need_to_ship===0?'K':''}}换</i>
+    </span>
+  </ng-template>
+  <!-- 业务员 -->
+  <ng-template st-row="operator" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_discount?.operator_id}}</span>
+    <span>{{item?.sale_discount?.operator?.name}}</span>
+  </ng-template>
+  <!-- 更新人 -->
+  <ng-template st-row="creator" let-item>
+    <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+  </ng-template>
+  <!-- 部门 -->
+  <ng-template st-row="dept" let-item>
+    <span class="gray-400 mr-sm">{{item?.dept_id}}</span>
+    <span>{{item?.dept?.name}}</span>
+  </ng-template>
+  <!-- 备注 -->
+  <ng-template st-row="remark" let-item>
+    <ellipsis length="16" tooltip>{{item?.remark}}</ellipsis>
+  </ng-template>
+  <!-- 合计 -->
+  <!-- body tpl-->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

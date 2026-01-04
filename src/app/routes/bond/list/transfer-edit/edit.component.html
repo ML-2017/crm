@@ -1,0 +1,108 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>SG转款 #{{record.id}}</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">代理区域</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="region" nz-input placeholder="请填写代理区域">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-divider nzText="转出信息" nzOrientation="left"></nz-divider>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>转出打款人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="payer_id_from" [data]="payer_List_form" [params]="payerListConfig.params"
+        [url]="payerListConfig.url" [modalSize]="payerListConfig.modalSize" [tableColumn]="payerListConfig.columns"
+        [showTable]="payerListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">转出单位名称</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="delivery_company_id_from" [data]="deliveryCompanyDataForm"
+        [url]="companyConfig.url" [params]="companyConfig.params" [resProcess]="companyConfig.resProcess"
+        [modalSize]="companyConfig.modalSize" [tableColumn]="companyConfig.columns"
+        [showTable]="companyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-divider nzText="转入信息" nzOrientation="left"></nz-divider>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>转入款项类型</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select nzAllowClear nzPlaceHolder="请选择款项类型" formControlName="skxtype_to"
+        (ngModelChange)="changeSkxtypeTo($event)">
+        <nz-option [nzLabel]="item.label" [nzValue]="item.value"
+          *ngFor="let item of this.getSkxtypeTo(skxtypeData)"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>转入打款人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="payer_id_to" [data]="payer_List_to" [params]="payerListConfig.params"
+        [url]="payerListConfig.url" [modalSize]="payerListConfig.modalSize" [tableColumn]="payerListConfig.columns"
+        [showTable]="payerListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5"
+      [nzRequired]="this.record.sys_company_id===32&&validateForm.value.skxtype_to==2">转入单位名称</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="delivery_company_id_to" [data]="deliveryCompanyDataTo" [url]="companyConfig.url"
+        [params]="companyConfig.params" [resProcess]="companyConfig.resProcess" [modalSize]="companyConfig.modalSize"
+        [tableColumn]="companyConfig.columns" [showTable]="companyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="validateForm.value.skxtype_to==2">转入业务员</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="operator_id_to" [data]="operatorDataTo" [url]="operatorConfig.url"
+        [params]="operatorConfig.params" [resProcess]="operatorConfig.resProcess" [modalSize]="operatorConfig.modalSize"
+        [tableColumn]="operatorConfig.columns" [showTable]="operatorConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>转入区域经理</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="manager_id_to" [data]="userDataTo" [url]="userConfig.url"
+        [params]="userConfig.params" [modalSize]="userConfig.modalSize" [tableColumn]="userConfig.columns"
+        [showTable]="userConfig.showTable" (selectChange)="saleManagerChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">转入部门</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-tree-select nzShowSearch formControlName="dept_id_to" nzPlaceHolder="请选择转出部门"
+        [nzDropdownStyle]="{height: '50vh'}" [nzDefaultExpandAll]="true" [nzNodes]="deptOptions"></nz-tree-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>转款金额</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-input-number (nzBlur)="isAmountValid()" formControlName="amount" nzPlaceHolder="请填写转款金额"></nz-input-number>
+      <div class="red">当前可用金额：{{this.record.can_refund_fee}}</div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">备注</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填写备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid || !isAmountValid()"
+        [nzLoading]="_sgRecognitionService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

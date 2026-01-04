@@ -1,0 +1,35 @@
+@import url('../../../../../styles/theme.less');
+@import '../../../../../../node_modules/ng-zorro-antd/resizable/style/entry.less';
+
+.visit {
+  margin-bottom: 20px;
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+    font-size: @font-size-md;
+    .btn-group {
+      color: @blue;
+      font-size: @font-size-md * 1.6;
+      display: flex;
+      align-items: center;
+      > i {
+        cursor: pointer;
+        &:hover {
+          color: darken(@blue, 10%);
+        }
+      }
+    }
+  }
+}
+.mb100 {
+  padding-bottom: 200px;
+}
+
+// 覆盖原始样式
+:host ::ng-deep {
+  .ant-calendar-picker {
+    width: 150px !important;
+  }
+}

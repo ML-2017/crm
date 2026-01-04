@@ -1,0 +1,73 @@
+<div class="list-wrap box-padding">
+  <div class="fun-group">
+    <!-- <fs-input-search [isAdvancedSearch]="false" class="d-inline-block" [debounce]="ISConfig.debounce"
+      [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+      (onInput)="inputSearch($event)"></fs-input-search> -->
+    <!-- <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export> -->
+    <!-- <button nz-button class="ml-sm" nzType="primary" [disabled]="selectedRows.length <= 0"
+      (click)="associateAgreement()">关联协议</button> -->
+  </div>
+  <st #st [data]="flowData" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+    (error)="error($event)" (change)="checkboxChange($event)">
+    <!-- 配送商业 -->
+    <ng-template st-row="company" let-item>
+      <span class="pr-xs gray-400">{{item?.delivery_company_id}}</span>
+      <span>{{item?.delivery_company}}</span>
+    </ng-template>
+    <!-- 终端 -->
+    <ng-template st-row="terminal" let-item>
+      <span class="pr-xs gray-400">{{item?.terminal_id}}</span>
+      <span>[{{item?.terminal_type_name}}]</span>
+      <span>{{item?.terminal_name}}</span>
+    </ng-template>
+    <!-- 省市区县 -->
+    <ng-template st-row="region" let-item>
+      <span *ngIf="item?.province">{{item?.province}}/</span>
+      <span *ngIf="item?.city">{{item?.city}}/</span>
+      <span *ngIf="item?.district">{{item?.district}}</span>
+    </ng-template>
+    <!-- 货品 -->
+    <ng-template st-row="goods" let-item>
+      <span class="pr-xs gray-400">{{item?.goods?.id}}</span>
+      <span>{{item?.goods?.name}}</span>
+    </ng-template>
+    <!-- 备案表 -->
+    <ng-template st-row="sale_record" let-item>
+      <span *ngIf="item?.sale_record_dtl">#{{item?.sale_record_dtl?.sale_record_id}}/{{item?.sale_record_dtl?.id}}</span>
+      <span class="red" *ngIf="!item?.sale_record_dtl">无备案</span>
+    </ng-template>
+    <!-- 协议表 -->
+    <ng-template st-row="agreement" let-item>
+      <span *ngIf="item?.agreement">#{{item?.agreement?.id}}</span>
+      <span class="red" *ngIf="!item?.agreement">无协议</span>
+    </ng-template>
+    <!-- 推广人 -->
+    <ng-template st-row="promoter" let-item>
+      <span class="pr-xs gray-400">{{item?.promoter_id}}</span>
+      <span>{{item?.promoter?.name}}</span>
+    </ng-template>
+    <!-- 本次JS数量 -->
+    <ng-template st-row="js_qty" let-item let-i="index">
+      <fs-single-edit #single class="d-inline-block" [isEdit]="item?.agreement"
+        (onchange)="editChange($event, item, single, i)" type="number" [value]="item.js_qty"></fs-single-edit>
+    </ng-template>
+    <!-- 合计 -->
+    <!-- body tpl-->
+    <ng-template #bodyTpl let-s>
+      <tr class="sum">
+        <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+          <span *ngIf="i==0">
+            合计
+          </span>
+          <span *ngIf="c.statistical">
+            {{s[c.key]?.text | formatCash}}
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+  </st>
+</div>

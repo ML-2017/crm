@@ -1,0 +1,51 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>添加终端拜访</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>终端类型</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="terminal_type" nzPlaceHolder="请选择终端类型"
+        (ngModelChange)="typeChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of drugstoreType"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>终端名称</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="terminal_id" [data]="terminalDrugstoreData"
+        [params]="terminalDrugstoreConfig.params" [url]="terminalDrugstoreConfig.url"
+        [tableColumn]="terminalDrugstoreConfig.columns" (selectChange)="hospitalChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>拜访时间</nz-form-label>
+    <nz-form-control [nzSpan]="20" nzErrorTip="必填项">
+      <nz-date-picker [nzDisabledDate]="visitTimeDisabledDate" nzShowTime nzFormat="yyyy-MM-dd HH:mm"
+        [nzShowTime]="{ nzFormat: 'HH:mm' }"
+        formControlName="intended_visit_time" [nzShowToday]="false" nzPlaceHolder="请选择拜访时间">
+      </nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>拜访内容</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="action_plan" placeholder="请填写拜访内容"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_saleActionService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

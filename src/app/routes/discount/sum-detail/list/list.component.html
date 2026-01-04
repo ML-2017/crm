@@ -1,0 +1,58 @@
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 票折金额id -->
+  <ng-template st-row="ticket_discount_id" let-item>
+    <a (click)="goSubPage(item.ticket_discount?.id)">{{ item.ticket_discount?.id }}
+      <span *ngIf="item?.is_jz === 'Y'" class="red">(借支)</span>
+    </a>
+  </ng-template>
+  <!-- 推广人 -->
+  <ng-template st-row="promoter" let-item>
+    <span class="gray-400 pr-xs">{{ item.ticket_discount?.promoter?.id }}</span>
+    <span>{{ item.ticket_discount?.promoter?.name }}</span>
+  </ng-template>
+  <!-- 货品 -->
+  <ng-template st-row="goods" let-item>
+    <span class="gray-400 pr-xs">{{ item?.ticket_discount?.goods?.id }}</span>
+    <span>{{ item?.ticket_discount?.goods?.name }}</span>
+  </ng-template>
+  <!-- 终端 -->
+  <ng-template st-row="terminal" let-item>
+    <div class="terminals_item">
+      <span class="mr-sm title">{{
+        item?.ticket_discount?.terminal?.type_name
+        }}</span>
+      <div>
+        <span class="gray-400 pr-xs">{{
+          item?.ticket_discount?.terminal?.id
+          }}</span>
+        <span>{{ item?.ticket_discount?.terminal?.name }}</span>
+      </div>
+    </div>
+  </ng-template>
+  <!-- 金额 -->
+  <ng-template st-row="amount" let-item>
+    <span *ngIf="item?.pay == 0" class="blue pr-xs">收入</span>
+    <span *ngIf="item?.pay == 1" class="red pr-xs">支出</span>
+    <fs-single-edit class="d-inline-block" #single [isEdit]="item?._auth?.edit"
+      (onchange)="editAmountChange($event, item, single)" type="number" [value]="item.amount"></fs-single-edit>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i == 0 ? null : ''" [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null"
+        [nzRight]="c.fixed == 'right' ? c?.fixedSum : null" *ngFor="let c of columns; let i = index">
+        <span *ngIf="i == 0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{ s[c.key]?.text | formatCash }}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

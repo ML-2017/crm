@@ -1,0 +1,62 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="record.id">{{ title }} {{ record.id }}</span>
+  </div>
+</div>
+
+<div class="select">
+  <div class="title">配送范围：</div>
+  <div>
+    <div
+      *ngFor="let item of formData.original_list; let i = index"
+      class="select-item"
+    >
+      <nz-cascader
+        nzChangeOnSelect
+        [nzOptions]="district"
+        [(ngModel)]="item.original_item"
+        (ngModelChange)="onChanges($event, i)"
+        class="mr-10 w160"
+        nzAllowClear="false"
+      ></nz-cascader>
+      <button nz-button nzType="primary" nzDanger (click)="delete(item)">
+        <i nz-icon nzType="delete"></i>
+        删除
+      </button>
+      <button
+        *ngIf="formData.original_list.length - 1 == i"
+        nz-button
+        nzType="primary"
+        class="mr-10"
+        (click)="add()"
+      >
+        <i nz-icon nzType="plus-circle"></i>
+        添加
+      </button>
+    </div>
+    <button
+      *ngIf="formData.original_list.length == 0"
+      nz-button
+      nzType="primary"
+      class="mr-10"
+      (click)="add()"
+    >
+      <i nz-icon nzType="plus-circle"></i>
+      添加
+    </button>
+  </div>
+</div>
+<div>注：如果未设置协议配送范围，则以商业公司所在省份为默认范围。</div>
+
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button
+    nz-button
+    type="submit"
+    nzType="primary"
+    [nzLoading]="isLoadingOne"
+    (click)="save()"
+  >
+    确定
+  </button>
+</div>

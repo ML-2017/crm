@@ -1,0 +1,14 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <nz-tabset [(nzSelectedIndex)]="tabIndex" [nzTabBarStyle]="{'margin-bottom': '8px'}" nzSize="small"
+      (nzSelectedIndexChange)="tabSelectIndexChange($event)">
+      <nz-tab [nzTitle]="tab.name" *ngFor="let tab of tabs"></nz-tab>
+    </nz-tabset>
+    <!-- 推广人 -->
+    <app-settlement-account-promoter-list #pomoterList *ngIf="tabIndex===0"></app-settlement-account-promoter-list>
+    <!-- 发货单 -->
+    <app-settlement-account-invoice-list #invoiceList *ngIf="tabIndex===1"></app-settlement-account-invoice-list>
+    <!-- 终端 -->
+    <app-settlement-account-terminal-list #terminalList *ngIf="tabIndex===2"></app-settlement-account-terminal-list>
+  </nz-card>
+</div>

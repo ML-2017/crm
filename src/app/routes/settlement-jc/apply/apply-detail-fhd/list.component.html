@@ -1,0 +1,46 @@
+<st class="mt-xs mb-xs" #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+    [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+    [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="collectionsTpl" [footer]="STConfig.footer"
+    (error)="error($event)" (change)="checkboxChange($event)">
+    <!-- 税率 -->
+    <ng-template st-row="itaxrate" let-item>
+        <span>{{item?.itaxrate}}%</span>
+    </ng-template>
+    <!-- 标准配送费率 -->
+    <ng-template st-row="delivery_rate" let-item>
+        <span>{{item?.delivery_rate*100}}%</span>
+    </ng-template>
+    <!-- 基内JS金额 -->
+    <ng-template st-row="basis_sales_money_total" let-item>
+        <span nz-tooltip [nzTitle]="item?.basis_sales_money_total" *ngIf="item?.basis_sales_money_total>0; else elseBlock">
+            {{item?.basis_sales_money_total}}
+        </span>
+        <ng-template #elseBlock>
+            <span>{{item?.basis_sales_money_total}}</span>
+        </ng-template>
+    </ng-template>
+    <!-- 基外JS金额 -->
+    <ng-template st-row="promotion_sales_money_total" let-item>
+        <span nz-tooltip [nzTitle]="item?.promotion_sales_money_total" *ngIf="item?.promotion_sales_money_total>0; else elseBlock">
+            {{item?.promotion_sales_money_total}}
+        </span>
+        <ng-template #elseBlock>
+            <span>{{item?.promotion_sales_money_total}}</span>
+        </ng-template>
+    </ng-template>
+    <ng-template #collectionsTpl let-s>
+        <tr>
+            <td [ngStyle]="{'font-weight':'bold'}" [nzLeft]="i==0 ? '0px' : null"
+                *ngFor="let c of columns; let i=index">
+                <span *ngIf="i==0">
+                    合计
+                </span>
+                <span *ngIf="c.statistical">
+                    {{s[c.key]?.text}}
+                </span>
+            </td>
+        </tr>
+    </ng-template>
+</st>

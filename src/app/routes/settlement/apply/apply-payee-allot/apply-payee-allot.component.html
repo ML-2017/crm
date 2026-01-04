@@ -1,0 +1,40 @@
+<st #st
+  [data]="url"
+  [columns]="columns" 
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [size]="STConfig.size" 
+  [rowClassName]="STConfig.rowClassName" 
+  [res]="{process: payeeProcess, reName: {list: 'data', total: 'count'}}" 
+  [req]="STConfig.req" 
+  [bordered]="STConfig.bordered"
+  [page]="STConfig.page" 
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [scroll]="{x: '1440px'}"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [body]="bodyTpl"
+  [footer]="STConfig.footer"
+  (error)="error($event)">
+  <!-- 结算细单重复 -->
+  <ng-template st-row="repeat" let-item>
+    <span class="red-samll-block" *ngIf="item.repeat"></span>
+    <span class="pl-xs">{{item.settlement_dtl_id}}</span>
+  </ng-template>
+  <!-- body tempate -->
+  <ng-template #bodyTpl>
+    <tr>
+      <td [ngStyle]="{'font-weight':'bold'}" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          结余
+        </span>
+        <span *ngIf="i==11">
+          {{st?._oldData?.jy_amount}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>

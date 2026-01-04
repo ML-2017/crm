@@ -1,0 +1,87 @@
+<div class="modal-header">
+  <div class="modal-title">
+    <div class="title" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+      填报
+    </div>
+    <div class="form-item">
+      <div class="label">商业公司<span class="text-red">*</span></div>
+      <div class="value mr-sm">
+        <fs-select-table
+          [(ngModel)]="companyId"
+          [url]="companyConfig.url"
+          [params]="companyConfig.params"
+          [scroll]="companyConfig.scroll"
+          [rowClassName]="companyConfig.rowClassName"
+          [modalSize]="companyConfig.modalSize"
+          [tableColumn]="companyConfig.columns"
+          [showTable]="companyConfig.showTable"
+          [resProcess]="companyConfig.resProcess"
+          [beforeConfirm]="companyBeforeConfirm"
+          (clearChange)="companyBeforeConfirm($event, $event)"
+        ></fs-select-table>
+      </div>
+    </div>
+    <div class="form-item">
+      <div class="label">产品名称</div>
+      <div class="value mr-sm">
+        <input
+          #input
+          type="text"
+          nz-input
+          [(ngModel)]="goods_name"
+          placeholder="请输入产品名称"
+          [disabled]="!tableData.length"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<!-- 货品列表展示 -->
+<nz-table
+  nzSize="small"
+  [nzShowPagination]="false"
+  [nzLoading]="loading"
+  [nzData]="tableData"
+>
+  <thead>
+    <tr>
+      <th>产品名称</th>
+      <th>产品规格</th>
+      <th>批次</th>
+      <th>实时库存</th>
+    </tr>
+  </thead>
+  <tbody>
+    <ng-container *ngFor="let item of tableData; let idx = index">
+      <tr [ngClass]="item.isRepeat ? 'text-red' : ''" *ngIf="!item.hide">
+        <td>{{ item.goods_name }}</td>
+        <td>{{ item.type }}</td>
+        <td>
+          <input nz-input placeholder="请填写批次" [(ngModel)]="item.cbatch" />
+        </td>
+        <td>
+          <nz-input-number
+            nzPlaceHolder="请填写库存"
+            [nzMin]="0"
+            [(ngModel)]="item.stock"
+          ></nz-input-number>
+        </td>
+      </tr>
+    </ng-container>
+  </tbody>
+</nz-table>
+<nz-form-item class="submit-button" *ngIf="!isView">
+  <nz-form-control [nzSpan]="24">
+    <button
+      [disabled]="selectedData"
+      nz-button
+      (click)="submitForm()"
+      nzType="primary"
+      [nzLoading]="_mainDataService.http.loading"
+    >
+      确定
+    </button>
+    <button nz-button (click)="close($event)">关闭</button>
+  </nz-form-control>
+</nz-form-item>

@@ -1,0 +1,73 @@
+@import url('../import/import.component.less');
+
+::ng-deep {
+  .flows-confirm-page {
+    margin: 16px -10px;
+    background: @white;
+    padding-bottom: 50px;
+    .input-search {
+      margin: 15px;
+    }
+    .steps-info {
+      .steps-mixins;
+    }
+    .ant-tabs {
+      margin-top: 20px;
+    }
+    .fhd-thead {
+      table {
+        border-color: transparent!important;
+      }
+    }
+    .fhd-thead,
+    .fhd-tbody {
+        display: flex;
+        margin: -9px;
+        align-items: center;
+        .anticon {
+            position: absolute;
+            color: @green;
+            left: 8px;
+            top: calc(50% - 6px);
+            margin-right: 6px;
+        }
+        &.set-height {
+            table {
+                td {
+                    padding: 10px 0;
+                }
+            }
+        }
+        table {
+            border-collapse:collapse;
+            border: solid 1px lighten(@gray-200, 10%);
+            th {
+                padding: 10px;
+                border-color: transparent;
+            }
+            th, td {
+                position: relative;
+                text-align: center;
+                font-size: @font-size-base;
+                font-weight: normal;
+                &:nth-child(1) {
+                    white-space: nowrap;
+                    width: 120px;
+                }
+                &:nth-child(2) {
+                    width: 80px;
+                }
+                &:nth-child(3) {
+                    width: 80px;
+                }
+                &:nth-child(4) {
+                    width: 90px;
+                }
+            }
+        }
+    }
+    .action-btn {
+      .action-btn-mixins
+    }
+  }
+}

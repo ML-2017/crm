@@ -1,0 +1,96 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 借支单#{{record.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [showPage]="false" (prev)="prev()" (next)="next()" [loading]="!i"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i" [isExpandRightCol]="false">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title><b>基础信息</b></sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 配送公司 -->
+            <ng-template sv-row="company" let-item>
+              <span class="gray-400 mr-sm">{{item.company.id}}</span>
+              <span>{{item.company.name}}</span>
+            </ng-template>
+            <!-- 业务员 -->
+            <ng-template sv-row="operator" let-item>
+              <span class="gray-400 mr-sm">{{item?.operator_id&&item?.operator_id>0?item?.operator_id:null}}</span>
+              <span class="mr-sm">{{item?.operator?.name}}</span>
+              <span>{{item?.operator?.uf_dept_name}}</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="gray-400 mr-sm">{{item?.dept_id&&item?.dept_id>0?item?.dept_id:null}}</span>
+              <span>{{item?.dept?.name}}</span>
+            </ng-template>
+            <!-- 区域经理 -->
+            <ng-template sv-row="manager" let-item>
+              <span class="gray-400 mr-sm">{{item?.manager_id&&item?.manager_id>0?item?.manager_id:null}}</span>
+              <span>{{item?.manager?.name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+        <nz-divider></nz-divider>
+        <sv-container>
+          <fs-sv [columns]="basicMoneyColumns" [data]="i">
+          </fs-sv>
+        </sv-container>
+        <nz-divider></nz-divider>
+        <sv-container>
+          <fs-sv [columns]="basicInterestColumns" [data]="i">
+            <!-- 区域经理 -->
+            <ng-template sv-row="jx_creator" let-item>
+              <span class="gray-400 mr-sm">{{item?.jx_creator_id}}</span>
+              <span>{{item?.jx_creator?.name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--承兑细单-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+        <nz-tab nzTitle="还款明细">
+          <st #st [data]="repaymentDtl" [columns]="repaymentColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [body]="bodyTpl" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+            [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+            (change)="checkboxChange($event)">
+            <!-- 款项信息 -->
+            <ng-template st-row="kx_id" let-item>
+              <nz-tag *ngIf="item.kx_source==1" [nzColor]="'#f50'">电汇认款单</nz-tag>
+              <nz-tag *ngIf="item.kx_source==2" [nzColor]="'#2db7f5'">承兑认款单</nz-tag>
+              <nz-tag *ngIf="item.kx_source==3" [nzColor]="'#87d068'">期初数据</nz-tag>
+              <nz-tag *ngIf="item.kx_source==4" [nzColor]="'#108ee9'">转款单</nz-tag>
+              <span>{{item.kx_id}}</span>
+            </ng-template>
+            <!-- id -->
+            <ng-template st-row="id" let-item>
+              <span class="blue point" (click)="viewPage(item)">{{ item.id }}</span>
+            </ng-template>
+            <!-- 合计 -->
+            <ng-template #bodyTpl let-s>
+              <tr class="sum">
+                <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+                  <span *ngIf="i==0">
+                    合计
+                  </span>
+                  <span *ngIf="c.statistical">
+                    {{s[c.key]?.text | formatCash}}
+                  </span>
+                </td>
+              </tr>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction>
+      </ng-template>
+    </fs-left-layout>
+  </fs-view-layout>
+</fs-view-container>

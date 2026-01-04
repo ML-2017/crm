@@ -1,0 +1,12 @@
+<div class="input-edit-wrapper">
+    <span class="mr-xs" nz-popover [(nzVisible)]="status" nzTrigger="click" [nzContent]="contentTpl">
+        <span *ngIf="value; else elseBlock">{{!isCurrency ? value : value | currency: 'CNY':true:'1.3-3'}}</span>
+        <ng-template #elseBlock>空</ng-template>
+    </span>
+    <i class="edit-icon" *ngIf="!status" (click)="edit()" nz-icon nzType="edit" nzTheme="outline"></i>
+    <ng-template #contentTpl>
+        <input type="text" nz-input [(ngModel)]="value" />
+        <i class="save" (click)="save()" nz-icon nzType="check" nzTheme="outline"></i>
+        <i class="cancel" (click)="cancel()" nz-icon nzType="close" nzTheme="outline"></i>
+    </ng-template>
+</div>

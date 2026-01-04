@@ -1,0 +1,26 @@
+<div class="list-wrap page">
+  <div class="left">
+    <nz-tree [nzData]="depts" nzBlockNode nzExpandAll [nzTreeTemplate]="TreeTpl">
+      <ng-template #TreeTpl let-node let-origin="origin">
+        <span class="ant-tree-node-content-wrapper" [ngClass]="{'ant-tree-node-selected': node.key == dept_id}" (click)="changeDept(node)">{{node.title}}</span>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <div class="right">
+    <nz-card [ngClass]="{'pt-md': !isTop}" [nzBordered]="isCardBordered">
+      <div *ngIf="isTop" class="fun-group">
+        <button acl [acl-ability]="'development_target.import'" nz-button class="ml-sm" nzType="primary" (click)="add()">
+          添加开发指标
+        </button>
+      </div>
+      <!--table-->
+      <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+        [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+        [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+        [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+        [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+        (error)="error($event)" (change)="checkboxChange($event)">
+      </st>
+    </nz-card>
+  </div>
+</div>

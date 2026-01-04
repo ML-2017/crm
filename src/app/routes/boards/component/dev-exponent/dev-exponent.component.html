@@ -1,0 +1,122 @@
+<div class="m-relative top-cards-box m-flex m-flex-nowrap m-mb-10">
+  <nz-spin class="m-loading" [nzSpinning]="isLoading"></nz-spin>
+  <div class="left-box">
+    <div class="top-title">医疗机构开发指数</div>
+    <div class="bottom-data">
+      <div class="data-list">
+        <div class="m-flex-column m-align-items-center m-flex-nowrap">
+          <div class="c-top">{{medicalData.three.rate}}%</div>
+          <div class="c-right text_left">
+            <div class="c-sczl m-line-1">
+              总　量：
+              <span *ngIf="medicalData.three.market else elseBlock">{{medicalData.three.market}}家</span>
+              <ng-template #elseBlock>未提供</ng-template>
+            </div>
+            <div class="c-ykf m-line-1">已开发：{{medicalData.three.terminal}}家</div>
+          </div>
+        </div>
+        <div class="grade">三级</div>
+      </div>
+      <div class="data-list">
+        <div class="m-flex-column m-align-items-center m-flex-nowrap">
+          <div class="c-top">{{medicalData.two.rate}}%</div>
+          <div class="c-right text_left">
+            <div class="c-sczl m-line-1">
+              总　量：
+              <span *ngIf="medicalData.two.market else elseBlock">{{medicalData.two.market}}家</span>
+              <ng-template #elseBlock>未提供</ng-template>
+            </div>
+            <div class="c-ykf m-line-1">已开发：{{medicalData.two.terminal}}家</div>
+          </div>
+        </div>
+        <div class="grade">二级</div>
+      </div>
+      <div class="data-list">
+        <div class="m-flex-column m-align-items-center m-flex-nowrap">
+          <div class="c-top">{{medicalData.one.rate}}%</div>
+          <div class="c-right text_left">
+            <div class="c-sczl m-line-1">
+              总　量：
+              <span *ngIf="medicalData.one.market else elseBlock">{{medicalData.one.market}}家</span>
+              <ng-template #elseBlock>未提供</ng-template>
+            </div>
+            <div class="c-ykf m-line-1">已开发：{{medicalData.one.terminal}}家</div>
+          </div>
+        </div>
+        <div class="grade">一级</div>
+      </div>
+      <div class="data-list">
+        <div class="m-flex-column m-align-items-center m-flex-nowrap">
+          <div class="c-top">{{medicalData.other.rate}}%</div>
+          <div class="c-right text_left">
+            <div class="c-sczl m-line-1">
+              总　量：
+              <span *ngIf="medicalData.other.market else elseBlock">{{medicalData.other.market}}家</span>
+              <ng-template #elseBlock>未提供</ng-template>
+            </div>
+            <div class="c-ykf m-line-1">已开发：{{medicalData.other.terminal}}家</div>
+          </div>
+        </div>
+        <div class="grade">其他</div>
+      </div>
+    </div>
+  </div>
+  <div class="right-box">
+    <div class="list-data">
+      <div class="top-title">零售开发指数</div>
+      <div class="m-flex-column m-align-items-center m-flex-nowrap">
+        <div class="c-top">{{synthesisData.terminal.rate}}%</div>
+        <div class="c-right text_left">
+          <div class="c-sczl m-line-1">
+            总　量：
+            <span *ngIf="synthesisData.terminal.market else elseBlock">{{synthesisData.terminal.market}}家</span>
+            <ng-template #elseBlock>未提供</ng-template>
+          </div>
+          <div class="c-ykf m-line-1">已开发：{{synthesisData.terminal.terminal}}家</div>
+        </div>
+      </div>
+    </div>
+    <div class="list-data">
+      <div class="top-title">基层医疗开发指数</div>
+      <div class="m-flex-column m-align-items-center m-flex-nowrap">
+        <div class="c-top">{{synthesisData.basic.rate}}%</div>
+        <div class="c-right text_left">
+          <div class="c-sczl m-line-1">
+            总　量：
+            <span *ngIf="synthesisData.basic.market else elseBlock">{{synthesisData.basic.market}}家</span>
+            <ng-template #elseBlock>未提供</ng-template>
+          </div>
+          <div class="c-ykf m-line-1">已开发：{{synthesisData.basic.terminal}}家</div>
+        </div>
+      </div>
+    </div>
+    <div class="list-data">
+      <div class="top-title">诊所开发指数</div>
+      <div class="m-flex-column m-align-items-center m-flex-nowrap">
+        <div class="c-top">{{clinicData.rate}}%</div>
+        <div class="c-right text_left">
+          <div class="c-sczl m-line-1">
+            总　量：
+            <span *ngIf="clinicData.market else elseBlock">{{clinicData.market}}家</span>
+            <ng-template #elseBlock>未提供</ng-template>
+          </div>
+          <div class="c-ykf m-line-1">已开发：{{clinicData.terminal}}家</div>
+        </div>
+      </div>
+    </div>
+    <div class="list-data">
+      <div class="top-title">其他开发指数</div>
+      <div class="m-flex-column m-align-items-center m-flex-nowrap">
+        <div class="c-top">{{synthesisData.other.rate}}%</div>
+        <div class="c-right text_left">
+          <div class="c-sczl m-line-1">
+            总　量：
+            <span *ngIf="synthesisData.other.market else elseBlock">{{synthesisData.other.market}}家</span>
+            <ng-template #elseBlock>未提供</ng-template>
+          </div>
+          <div class="c-ykf m-line-1">已开发：{{synthesisData.other.terminal}}家</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,129 @@
+<div class="flows-confirm-page">
+  <!-- 步骤标签 -->
+  <div class="steps-info">
+    <div class="item">
+      <i class="count">01</i>流向原始数据导入
+      <span class="arrow"></span>
+    </div>
+    <div class="item">
+      <i class="count">02</i>流向数据清洗
+      <span class="arrow"></span>
+    </div>
+    <div class="item active"><i class="count">03</i>流向确认</div>
+  </div>
+  <!-- 标签 -->
+  <nz-tabset [(nzSelectedIndex)]="tabActive" (nzSelectChange)="tabSelectChange($event)">
+    <nz-tab [nzTitle]="item.title" *ngFor="let item of tabs"></nz-tab>
+  </nz-tabset>
+  <!-- 高级查询 -->
+  <fs-input-search (advanced)="advancedSearch(searchSchema, 'flow_confirm')" class="mr-sm d-inline-block"
+    [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+    [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+  <fs-async-export class="mr-sm" acl [acl-ability]="'flow_record.export'" #asyncExport [url]="exportUrl"
+    [params]="exportParams"></fs-async-export>
+  <button acl [acl-ability]="'flow_record.confirm'" nz-button nzType="primary" [disabled]="!selectedRows.length"
+    *ngIf="tabActive == 0" (click)="confirmFlow()">
+    确认
+  </button>
+  <nz-popconfirm [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+    <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>
+      删除
+    </button>
+  </nz-popconfirm>
+  <!-- <nz-popconfirm [nzTitle]="'确定要指定发货单？'" (nzOnConfirm)="specifyFlow()">
+    <button [disabled]="selectedRows.length == 0" nz-button nzType="primary" nz-popconfirm>
+      指定发货单
+    </button>
+  </nz-popconfirm> -->
+  <nz-popconfirm acl [acl-ability]="'flow_record.transfer_to_month_flow'" [nzTitle]="'确定要转入月度流向？'"
+    (nzOnConfirm)="toMonthFlow()">
+    <button [disabled]="selectedRows.length == 0" nz-button nzType="primary" nz-popconfirm>
+      转入月度流向
+    </button>
+  </nz-popconfirm>
+  <!-- <button class="mr-sm" acl [acl-ability]="'flow_record.verify_of_batch'" nz-button nzType="primary"
+    [disabled]="!selectedRows.length" (click)="batchVerify()">批量核实</button>
+  <nz-button-group acl [acl-ability]="'flow_record.verify_of_query'">
+    <button nz-button nzType="primary" [disabled]="isDisabledVerifyOfQuery" (click)="queryAllVerify()">
+      按条件全部核实
+    </button>
+    <button nz-button nzType="primary" nz-tooltip nzTooltipTitle="单次核实不能超500条" [disabled]="isDisabledVerifyOfQuery">
+      <i nz-icon nzType="question-circle" nzTheme="outline"></i>
+    </button>
+  </nz-button-group> -->
+  <span class="pl-sm point">
+    已选择
+    <strong class="text-primary">{{ selectedRows.length }}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+  <!-- 表格 -->
+  <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+    (error)="error($event)" (change)="checkboxChange($event)">
+    <ng-template st-row="is_over_scope" let-item>
+      <span class="{{ item.is_over_scope == '是' ? 'red' : '' }}">{{
+        item.is_over_scope
+        }}</span>
+    </ng-template>
+    <!-- 发货单标题 -->
+    <ng-template st-row="fhdTitle" type="title" let-c>
+      <div class="fhd-thead">
+        <table border="1">
+          <tr>
+            <th>发货单号</th>
+            <th>发货数量</th>
+            <th>销售单号</th>
+            <th>已返回流向</th>
+          </tr>
+        </table>
+      </div>
+    </ng-template>
+    <!-- 发货单 -->
+    <ng-template st-row="fhd" let-item>
+      <div [ngClass]="
+          item?.fhd_list.length > 1 ? 'fhd-tbody' : 'fhd-tbody set-height'
+        " *ngFor="let obj of item.fhd_list">
+        <table border="1">
+          <tr>
+            <td>
+              <i nz-icon nzType="check" nzTheme="outline" *ngIf="obj.check_status == 1"></i>
+              {{ obj.cdlcode }}
+            </td>
+            <td>{{ obj.iquantity }}</td>
+            <td>{{ obj.sale_request_id }}</td>
+            <td>{{ obj.return_quantity }}</td>
+          </tr>
+        </table>
+      </div>
+    </ng-template>
+    <!-- 终端名称-->
+    <ng-template st-row="terminal_name" let-item>
+      <ellipsis length="20" tooltip>{{item?.terminal_name}}</ellipsis>
+      <span *ngIf="!item.it_has_salerecord" class="pl-xs red" nz-tooltip nzTitle="终端未备案">
+        <i class="icon pr-xs" nz-icon nzIconfont="icon-tixingshixin"></i>
+      </span>
+    </ng-template>
+
+    <ng-template #bodyTpl let-s>
+      <tr class="sum">
+        <td [ngClass]="i == 0 ? null : c?.className" [nzLeft]="i == 0 ? '0px' : null"
+          *ngFor="let c of columns; let i = index">
+          <span *ngIf="i == 0">
+            合计
+          </span>
+          <span *ngIf="c.statistical">
+            {{ s[c.key]?.text | formatCash }}
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+  </st>
+  <!-- 按钮组 -->
+  <div class="action-btn">
+    <button nz-button (click)="goStep('clean')">上一步</button>
+  </div>
+</div>

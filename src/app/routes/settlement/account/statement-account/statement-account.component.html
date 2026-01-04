@@ -1,0 +1,58 @@
+<div class="list-wrap box-padding">
+  <div class="fun-group">
+    <button nz-button class="ml-sm" nzType="primary" [disabled]="selectedRows.length <= 0"
+      (click)="batchEditPoint()">批量修改发货扣点</button>
+  </div>
+  <st #st [data]="url" [columns]="columns" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName"
+    [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page"
+    [noResult]="STConfig.noResult" [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay"
+    [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime"
+    [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl" (error)="error($event)"
+    (change)="checkboxChange($event)">
+    <!-- 配送商业 -->
+    <ng-template st-row="delivery_company" let-item>
+      <span class="pr-xs gray-400">{{item?.delivery_company_id}}</span>
+      <span>{{item?.delivery_company}}</span>
+    </ng-template>
+    <!-- 货品 -->
+    <ng-template st-row="goods" let-item>
+      <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+      <span>{{item?.goods_name}}</span>
+    </ng-template>
+    <!-- 备案表 -->
+    <ng-template st-row="sale_record" let-item>
+      <span>#{{item?.sale_record_id}}/{{item?.sale_record_dtl_id}}</span>
+    </ng-template>
+    <!-- 协议表 -->
+    <ng-template st-row="agreement" let-item>
+      <span>#{{item?.agreement_id}}</span>
+    </ng-template>
+    <!-- 发货扣点 -->
+    <ng-template st-row="fh_kd" let-item let-i="index">
+      <fs-single-edit #single class="d-inline-block" (onchange)="editChange($event, item, single)" type="number"
+        [value]="item.fh_kd"></fs-single-edit>
+    </ng-template>
+    <!-- 结算类型 -->
+    <ng-template st-row="js_type" let-item>
+      <nz-select [nzLoading]="js_type_loading" [nzDisabled]="js_type_loading" [(ngModel)]="item.js_type" class="pl-sm"
+        [nzDropdownMatchSelectWidth]="false" [ngStyle]="{width: '120px'}" nzPlaceHolder="请选择结算类型"
+        (ngModelChange)="jsTypeChange($event, item)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of js_type_options"></nz-option>
+      </nz-select>
+    </ng-template>
+    <!-- 合计 -->
+    <!-- body tpl-->
+    <ng-template #bodyTpl let-s>
+      <tr class="sum">
+        <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+          <span *ngIf="i==0">
+            合计
+          </span>
+          <span *ngIf="c.statistical">
+            {{s[c.key]?.text | formatCash}}
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+  </st>
+</div>

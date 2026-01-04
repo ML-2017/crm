@@ -1,0 +1,111 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增价格申请</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>客户</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="customer_id" [data]="customer" [url]="customerConfig.url"
+        [params]="customerConfig.params" [modalSize]="customerConfig.modalSize" [tableColumn]="customerConfig.columns"
+        [showTable]="customerConfig.showTable" (selectChange)="customerChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>货品</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="dept_goods_id" [data]="goods" [url]="priceGoodsDgConfig.url"
+        [params]="priceGoodsDgConfig.params" [filter_name]="priceGoodsDgConfig.filterName"
+        [modalSize]="priceGoodsDgConfig.modalSize" [tableColumn]="priceGoodsDgConfig.columns"
+        [showTable]="priceGoodsDgConfig.showTable" (selectChange)="goodsChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>JS价</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <nz-input-group>
+        <nz-input-number formControlName="deal_price" nzPlaceHolder="请填写JS价" [nzMin]="0" [nzPrecision]="3"
+          (ngModelChange)="getDealPrice()"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>申请价</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <nz-input-number formControlName="price" nzPlaceHolder="请填写申请价" [nzMin]="0" [nzPrecision]="3"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>价格类型</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <nz-select [nzAllowClear]="true" formControlName="price_type" nzPlaceHolder="请选择价格类型">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of priceTypeOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" [nzRequired]="validateForm.getRawValue().price_type==1">失效日期</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <nz-date-picker formControlName="price_expire" nzPlaceHolder="请选择失效日期"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">备注</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填写备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <div *ngIf="validateForm.getRawValue().price_type==1">
+    <nz-divider nzText="调价说明" nzOrientation="left"></nz-divider>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="7" [nzRequired]="validateForm.getRawValue().price_type==1">客户类型</nz-form-label>
+      <nz-form-control [nzSpan]="17">
+        <nz-select [nzAllowClear]="true" formControlName="customer_type" nzPlaceHolder="请选择客户类型">
+          <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of customerTypeOptions"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="7" [nzRequired]="validateForm.getRawValue().price_type==1">近3个月的销售合计(盒)</nz-form-label>
+      <nz-form-control [nzSpan]="17">
+        <nz-input-number formControlName="last_three_month_sales" nzPlaceHolder="请填写近3个月的销售合计(盒)" [nzMin]="0"
+          [nzPrecision]="3"></nz-input-number>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="7" [nzRequired]="validateForm.getRawValue().price_type==1">现月销量(盒)</nz-form-label>
+      <nz-form-control [nzSpan]="17">
+        <nz-input-number formControlName="sales_num" nzPlaceHolder="请填写现月销量(盒)" [nzMin]="0"
+          [nzPrecision]="3"></nz-input-number>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="7" [nzRequired]="validateForm.getRawValue().price_type==1">调价原因</nz-form-label>
+      <nz-form-control [nzSpan]="17">
+        <textarea rows="4" nz-input formControlName="adjust_memo" placeholder="请填写调价原因"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="7" [nzRequired]="validateForm.getRawValue().price_type==1">调价预期效果</nz-form-label>
+      <nz-form-control [nzSpan]="17">
+        <textarea rows="4" nz-input formControlName="adjust_effect" placeholder="请填写调价预期效果"></textarea>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_priceService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

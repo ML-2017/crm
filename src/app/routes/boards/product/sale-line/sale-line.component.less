@@ -1,0 +1,65 @@
+.percent-box {
+  user-select: none;
+  font-size: 17px;
+  color: #ffffff;
+
+  .p-pie-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    font-size: 30px;
+    transform: translate(-50%, -50%);
+    z-index: 1100;
+    color: rgba(49, 171, 227, 0.8);
+    font-weight: 700;
+  }
+
+  .p-title {
+    font-size: 15px;
+    color: #00b4ff;
+    // font-weight: 600;
+  }
+
+  .p-value {
+    color: #00b4ff;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+    vertical-align: bottom;
+  }
+  .p-unit {
+    vertical-align: bottom;
+  }
+}
+.tab-navs {
+  right: 0px;
+  top: -40px;
+  z-index: 100;
+  font-size: 14px;
+  .li {
+    // margin: 0 5px;
+    color: #0099cc;
+    &.act{
+      display: none;
+    }
+  }
+}
+
+.rotate-animte {
+  animation: rotate 6s linear infinite;
+}
+
+//旋转
+@keyframes rotate {
+  0% {
+    transform: rotate(0);
+  }
+
+  50% {
+    transform: rotate(180deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}

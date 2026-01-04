@@ -1,0 +1,51 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">核销记录({{ record.id }})</div>
+</div>
+<!-- 主体 -->
+<st *ngIf="url" #st size="small" [data]="url" [columns]="columns" [bordered]="true" [scroll]="STConfig.scroll"
+  [res]="STConfig.res" [req]="STConfig.req" [pi]="STConfig.pi" [ps]="STConfig.ps">
+  <!-- 唯一编号 -->
+  <ng-template st-row="identifier" let-item>
+    <!-- 是否电汇 -->
+    <div *ngIf="item.dh_id">
+      <nz-tag nzColor="#87d068">电汇认款单</nz-tag>
+      <span>{{item.dh_id}}</span>
+    </div>
+    <!-- 是否承兑 -->
+    <div *ngIf="item.cd_id">
+      <nz-tag nzColor="#f50">承兑认款单</nz-tag>
+      <span>{{item.cd_id}}</span>
+    </div>
+    <!-- 是否期初 -->
+    <div *ngIf="item.qc_id">
+      <nz-tag nzColor="#2db7f5">期初数据</nz-tag>
+      <span *ngIf="item.type == 1; else elseBlock"><nz-tag nzColor="#87d068">电汇</nz-tag></span>
+      <ng-template #elseBlock><nz-tag nzColor="#f50">承兑</nz-tag></ng-template>
+      <span>{{item.qc_id}}</span>
+    </div>
+    <!-- 是否承兑 -->
+    <div *ngIf="item.zk_id">
+      <nz-tag nzColor="#722ed1">转款单</nz-tag>
+      <span>{{item.zk_id}}</span>
+    </div>
+  </ng-template>
+  <!-- ERP发货单行编码 -->
+  <ng-template st-row="fhd_auto_id" let-item>
+    {{item.fhd_auto_id}}
+    <nz-tag nzColor="#2db7f5" *ngIf="item.has_js">已参与JS</nz-tag>
+  </ng-template>
+  <!-- 发货单同步ID -->
+  <ng-template st-row="fhd_id" let-item>
+    <span *ngIf="item.fhd_id; elseFhd">{{item.fhd_id}}</span>
+    <ng-template #elseFhd>未同步</ng-template>
+  </ng-template>
+  <!-- 创建人 -->
+  <ng-template st-row="creator" let-item>
+    <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+  </ng-template>
+</st>
+<!-- 脚 -->
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

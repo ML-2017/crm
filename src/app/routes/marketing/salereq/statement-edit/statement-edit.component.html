@@ -1,0 +1,128 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item *ngIf="!isJs">
+    <nz-form-label [nzSpan]="4" nzRequired>货品</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="price_id" [data]="goodsPriceData" [params]="goodsPriceConfig.params"
+        [rowClassName]="goodsPriceConfig.rowClassName" [modalSize]="goodsPriceConfig.modalSize"
+        [url]="goodsPriceConfig.url" [attr_path]="goodsPriceConfig.attr" [tableColumn]="goodsPriceConfig.columns"
+        [showTable]="goodsPriceConfig.showTable" [resProcess]="goodsPriceRes"
+        (selectChange)="goodsPriceChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="!isJs">
+    <nz-form-label [nzSpan]="4" nzRequired>单价</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number formControlName="unit_price" nzPlaceHolder="请填写单价"
+          (nzBlur)="unitPriceBlur()"></nz-input-number>
+      </nz-input-group>
+      <!-- <nz-input-group>
+        <input type="number" formControlName="unit_price" nz-input (blur)="blur(&event)" placeholder="请填写单价" />
+      </nz-input-group> -->
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="!isJs">
+    <nz-form-label [nzSpan]="4" nzRequired>折扣</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number formControlName="new_discount" nzPlaceHolder="请填写折扣"></nz-input-number>
+      </nz-input-group>
+      <span *ngIf="isShowInventory" style="color:#ff3861">{{
+        InventoryMsg
+        }}</span>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="!isJs">
+    <nz-form-label [nzSpan]="4" nzRequired>数量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number [nzMin]="1" type="number" formControlName="quantity" nz-input
+          placeholder="请填写数量"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>JS类型</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="js_type" nzPlaceHolder="请选择JS类型">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of jsTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- <nz-form-item>
+    <nz-form-label [nzSpan]="4">建议批号</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input
+          type="text"
+          formControlName="suggest_batch"
+          nz-input
+          placeholder="请填写建议批号"
+        />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item> -->
+  <!-- <nz-form-item *ngIf="!isJs">
+    <nz-form-label [nzSpan]="4">选择备案</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table [disabled]="!validateForm.value.goods_id" formControlName="sale_record_dtl_id"
+        [filter_name]="salerecordConfig.filterName" [modalSize]="salerecordConfig.modalSize" [data]="salerecordData"
+        [params]="{sale_request_id: master_record?.id, goods_id: validateForm.value?.goods_id }"
+        [params]="salerecordConfig.params" [url]="salerecordConfig.url"
+        [tableColumn]="salerecordConfig.columns"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item> -->
+  <nz-form-item *ngIf="validateForm.value?.js_type==3">
+    <nz-form-label [nzSpan]="4">选择任务表</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="task_goods_id" [filter_name]="centralizedProcurementTaskGoodsConfig.filterName"
+        [modalSize]="centralizedProcurementTaskGoodsConfig.modalSize" [data]="taskGoodsData"
+        [params]="{creator_id: master_record?.creator_id, province_id: master_record?.customer?.province_id, goods_id: goodsId, flow_status: 2,sale_request_created_at:master_record?.created_at }"
+        [params]="centralizedProcurementTaskGoodsConfig.params"
+        [filter_name]="centralizedProcurementTaskGoodsConfig.filterName"
+        [url]="centralizedProcurementTaskGoodsConfig.url"
+        [tableColumn]="centralizedProcurementTaskGoodsConfig.columns"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="!isJs">
+    <nz-form-label [nzSpan]="4">选择协议</nz-form-label>
+    <nz-form-control [nzSpan]="16">
+      <fs-select-table [disabled]="!validateForm.value.goods_id||agreement_type===2" formControlName="agreement_id"
+        [modalSize]="agreementConfig.modalSize" [data]="agreementData" [resProcess]="agreementConfig.resProcess"
+        [params]="{sale_request_id: master_record?.id, goods_id: validateForm.value?.goods_id }"
+        [url]="agreementConfig.url" [tableColumn]="agreementConfig.columns"></fs-select-table>
+    </nz-form-control>
+    <div nzSpan="4" *ngIf="agreement_type==2&&validateForm.value.goods_id&&!validateForm.value.agreement_id">
+      <button nz-button type="button" nzType="link" (click)="showProvisionaAgreement()">
+        借支协议
+      </button>
+    </div>
+    <span class="red" *ngIf="notAgreementFlag">未匹配到协议，请使用借支协议功能!</span>
+  </nz-form-item>
+  <nz-form-item *ngIf="!isJs">
+    <nz-form-label [nzSpan]="4">备注</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_salereqService.http.loading">
+        提交
+      </button>
+      <button *ngIf="!isJs" nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

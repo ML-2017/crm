@@ -1,0 +1,17 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">生成发货单</div>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="999" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+  (error)="STConfig.error($event)" (change)="checkboxChange($event)">
+</st>
+<div class="modal-footer">
+  <span>申请发货数量合计：{{countQuantityTotal}}</span>
+  <span class="ml-md mr-md">发货数量合计：{{ countFhQuantityTotal }}</span>
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button type="submit" nzType="primary" (click)="save()" [disabled]="countQuantityTotal !== countFhQuantityTotal"
+    [nzLoading]="salereqService?.http?.loading">保存</button>
+</div>

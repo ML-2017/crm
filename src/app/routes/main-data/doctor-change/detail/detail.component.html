@@ -1,0 +1,36 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">医生变更申请详情</div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<div class="modal-body" *ngIf="i">
+  <nz-divider nzText="申请信息" nzOrientation="left"></nz-divider>
+  <sv-container [ngStyle]="{'margin-left': '54px'}" [col]="3">
+    <fs-sv [columns]="basicColumns" [data]="i">
+      <!-- 申请人 -->
+      <ng-template sv-row="creator" let-item>
+        <fs-customer-tooltip [data]="item.creator"></fs-customer-tooltip>
+      </ng-template>
+    </fs-sv>
+  </sv-container>
+  <nz-divider nzText="医生信息" nzOrientation="left"></nz-divider>
+  <nz-table [ngStyle]="{'margin-left': '54px'}" nzSize="small" [nzFrontPagination]="false" [nzData]="bodyColumns">
+    <thead *ngIf="i.type == 1">
+      <tr>
+        <th width="100"></th>
+        <th>修改前</th>
+        <th>修改后</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let col of bodyColumns" [ngClass]="col.color">
+        <td width="100">{{col.title}}</td>
+        <td *ngIf="i.type == 1">{{i.old_info[col.index]}}</td>
+        <td>{{i.new_info[col.index]}}</td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<div class="modal-footer" *ngIf="record.status == 0">
+  <button nz-button nzType="danger" (click)="reject()">驳回</button>
+  <button nz-button nzType="primary" (click)="submitForm()">同意</button>
+</div>

@@ -1,0 +1,109 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title flex">
+    <div class="mr-lg"> 查看 {{ terminateData.id }} 信息</div>
+    <div class="flex">
+      <nz-input-group nzSearch [nzAddOnAfter]="suffixIconButton">
+        <input style="width: 220px;" type="text" nz-input placeholder="请输入关键字搜索" [(ngModel)]="keyWorldValue" />
+      </nz-input-group>
+      <ng-template #suffixIconButton>
+        <button nz-button nzType="primary" nzSearch (click)="searchInput()"><i nz-icon nzType="search"></i></button>
+      </ng-template>
+      <button class="ml-sm" nz-button nzType="default" nzSearch (click)="clearInput()">清除</button>
+    </div>
+  </div>
+</div>
+
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<div sv-container *ngIf="i">
+  <div class="flex">
+    <label nz-checkbox [(ngModel)]="allTerminalSelected" (ngModelChange)="allTerminal($event)"
+      [nzIndeterminate]="indeterminate">
+      <span class="pl-sm">全选</span>
+    </label>
+    <div>
+      <button (click)="abandon()" [disabled]="isDisabledAbandonQuery||!queryTerminalSelected().length" acl
+        [acl-ability]="'salerecorddtlterminal.abadon'" nzSize="small" nz-button nzType="danger">废除</button>
+      <button (click)="active()" [disabled]="isDisabledActiveQuery||!queryTerminalSelected().length" acl
+        [acl-ability]="'salerecorddtlterminal.active'" nzSize="small" nz-button nzType="primary">激活</button>
+      <button [disabled]="!queryTerminalSelected().length" (click)="openPartner()" nzSize="small" nz-button
+        nzType="default">绑定合伙人</button>
+    </div>
+  </div>
+  <div class="border border-top-0 border-right-0 border-left-0 p-sm"></div>
+  <div class="terminals_item" *ngIf="terminateData.hy_terminals.length > 0">
+    <div>
+      <div class="list mb-sm" *ngFor="let hyItem of terminateData.hy_terminals">
+        <label nz-checkbox [(ngModel)]="hyItem.check" (ngModelChange)="singleTerminal($event)" class="pr-xs">
+          <nz-tag *ngIf="hyItem?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+          <nz-tag *ngIf="hyItem?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+          <span class="gray-400 pr-xs">{{hyItem?.terminal?.id}}</span>
+          <span [ngClass]="hyItem._change && hyItem._change.new && isChangeVisible ? 'bg-green':''">
+            <span *ngIf="hyItem?.terminal?.type === 1 ||
+              hyItem?.terminal?.type === 3 ||
+              hyItem?.terminal?.type === 6 ||
+              hyItem?.terminal?.is_non_medical === 1 else elseBlock" nz-tooltip [nzTitle]="terminalTemplate"
+              class="text-red">[{{hyItem?.terminal?.type_name }}] {{
+              hyItem?.terminal?.name }}</span>
+            <ng-template #terminalTemplate>
+              <span>备案的终端为非医疗性质</span>
+            </ng-template>
+            <ng-template #elseBlock>
+              <span
+                [ngClass]="hyItem?.terminal?.type === -1 || hyItem?.terminal?.is_non_medical === 1 ? 'text-red' : ''">[{{
+                hyItem?.terminal?.type_name }}]
+                {{ hyItem?.terminal?.name }}</span>
+            </ng-template>
+            <!-- <i class="icon ml-sm red" nz-tooltip nzTooltipTitle="备案终端的推广人有变动" nz-icon nzIconfont="icon-tixingshixin"></i> -->
+          </span>
+          <div class="partners pl-lg" *ngIf="hyItem.operator_name">
+            <span nz-icon nzType="user" nzTheme="outline"></span>
+            <span>{{hyItem?.operator_name}}</span>
+            <span class="p-sm">{{hyItem?.operator_phone}}</span>
+            <span>{{hyItem?.settlement_point}}</span>
+            <span class="icon edit-btn" nz-icon nzIconfont="icon-bianjisekuai" (click)="editPartner($event, hyItem)"
+              *ngIf="terminateData?._auth?.edit"></span>
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="terminals_item" *ngIf="terminateData.custom_terminals.length > 0">
+    <div>
+      <div class="list mb-sm" *ngFor="let custom of terminateData.custom_terminals">
+        <label nz-checkbox [(ngModel)]="custom.check" (ngModelChange)="singleTerminal($event)" class="pr-xs">
+          <span class="gray-400 pr-xs">{{custom?.terminal?.id}}</span>
+          <nz-tag *ngIf="custom?.use_status===1" [nzColor]="'green'">启用</nz-tag>
+          <nz-tag *ngIf="custom?.use_status===0" [nzColor]="'red'">禁用</nz-tag>
+          <span [ngClass]="custom._change && custom._change.new && isChangeVisible ? 'bg-green':''">
+            <span *ngIf="custom?.terminal?.type === 1 ||
+              custom?.terminal?.type === 3 ||
+              custom?.terminal?.type === 6 ||
+              custom?.terminal?.is_non_medical === 1 else elseBlock" nz-tooltip [nzTitle]="terminalTemplate"
+              class="text-red">[{{custom?.terminal?.type_name }}] {{
+              custom?.terminal?.name }}</span>
+            <ng-template #terminalTemplate>
+              <span>备案的终端为非医疗性质</span>
+            </ng-template>
+            <ng-template #elseBlock>
+              <span
+                [ngClass]="custom?.terminal?.type === -1 || custom?.terminal?.is_non_medical === 1 ? 'text-red' : ''">[{{
+                custom?.terminal?.type_name }}]
+                {{ custom?.terminal?.name }}</span>
+            </ng-template>
+          </span>
+          <div class="partners pl-lg" *ngIf="custom.operator_name">
+            <span nz-icon nzType="user" nzTheme="outline"></span>
+            <span>{{custom?.operator_name}}</span>
+            <span class="p-sm">{{custom?.operator_phone}}</span>
+            <span>{{custom?.settlement_point}}</span>
+            <span class="icon edit-btn" nz-icon nzIconfont="icon-bianjisekuai" (click)="editPartner($event, custom)"
+              *ngIf="terminateData?._auth?.edit"></span>
+          </div>
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

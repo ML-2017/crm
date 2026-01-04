@@ -1,0 +1,27 @@
+<div class="title">
+    <span>{{titleText}}</span>
+    <a [ngClass]="filterBtnStatus ? 'blue' : ''" nz-dropdown nzTrigger="click" [nzDropdownMenu]="menu" nzPlacement="bottomRight" nzOverlayClassName="dept-filter-container"  [nzOverlayStyle]="dropdownStyle" [(nzVisible)]="isvisible">
+        <i nz-icon *ngIf="filterIcon" [nzType]="filterIcon" nzTheme="fill"></i>
+        <i nz-icon *ngIf="filterFontIcon" [nzIconfont]="filterFontIcon"></i>
+    </a>
+</div>
+
+<nz-dropdown-menu #menu="nzDropdownMenu">
+  <div *ngIf="isvisible">
+    <div class="filter-search">
+      <input type="text" nz-input placeholder="输入部门名称查询" [(ngModel)]="searchValue" />
+      <button class="ml-xs" nz-button nzSize="md" nzType="default" (click)="clearSelectedItem()">清除选中</button>
+    </div>
+    <nz-tree #comp
+      [nzData]="data"
+      [nzExpandAll]="expandAll"
+      [nzCheckable]="isCheckable"
+      [nzSearchValue]="searchValue"
+      (nzCheckBoxChange)="onCheckBoxChange($event)"></nz-tree>
+      <!-- 操作按钮组 -->
+      <div class="button-group">
+          <button nz-button nzSize="small" nzType="primary" [disabled]="!selectedValue.length" (click)="onconfirm()">确认</button>
+          <button nz-button nzSize="small" nzType="default" (click)="onreset()">重置</button>
+      </div>
+  </div>
+</nz-dropdown-menu>

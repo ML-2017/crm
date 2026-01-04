@@ -1,0 +1,50 @@
+.page {
+  position: relative;
+  @width: 220px;
+  .left {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: @width;
+    height: calc(100vh - 105px);
+    padding: 10px 15px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background-color: #ffffff;
+    z-index: 2;
+    ::ng-deep {
+      .ant-tree.ant-tree-block-node li .ant-tree-node-content-wrapper {
+        width: calc(100% - 24px);
+        text-overflow: ellipsis;
+        overflow: hidden;
+      }
+    }
+    .shadow {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: rgba(250, 250, 250, 0);
+      height: 100%;
+      width: 100%;
+      z-index: 9999;
+    }
+  }
+  .right {
+    margin-left: @width;
+    max-height: calc(100vh - 105px);
+    overflow-y: auto;
+    ::ng-deep {
+      .ant-table-tbody > tr > td {
+        white-space: nowrap;
+      }
+      .ant-table-tbody
+        > tr:hover:not(.ant-table-expanded-row):not(.ant-table-row-selected)
+        > td {
+        background: #ffffff;
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+@import url('../../../../styles/theme.less');
+
+:host {
+    ::ng-deep {
+        .title {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            >a {
+                color: @content-text-color;
+                &.blue {
+                    i {
+                        color: @blue;
+                    }
+                }
+                >i, >i svg {
+                    position: static!important;
+                    margin: 0;
+                }
+            }
+        }
+    }
+}
+
+::ng-deep {
+    .date-filter-container {
+        padding: 10px;
+        top: 8px!important;
+        border-radius: 2px;
+        box-shadow: 0 0 2px rgba(0,0,0,0.2);
+        background: @white;
+
+        nz-date-picker {
+            width: 100%;
+            display: block;
+            margin: 10px 0;
+        }
+
+        .button-group {
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;   
+        }
+    }
+}

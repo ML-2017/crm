@@ -1,0 +1,241 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <!-- 基础信息 -->
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    基础信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>会议名称</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="name" nz-input placeholder="请填写会议名称">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>申请日期</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-date-picker formControlName="apply_date" nzPlaceHolder="请选择申请日期"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>申请人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="proposer" [data]="userData" [params]="userConfig.params" [url]="userConfig.url"
+        [modalSize]="userConfig.modalSize" [tableColumn]="userConfig.columns" [showTable]="userConfig.showTable"
+        (selectChange)="proposerChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">业务员</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="operator_id" [data]="operatorData" [params]="ufCustomerConfig.params"
+        [url]="ufCustomerConfig.url" [modalSize]="ufCustomerConfig.modalSize" [tableColumn]="ufCustomerConfig.columns"
+        [showTable]="ufCustomerConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>部门</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input disabled="true" readonly type="text" formControlName="department" nz-input placeholder="请填写部门">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>产品线</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="branching" nzPlaceHolder="请选择产品线"
+        (ngModelChange)="changeBranching($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of branchingTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>区域学术人员</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="lecturer_id" [data]="customer" [params]="lecturerConfig.params"
+        [url]="lecturerConfig.url" [modalSize]="lecturerConfig.modalSize" [tableColumn]="lecturerConfig.columns"
+        [showTable]="lecturerConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="isManager">
+    <nz-form-label [nzSpan]="5" nzRequired>办事处主任</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="office_director_id" [data]="office_director" [params]="marketConfig.params"
+        [url]="marketConfig.url" [modalSize]="marketConfig.modalSize" [tableColumn]="marketConfig.columns"
+        [showTable]="marketConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>会议费用</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="budget" nz-input placeholder="请填写会议费用">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>专家费用</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="expert_fees" nz-input placeholder="请填写专家费用">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>是否领料</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="is_picking" nzPlaceHolder="请选择是否领料"
+        (ngModelChange)="pickingChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of pickingTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.is_picking==1">
+    <nz-form-label [nzSpan]="5" nzRequired>领用原由</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="picking_memo" nz-input placeholder="请填写领用原由">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>会议大类</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="type" nzPlaceHolder="请选择会议大类" (ngModelChange)="typeChange()">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of meetingClasses"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>会议类型</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="sonType" nzPlaceHolder="请选择会议类型"
+        (ngModelChange)="sonTypeChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of meetingTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 会议信息 -->
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    会议信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">省份</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="province_id" [data]="provinceData" [params]="provinceConfig.params"
+        [url]="provinceConfig.url" [modalSize]="provinceConfig.modalSize" [tableColumn]="provinceConfig.columns"
+        [showTable]="provinceConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">区域负责人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="regional_leader_id" [data]="regional_leader" [params]="marketConfig.params"
+        [url]="marketConfig.url" [modalSize]="marketConfig.modalSize" [tableColumn]="marketConfig.columns"
+        [showTable]="marketConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.type==0">
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">授课人</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="teacher_name" nz-input placeholder="请填写授课人">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">会议时间</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-date-picker nzShowTime nzFormat="yyyy-MM-dd HH:mm:ss" formControlName="meeting_time" nzPlaceHolder="请选择会议时间">
+      </nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">会议地点</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="meeting_address" nz-input placeholder="请填写会议地点">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">参会人数</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="participants" nz-input placeholder="请填写参会人数">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.type==1">
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">参会单位</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="participant_address" nz-input placeholder="请填写参会单位">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.type==0">
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">医院名称</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="hospital_id" [data]="terminal" [url]="hospitalListConfig.url"
+        [params]="hospitalListConfig.params" [scroll]="hospitalListConfig.scroll"
+        [rowClassName]="hospitalListConfig.rowClassName" [modalSize]="hospitalListConfig.modalSize"
+        [tableColumn]="hospitalListConfig.columns" [showTable]="hospitalListConfig.showTable"
+        (selectChange)="hospitalChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.type==0">
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">医院等级</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="level_name" nzPlaceHolder="请选择医院等级">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of hospitalLevel"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.type==0">
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">科室名称</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="hospital_depart_id" [data]="dept" [url]="hospitalDeptListConfig.url"
+        [checkboxTagPath]="hospitalDeptListConfig.checkboxTagPath" [params]="hospitalDeptListConfig.params"
+        [scroll]="hospitalDeptListConfig.scroll" [rowClassName]="hospitalDeptListConfig.rowClassName"
+        [modalSize]="hospitalDeptListConfig.modalSize" [filter_name]="hospitalDeptListConfig.filterName"
+        [tableColumn]="hospitalDeptListConfig.columns" [showTable]="hospitalDeptListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">产品名称</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="goods_id" [data]="goods" [url]="goodsListConfig.url"
+        [checkboxTagPath]="goodsListConfig.checkboxTagPath" [params]="goodsListConfig.params"
+        [scroll]="goodsListConfig.scroll" [rowClassName]="goodsListConfig.rowClassName"
+        [modalSize]="goodsListConfig.modalSize" [tableColumn]="goodsListConfig.columns"
+        [showTable]="goodsListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.type==0">
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">产品入院时间</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-date-picker formControlName="goods_admission_time" nzPlaceHolder="请选择产品入院时间"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.type==0">
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">现销量</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="sales_volume" nz-input placeholder="请填写现销量">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" [nzRequired]="isRequired">会议目的</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="objectives" nz-input placeholder="请填写会议目的">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 结束 -->
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="loadingBtn" nz-popconfirm
+        nzPopconfirmTitle="保存草稿&提交OA审批?" (nzOnConfirm)="confirm('OA')" (nzOnCancel)="cancel('draft')"
+        nzPopconfirmPlacement="topLeft" nzCancelText="保存草稿" nzOkText='提交OA审批'>
+        保存
+      </button>
+      <button nz-button (click)="close($event)">关闭</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

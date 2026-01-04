@@ -1,0 +1,265 @@
+<div class="print-wraper">
+  <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+    <ng-template #message>
+      未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar"
+        target="_blank">Lodop插件</a>后刷新页面
+    </ng-template>
+  </nz-alert>
+  <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+    <ng-template #checkedLodop>
+      <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境,
+      请稍后...
+    </ng-template>
+  </nz-alert>
+
+  <!-- 打印区 -->
+  <div class="print" *ngIf="!error && isLoadLodop">
+    <div class="fun-bar">
+      <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)">
+        打印预览
+      </button>
+      <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()">
+        直接打印
+      </button>
+      <nz-select style="min-width: 128px;" class="paper-size" [(ngModel)]="paperSize" nzPlaceHolder="请选择纸张大小">
+        <nz-option nzValue="a4" nzLabel="A4纸"></nz-option>
+        <nz-option nzValue="a5" nzLabel="信纸"></nz-option>
+      </nz-select>
+      <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+        <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+      </nz-select>
+    </div>
+  </div>
+  <!-- 打印记录 -->
+  <div class="print-history">
+    <st #print_st [data]="printUrl" size="small" [req]="{ params: printParams }"
+      [res]="{ reName: { list: 'data', total: 'count' } }" [columns]="printColumns"></st>
+  </div>
+</div>
+<style type="text/css">
+  .print-tpl {
+    display: none;
+  }
+</style>
+<div class="print-tpl" id="print-tpl-head">
+  <table width="98%" style="font-family: '宋体'; font-size: 14px; border-top: none; border-collapse:collapse;" border="1"
+    cellspacing="0" cellpadding="3">
+    <tr>
+      <td style="border: none;" [attr.colspan]="8">
+        <h1 style="font-size: 16px; text-align: center;">
+          湖 南 方 盛 制 药 股 份 有 限 公 司
+        </h1>
+        <h1 style="font-size: 16px; text-align: center;margin-bottom:8px">
+          购 销 合 同
+        </h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="border: none; border-bottom: solid 1px #000;" [attr.colspan]="8">
+        <div class="extra" style="display: flex; justify-content: space-between; font-size: 12px;">
+          <span>合同编号：</span>
+          <span>签约时间：</span>
+          <span>签约地点：长沙</span>
+        </div>
+      </td>
+    </tr>
+    <tbody style="font-size: 12px; line-height: 18px;">
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>甲方（供货方）:湖南方盛制药股份有限公司</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>乙方(购货方）：{{
+            record?.company?.name ? record?.company?.name : ''
+            }}</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span>一、产品名称、规格、数量、单价、总金额</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!-- 打印模板 -->
+<div class="print-tpl" id="print-tpl-body">
+  <table width="98%" style="font-family: '宋体'; font-size: 12px; border-collapse:collapse;" border="1" cellspacing="0"
+    cellpadding="3">
+    <!-- <thead> -->
+    <tr style="white-space: nowrap; font-size: 12px; text-align: center; font-weight: bold;">
+      <td>产品名称（药品名)</td>
+      <td>规格</td>
+      <td>件装量</td>
+      <td>单位</td>
+      <td>单价</td>
+      <td>数量</td>
+      <td>总金额</td>
+      <td>不含税金额</td>
+    </tr>
+    <!-- </thead> -->
+    <tbody style="font-size: 12px;">
+      <tr style="height:20px" *ngFor="let item of data">
+        <td align="center">{{ item?.goods?.name }}</td>
+        <td align="center">{{ item?.goods?.type }}</td>
+        <td align="center">{{ item?.amount }}</td>
+        <td align="center">{{ item?.goods?.unit }}</td>
+        <td align="center">{{ item?.unit_price }}</td>
+        <td align="center">{{ item?.quantity }}</td>
+        <td align="center">{{ item?.total }}</td>
+        <td align="center">{{ item?.notTaxPrice }}</td>
+      </tr>
+      <tr *ngIf="setParams?.zhekoue == 1">
+        <td align="center" [attr.colspan]="6">折扣额</td>
+        <td align="center">
+          -{{ setParams?.zhekouedu ? setParams?.zhekouedu : '' }}
+        </td>
+        <td align="center">
+          -{{
+          setParams?.zhekouedu ? (setParams?.zhekouedu / 1.13).toFixed(2) : ''
+          }}
+        </td>
+      </tr>
+      <tr>
+        <td align="center" [attr.colspan]="6">小计金额</td>
+        <td align="center" *ngIf="allTotal; else elseBlock">
+          {{ allTotal | parsefloat }}
+        </td>
+        <ng-template #elseBlock>
+          <td align="center"></td>
+        </ng-template>
+        <td align="center" *ngIf="allTotal; else elseNumber">
+          {{ (allTotal / 1.13).toFixed(2) | parsefloat }}
+        </td>
+        <ng-template #elseNumber>
+          <td align="center"></td>
+        </ng-template>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span *ngIf="allTotal; else elseBlockSpan">合计人民币金额（大写）：{{ allTotal | parsefloat | n2c
+            }}<span *ngIf="allTotal % 1 != 0">整</span> ({{
+            allTotal | parsefloat
+            }})
+          </span>
+          <ng-template #elseBlockSpan>
+            <span>合计人民币金额（大写）： </span>
+          </ng-template>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span>二、质量标准：符合国家标准</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span>三、运输方式：{{ allTotal ? record.trans_method_name : '' }}</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span>四、结算方式期限：{{
+            setParams?.jsfsqx ? setParams?.jsfsqx : ''
+            }}</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span>五、甲方指定乙方销售区域和渠道为：{{
+            setParams?.xsfw ? setParams?.xsfw : ''
+            }}　</span>
+            <span>　医院□</span>
+            <span>　诊所□</span>
+            <span>　药房□</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span>六、违约责任：违约方承担</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="8">
+          <span>七、双方约定事项：{{
+            setParams?.sfydsx ? setParams?.sfydsx : ''
+            }}</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>甲方：湖南方盛制药股份有限公司</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>乙方：{{
+            record?.company?.name ? record?.company?.name : ''
+            }}</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>法人代表：周晓莉</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>法人代表：</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>委托人：{{ setParams?.wtr ? setParams?.wtr : '' }}</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>委托人：</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>开户行：中国建设银行长沙四方坪支行</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>开户行：</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>账号：4305 0175 3736 0000 0135</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>账号：</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>税号：9143 0000 1838 55019M</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>税号：</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>地址:：长沙市河西麓谷麓松路789号</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>地址：</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>电话：0731-88997168</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>电话：</span>
+        </td>
+      </tr>
+      <tr style="white-space: nowrap;">
+        <td [attr.colspan]="3">
+          <span>邮编：410205</span>
+        </td>
+        <td [attr.colspan]="5">
+          <span>邮编：</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

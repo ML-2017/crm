@@ -1,0 +1,48 @@
+@import url('../../../../styles/theme.less');
+
+:host {
+    line-height: 33px;
+    ::ng-deep {
+        .input-group {
+            display: flex;
+            >div {
+                position: relative;
+                height: 33px;
+            }
+            .icon {
+                cursor: pointer;
+                position: absolute;
+                height: 100%;
+                right: 6px;
+                top: 23%;
+                font-size: @font-size-lg;
+                z-index: @basic-index - 8;
+            }
+            .close {
+                cursor: pointer;
+                position: absolute;
+                height: 100%;
+                right: 28px;
+                top: 28%;
+                z-index: @basic-index;
+            }
+            input {
+                padding-right: 42px;
+                height: 100%;
+            }
+            .advanced-search-btn {
+                position: relative;
+                left: -1px;
+                height: 33px;
+                .anticon {
+                  position: absolute;
+                  right: -6px;
+                  top: -6px;
+                  cursor: pointer;
+                  color: @red;
+                  color: @font-size-lg;
+                }
+            }
+        }
+    }
+}

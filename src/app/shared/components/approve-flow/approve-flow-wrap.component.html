@@ -1,0 +1,30 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+        审批流[{{data?.id}}]
+    </div>
+</div>
+<div class="check-flow">
+    <!-- 发起审批权限 -->
+    <div class="text-center" *ngIf="data?._flow?.status == 0 && settingService.user?.id == data?.creator?.id">
+        <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+        </button>
+    </div>
+    <!-- 权限提示 -->
+    <div class="text-center" *ngIf="data?._flow?.status == 0 && settingService.user?.id != data?.creator?.id">
+        您无操作权限(您不是[<span class="blue">#{{data?.id}}</span>单创建者])，如有疑问请联系系统管理员
+    </div>
+    <div class="text-center" *ngIf="data?._flow?.status == 2 && data?._flow?.record_id == null">
+        <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i> 已审批完成
+    </div>
+    <!-- 加载动画 -->
+    <div class="text-center" *ngIf="!flowData && isLoading">
+        <nz-spin nzSimple></nz-spin>
+    </div>
+    <!-- 审批流 -->
+    <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="data?.id" (retract)="onRetract($event)" (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+</div>
+<div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+</div>

@@ -1,0 +1,49 @@
+<div class="list-wrap">
+  <nz-spin nzTip="同步中, 请稍后"  [nzSpinning]="spinning">
+    <nz-card>
+      <nz-tabset [nzAnimated]="false">
+        <nz-tab *ngFor="let item of tabs" [nzTitle]="item.label">
+          <!-- 标签 -->
+          <div class="tag-list" *ngIf="item.value === 'synchro'">
+            <div 
+              [class]="item.value == currentTag?.value ? 'item active' : 'item'" 
+              *ngFor="let item of cliqueCompanyOptins"
+              (click)="tagChange(item)">{{item.label}}</div>
+          </div>
+          <!-- 同步 -->
+          <div class="synchro" *ngIf="item.value === 'synchro'">
+            <div class="item" *ngFor="let item of synchro">
+              <div class="name">
+                <span>{{item.name}}</span>
+                <div class="button-group">
+                  <button nz-button nzSize="small" nzType="default" (click)="onLog(item)">查看日志</button>
+                  <button nz-button nzSize="small" nzType="default" nz-popconfirm [nzPopconfirmTitle]="popconfirmTitleTpl" (nzOnConfirm)="onSynchro(item)">
+                    同步
+                  </button>
+                </div>
+                <ng-template #popconfirmTitleTpl>
+                  <div>确认同步{{item.name}}吗？</div>
+                  <div *ngIf="item?.command == 'uf:sync-order'" class="date-picker">
+                    <nz-range-picker [(ngModel)]="item.sync_date"></nz-range-picker>
+                    <br/><span class="gray-400">同步时间段, 不选择默认全部</span>
+                  </div>
+                </ng-template>
+              </div>
+              <div class="desc">
+                <i nz-icon nzType="info-circle" nzTheme="outline"></i> {{item.desc}}
+              </div>
+            </div>
+          </div>
+          <!-- 缓存 -->
+          <div class="cache" *ngIf="item.value === 'cache'">
+            <nz-checkbox-group [(ngModel)]="refurbish" (ngModelChange)="updateSingleChecked($event)"></nz-checkbox-group>
+            <div class="bottom-bar">
+              <label nz-checkbox [(ngModel)]="allChecked" (ngModelChange)="updateAllChecked()" [nzIndeterminate]="indeterminate">全选</label>
+              <button nz-button nzType="primary" [disabled]="btnIsDisabled" (click)="updateCache()" [nzLoading]="_setting.http.loading">更新</button>
+            </div>
+          </div>
+        </nz-tab>
+      </nz-tabset>
+    </nz-card>
+  </nz-spin>
+</div>

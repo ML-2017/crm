@@ -1,0 +1,105 @@
+<div class="chart-box" [style.width]="width" [style.height]="height">
+  <div id="mapChart"></div>
+  <div class="nav-box">
+    <div class="nav" *ngFor="let item of mapLevelList; let i = index" (click)="switchMapLevel(i)">
+      {{ item.name }}
+    </div>
+  </div>
+  <div class="msg-box">
+    <div class="main">
+      <div class="main-top top-height">
+        <div class="left-box">终端开发指数</div>
+        <div class="right-box">
+          <!-- 医疗机构 -->
+          <div class="content content-top-height mb10">
+            <div class="content-title">医疗机构</div>
+            <ul class="list-top">
+              <li>
+                <div></div>
+                <div>市场总量</div>
+                <div>计划开发数</div>
+                <div>本月开发数</div>
+                <div>开发匹配度</div>
+              </li>
+              <li *ngFor="let item of exploitMedicalList">
+                <div>{{item.title}}</div>
+                <div>{{item.num}}</div>
+                <div>{{item.amount}}</div>
+                <div>{{item.rate}}</div>
+                <div>{{item.dev}}</div>
+              </li>
+            </ul>
+          </div>
+          <!-- OTC机构 -->
+          <div class="content">
+            <div class="content-title">OTC机构</div>
+            <ul class="list-top">
+              <li *ngFor="let item of exploitOTCList">
+                <div>{{item.title}}</div>
+                <div>{{item.num}}</div>
+                <div>{{item.amount}}</div>
+                <div>{{item.rate}}</div>
+                <div>{{item.dev}}</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="main-top bottom-height">
+        <div class="left-box">终端销量指数</div>
+        <div class="right-box">
+          <!-- 医疗机构 -->
+          <div class="content mb10">
+            <div class="content-title">医疗机构</div>
+            <ul class="list" #list>
+              <li>
+                <div></div>
+                <div>三级</div>
+                <div>二级</div>
+                <div>一级</div>
+                <div>其他</div>
+              </li>
+              <li *ngFor="let item of salesMedicalList">
+                <div>{{item?.name}}</div>
+                <div>{{item?.three}}</div>
+                <div>{{item?.two}}</div>
+                <div>{{item?.one}}</div>
+                <div>{{item?.other}}</div>
+              </li>
+            </ul>
+          </div>
+          <!-- OTC机构 -->
+          <div class="content">
+            <div class="content-title">OTC机构</div>
+            <ul class="list" #list>
+              <li>
+                <div></div>
+                <div>零售终端</div>
+                <div>基层医疗</div>
+                <div>诊所</div>
+                <div>其他</div>
+              </li>
+              <li *ngFor="let item of salesOtcList">
+                <div>{{item?.name}}</div>
+                <div>{{item?.retail}}</div>
+                <div>{{item?.base}}</div>
+                <div>{{item?.clinic}}</div>
+                <div>{{item?.other}}</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- <div class="hot">
+      <div>
+        <div class="hot-value">
+          <span>29300</span>
+          <span>2000</span>
+        </div>
+        <div class="bar"></div>
+      </div>
+      <div class="text">销量热力图 (万元)</div>
+    </div> -->
+  </div>
+</div>

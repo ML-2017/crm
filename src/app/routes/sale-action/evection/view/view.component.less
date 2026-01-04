@@ -1,0 +1,126 @@
+@import url("../../../../../styles/view.less");
+
+::ng-deep {
+    .header {
+        .title {
+            .prev,
+            .next {
+                background: @white;
+                padding: 3px 8px;
+                border: solid 1px @gray-200;
+                box-shadow: 0 1px 1px rgba(225,225,225,.8);
+                font-size: @font-size-base - 1;
+                border-radius: @radiusSmall - 2;
+                cursor: pointer;
+                font-weight: normal;
+                margin: 0 3px;
+                &:hover {
+                    color: @blue;
+                }
+            }
+        }
+    }
+    .ant-table-default .ant-table .ant-table-body>table>thead>tr>th,
+    .ant-table-default .ant-table .ant-table-body>table>tbody>tr>td {
+        display: table-cell!important;
+    }
+    .hospital-visit .ant-table .ant-table-body>table>thead,
+    .customer-visit .ant-table .ant-table-body>table>thead,
+    .business-visit .ant-table .ant-table-body>table>thead {
+      position: sticky;
+      top: 100px;
+      z-index: 10;
+    }
+
+    .hospital-visit .ant-table .ant-table-body>table>tbody>tr>td,
+    .customer-visit .ant-table .ant-table-body>table>tbody>tr>td,
+    .business-visit .ant-table .ant-table-body>table>tbody>tr>td {
+      padding: 4px 2px!important;
+    }
+
+    .hospital-visit .ant-table .ant-table-body>table>thead>tr>th,
+    .customer-visit .ant-table .ant-table-body>table>thead>tr>th,
+    .business-visit .ant-table .ant-table-body>table>thead>tr>th {
+      white-space: nowrap;
+    }
+
+    .hospital-visit .ant-calendar-picker,
+    .customer-visit .ant-calendar-picker,
+    .business-visit .ant-calendar-picker {
+      width: 160px!important;
+    }
+
+    .hospital-visit .mockInput,
+    .customer-visit .mockInput,
+    .business-visit .mockInput {
+      min-width: 150px!important;
+    }
+
+    .hospital-visit,
+    .customer-visit ,
+    .business-visit{
+      clear: both;
+      margin: 0 -10px;
+    }
+
+    .evection-buttons {
+      display: flex;
+      justify-content: flex-end;
+      padding: 10px 0;
+      margin-bottom: 10px;
+      border-bottom: solid 1px @gray-200;
+    }
+
+    .spin {
+      text-align: center;
+    }
+}
+
+.titleGroup {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.basic-edit {
+    float: right;
+    padding: 0 10px;
+    cursor: pointer;
+    >* {
+      &:hover {
+          color: @blue;
+      }
+    }
+}
+.basic-info {
+  padding-top: 10px!important;
+  padding-bottom: 10px!important;
+  .check-btn {
+      margin-top: 30px;
+      text-align: right;
+      border-top: solid 1px @gray-100;
+      padding-top: 15px;
+  }
+  ::ng-deep {
+      .check-signet {
+          position: absolute;
+          right: 15px;
+          top: 15px;
+      }
+  }
+}
+.dtl,
+.check-flow,
+.creator,
+.updater {
+    &:empty {
+        padding: 0;
+        display: none;
+        border-bottom: none;
+    }
+    padding: 15px 0;
+    border-bottom: solid 1px @gray-100;
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+}

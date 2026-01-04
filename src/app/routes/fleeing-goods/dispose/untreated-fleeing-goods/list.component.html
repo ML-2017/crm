@@ -1,0 +1,30 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">未处理完的窜货明细</div>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 窜货业务员 -->
+  <ng-template st-row="customer" let-item>
+    <span class="gray-400 pr-sm">{{item?.customer_id}}</span>
+    <span>{{item?.customer?.name}}</span>
+  </ng-template>
+  <!-- 窜货商业公司 -->
+  <ng-template st-row="delivery_company" let-item>
+    <span class="gray-400 pr-sm">{{item?.delivery_company_id}}</span>
+    <span>{{item?.delivery_company?.name}}</span>
+  </ng-template>
+  <!-- 窜货区域经理 -->
+  <ng-template st-row="user" let-item>
+    <span class="gray-400 pr-sm">{{item?.user_id}}</span>
+    <span>{{item?.user?.name}}</span>
+  </ng-template>
+  <!-- 窜货部门-->
+  <ng-template st-row="dept" let-item>
+    <span class="gray-400 pr-sm">{{item?.dept_id}}</span>
+    <span>{{item?.dept?.name}}</span>
+  </ng-template>
+</st>

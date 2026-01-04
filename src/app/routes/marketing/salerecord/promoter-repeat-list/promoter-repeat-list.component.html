@@ -1,0 +1,51 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    备案明细重复
+  </div>
+</div>
+<nz-spin *ngIf="loading" class="modal-spin"></nz-spin>
+<st #st [ngStyle]="{display: loading ? 'none' : ''}" [data]="data" [columns]="columns" [pi]="STConfig.pi"
+  [ps]="STConfig.ps" [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res"
+  [req]="STConfig.req" [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 业务员 -->
+  <ng-template st-row="customer" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_record?.customer_id}}</span>
+    <span>{{item?.sale_record?.customer_name}}</span>
+  </ng-template>
+  <!-- 推广人 -->
+  <ng-template st-row="promoter" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_record?.promoter_id}}</span>
+    <span>{{item?.sale_record?.promoter?.name}}</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="creator" let-item>
+    <span class="gray-400 mr-sm">{{item?.sale_record?.creator_id}}</span>
+    <span>{{item?.sale_record?.creator?.name}}</span>
+  </ng-template>
+  <!-- 终端 -->
+  <ng-template st-row="terminals" let-item>
+    <div *ngIf="item?.intersect_terminals.length > 0">
+      <div class="pr-xs">
+        <span class="gray-400 pr-xs">{{ item?.intersect_terminals[0]?.id }}</span>
+        <span class="ml-sm mr-sm">[{{item?.intersect_terminals[0]?.type_name}}]</span>
+        <span>{{item?.intersect_terminals[0]?.name}}</span>
+        <a class="ml-sm" *ngIf="item?.intersect_terminals.length > 1"
+          (click)="openTerminalModal(item?.intersect_terminals)">更多({{
+          item?.intersect_terminals.length}})</a>
+      </div>
+    </div>
+  </ng-template>
+</st>
+
+<nz-modal [(nzVisible)]="isVisible" nzTitle="终端明细" nzCancelText="关闭" [nzOkText]="null" (nzOnCancel)="handleCancel()">
+  <div *ngFor="let item of currentTerminal; index as idx">
+    <div class="mb-sm">
+      <span class="gray-400">{{ item?.id }}</span>
+      <span class="ml-sm mr-sm">[{{item?.type_name}}]</span>
+      <span>{{item?.name}}</span>
+    </div>
+  </div>
+</nz-modal>

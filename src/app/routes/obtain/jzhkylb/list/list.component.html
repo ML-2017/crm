@@ -1,0 +1,117 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" style="left: 244px"
+    [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'jzhkylb_search', null)" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="借支还款一览表"
+        [http-url]="exportUrl">导出</button>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [multiSort]="STConfig.multiSort" [scroll]="STConfig.scroll"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="id" let-item>
+        <span class="blue point" (click)="viewPage(item)">{{ item.id }}</span>
+      </ng-template>
+      <ng-template st-row="sale_request_id" let-item>
+        <span class="blue point" (click)="viewSaleRequest(item)">{{ item.sale_request_id }}</span>
+      </ng-template>
+
+      <!-- 借支类别 -->
+      <ng-template st-row="type" let-item>
+        {{item.type_name}}
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="gray-400 mr-sm">{{item.company.id}}</span>
+        <span>{{item.company.name}}</span>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span class="gray-400 mr-sm">{{item?.operator_id&&item?.operator_id>0?item?.operator_id:null}}</span>
+        <span>{{item?.operator?.name}}</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 mr-sm">{{item?.dept_id&&item?.dept_id>0?item?.dept_id:null}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="manager_name" let-item>
+        <span class="gray-400 mr-sm">{{item?.manager_id&&item?.manager_id>0?item?.manager_id:null}}</span>
+        <span>{{item?.manager?.name}}</span>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <span class="gray-400 mr-sm">{{item.updater.id}}</span>
+        <span>{{item?.updater?.name}}</span>
+      </ng-template>
+      <!-- 借支金额（元） -->
+      <ng-template st-row="amount" let-item>
+        <span *ngIf="item?.amount>0 else elseElement">{{item?.amount.toLocaleString()}}</span>
+        <ng-template #elseElement>
+          <span>{{item?.amount}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 还款单 -->
+      <ng-template st-row="repays" let-item>
+        <div class="repays-wrap">
+          <table style="line-height: 22px;" border="1">
+            <thead>
+              <tr>
+                <th>还款单号</th>
+                <th>还款日期</th>
+                <th>还款金额（元）</th>
+                <th>累计还款金额</th>
+                <th>欠款金额</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of item.repays">
+                <td>{{item?.id}}</td>
+                <td>{{item?.repayment_at}}</td>
+                <td>
+                  <span *ngIf="item?.amount>0 else elseElement">{{item?.amount.toLocaleString()}}</span>
+                  <ng-template #elseElement>
+                    <span>{{item?.amount}}</span>
+                  </ng-template>
+                </td>
+                <td>
+                  <span
+                    *ngIf="item?.sum_amount_repaid>0 else elseElement">{{item?.sum_amount_repaid.toLocaleString()}}</span>
+                  <ng-template #elseElement>
+                    <span>{{item?.sum_amount_repaid}}</span>
+                  </ng-template>
+                </td>
+                <td>
+                  <span
+                    *ngIf="item?.amount_qiankuan>0 else elseElement">{{item?.amount_qiankuan.toLocaleString()}}</span>
+                  <ng-template #elseElement>
+                    <span>{{item?.amount_qiankuan}}</span>
+                  </ng-template>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

@@ -1,0 +1,31 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">{{record.business_type==1?'白名单列表':'黑名单列表'}}</div>
+</div>
+<div class="fun-group">
+  <fs-input-search [isAdvancedSearch]="false" (advanced)="advancedSearch(searchSchema, 'business_white_search')"
+    class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+    [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+  <button nz-button class="ml-sm" nzType="primary" (click)="add()">新增</button>
+  <button nz-button class="ml-sm" (click)="import()">导入</button>
+  <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+  <span class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+    <button nz-button nzType="danger">删除</button>
+  </span>
+  <span class="point">
+    已选择
+    <strong class="text-primary">{{selectedRows.length}}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+
+</st>
+<div class="modal-footer">
+  <button nz-button type="submit" [nzType]="'primary'" (click)="close()">关闭</button>
+</div>

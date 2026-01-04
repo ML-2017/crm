@@ -1,0 +1,26 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span class="mr-md">数据更正</span>
+    <nz-tag [nzColor]="'red'" *ngIf="record.step_3_status==2">终端</nz-tag>
+    <nz-tag [nzColor]="'red'" *ngIf="record.step_1_status==2">货品</nz-tag>
+    <nz-tag [nzColor]="'red'" *ngIf="record.step_2_status==2">单位</nz-tag>
+    <nz-tag [nzColor]="'red'" *ngIf="record.step_4_status==2">销售申请单</nz-tag>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<sf *ngIf="i" #sf mode="edit" [schema]="schema" [ui]="ui" [formData]="i" button="none">
+  <ng-template sf-template="terminal_name" let-i let-ui="ui" let-schema="schema">
+    <span [class]="new_terminal_name==terminal_name&&record.step_3_status==2?'red':''">{{new_terminal_name}}</span>
+  </ng-template>
+  <ng-template sf-template="goods_name" let-i let-ui="ui" let-schema="schema">
+    <span [class]="new_goods_name==goods_name&&record.step_1_status==2?'red':''">{{new_goods_name}}</span>
+  </ng-template>
+  <ng-template sf-template="goods_spec" let-i let-ui="ui" let-schema="schema">
+    <span [class]="new_goods_spec==goods_spec&&record.step_1_status==2?'red':''">{{new_goods_spec}}</span>
+  </ng-template>
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button nz-button type="submit" nzType="primary" (click)="save(sf.value)" [disabled]="!sf.valid"
+      [nzLoading]="_flowService.http.loading">保存</button>
+  </div>
+</sf>

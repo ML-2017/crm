@@ -1,0 +1,129 @@
+<div class="flow-import-page">
+  <!-- 步骤标签 -->
+  <div class="steps-info">
+    <div class="item active">
+      <i class="count">01</i>流向原始数据导入
+      <span class="arrow"></span>
+    </div>
+    <div class="item">
+      <i class="count">02</i>流向数据清洗
+      <span class="arrow"></span>
+    </div>
+    <div class="item">
+      <i class="count">03</i>流向确认
+    </div>
+  </div>
+  <nz-tabset [nzTabBarStyle]="{'margin-bottom': '8px','margin-top': '8px'}" nzSize="default"
+    [(nzSelectedIndex)]="activeIndex">
+    <nz-tab nzTitle="Excel流向导入">
+      <!-- 功能按钮组 -->
+      <div class="fun-bar">
+        <div class="upload-wrap">
+          <nz-upload class="mr-sm"
+            nzAccept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+            [nzShowUploadList]="false" [nzMultiple]="true" [nzLimit]="10" [nzSize]="1000"
+            [nzBeforeUpload]="beforeUpload">
+            <button nz-button>
+              <i nz-icon nzType="upload"></i>
+              流向数据文件导入
+            </button>
+          </nz-upload>
+          <button nz-button down-file [http-url]="tempUrl" [file-name]="'流向数据导入模板'">
+            下载流向模板
+          </button>
+          <div class="upload-file-list">
+            <div class="item" *ngFor="let item of uploadFileList">
+              <span class="pr-sm">
+                <i nz-icon nzType="paper-clip" theme="outline"></i> {{ item.name }}
+              </span>
+              <i class="remove-icon" nz-icon nzType="delete" nzTheme="outline" (click)="removeFile(item)"></i>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button nz-button nzType="primary" [nzLoading]="uploadLoading" [disabled]="!uploadFileList.length"
+            (click)="importFlow()">
+            开始导入
+          </button>
+        </div>
+      </div>
+    </nz-tab>
+    <nz-tab nzTitle="图片流向AI识别">
+      <!-- 功能按钮组 -->
+      <div class="fun-bar">
+        <div class="upload-wrap">
+          <nz-upload [nzDisabled]="uploadImageList.length > 0" class="mr-sm" nzAccept="image/*"
+            [nzShowUploadList]="false" [nzMultiple]="false" [nzLimit]="1" [nzSize]="20480"
+            [nzBeforeUpload]="beforeUploadImage">
+            <button nz-button>
+              <i nz-icon nzType="upload"></i>
+              请选择图片文件
+            </button>
+          </nz-upload>
+          <div class="upload-file-list">
+            <div class="item" *ngFor="let item of uploadImageList">
+              <span class="pr-sm">
+                <i nz-icon nzType="paper-clip" theme="outline"></i> {{ item.name }}
+              </span>
+              <i class="remove-icon" nz-icon nzType="delete" nzTheme="outline" (click)="removeImage(item)"></i>
+            </div>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button nz-button nzType="danger" [nzLoading]="aiAnalysisLoading" [disabled]="!uploadImageList.length"
+            (click)="aiAnalysis()">
+            AI识别
+          </button>
+          <button nz-button nzType="primary" [nzLoading]="uploadLoading"
+            [disabled]="!uploadImageList.length || hotData.length === 0" (click)="importFlowImage()">
+            开始导入
+          </button>
+        </div>
+      </div>
+    </nz-tab>
+  </nz-tabset>
+  <nz-progress *ngIf="aiAnalysisLoading" [nzPercent]="aiAnalysisPercent" [nzStrokeWidth]="10"
+    [nzStrokeColor]="{ '0%': '#108ee9', '100%': '#87d068' }" nzStatus="active"></nz-progress>
+  <div id="example" class="ht-theme-main-dark-auto" [hidden]="hideAnalysisTable()"></div>
+  <!-- 导入结果 -->
+  <div class="fruit">
+    <span>导入流向 {{ fruitMsg }}</span>
+    <button *ngIf="downloadFailList.length > 0" nzSize="small" class="ml-sm" nzType="primary" nz-button
+      (click)="openFailWindow()">
+      下载失败记录
+    </button>
+  </div>
+  <!-- 表格 -->
+  <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+    (change)="checkboxChange($event)">
+  </st>
+  <!-- 按钮组 -->
+  <div class="action-btn">
+    <button nz-button nzType="primary" (click)="goStep('clean')" [disabled]="!st._data?.length">下一步</button>
+  </div>
+</div>
+
+<ng-template #exportTpl>
+  <div [ngStyle]="{ 'padding-top': '16px' }">
+    <div style="max-height: 500px;overflow-y: auto;">
+      <nz-table #basicTable [nzData]="downloadFailList" nzShowPagination="false" [nzSize]="'small'">
+        <thead>
+          <tr>
+            <th>文件名</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of basicTable.data">
+            <td>{{ data.file_name }}</td>
+            <td><a [href]="data.download_url" target="_self">下载到本地</a></td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </div>
+  </div>
+</ng-template>

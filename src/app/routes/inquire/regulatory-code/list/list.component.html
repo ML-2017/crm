@@ -1,0 +1,127 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'regulatory_code_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <span acl [acl-ability]="'drug_supervision_code.trac.upload'" class="ml-sm" nz-popconfirm nzTitle="确认重新上传选中项吗?"
+        (nzOnConfirm)="upload()">
+        <button [disabled]="selectedRows.length<=0" nz-button nzType="primary" [nzLoading]="uploadLoading">重新上传</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 上传状态 -->
+      <ng-template st-row="push_state_text" let-item>
+        <nz-tag *ngIf="item.push_state == 1" nzColor="green">{{item.push_state_text}}</nz-tag>
+        <nz-tag *ngIf="item.push_state == 0" nzColor="red">{{item.push_state_text}}</nz-tag>
+      </ng-template>
+      <!-- 开单人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 销售申请单号 -->
+      <ng-template st-row="sale_request_id" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            {{item.sale_request_id}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 细单ID -->
+      <ng-template st-row="detail_id" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            {{item.sale_request_dtl_id}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 批号ID（发货单号） -->
+      <ng-template st-row="batch_id" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            {{item.id}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 货品名称 -->
+      <ng-template st-row="goods" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+            <span>{{item?.goods_name}}</span>
+          </div>
+        </div>
+      </ng-template>
+      <!-- 规格 -->
+      <ng-template st-row="type" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            {{item.goods_type}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 批号 -->
+      <ng-template st-row="batch_number" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            {{item.batch_no}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 出库数量 -->
+      <ng-template st-row="out_number" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            {{item?.quantity}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- 出库码 -->
+      <ng-template st-row="out_code" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            <span class="mr-sm">{{item.supervision_code}}</span>
+            <span class="blue point mr-sm" *ngIf="item?.supervision_codes_count>0"
+              (click)="checkCodeMore(item)">更多({{item?.supervision_codes_count}})</span>
+          </div>
+        </div>
+      </ng-template>
+      <!-- 操作 -->
+      <ng-template st-row="action" let-item>
+        <div class="stripe-list">
+          <div [class]="item?.list_length>1 && i !== item?.list_length-1 ? 'stripe-item bottom-line' : 'stripe-item'"
+            *ngFor="let item of item?.sale_request_batchs; let inedx; let i = index">
+            <span class="blue point" (click)="viewBoxCode(item)">查看盒码</span>
+          </div>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

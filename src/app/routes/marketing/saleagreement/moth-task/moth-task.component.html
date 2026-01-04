@@ -1,0 +1,33 @@
+<nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6">
+  <nz-tab nzTitle="月任务量">
+    <st
+      #st
+      [data]="data"
+      [columns]="dtlColumns"
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName"
+      [res]="STConfig.res"
+      [req]="STConfig.req"
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page"
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="STConfig.scroll"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)"
+    >
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-sm gray-400">{{ item?.goods?.id }}</span>
+        <span>{{ item?.goods?.name }}</span>
+      </ng-template>
+    </st>
+  </nz-tab>
+</nz-tabset>

@@ -1,0 +1,94 @@
+<div class="list-wrap">
+  <page-header
+    *ngIf="isPageHeaderShow"
+    [fixed]="phConfig.fixed"
+    [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb"
+    [content]="phAction"
+  >
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search
+        (formSubmit)="searchFrom($event)"
+        (formReset)="searchReset()"
+        [schema]="searchSchema"
+      ></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search
+        (advanced)="advancedSearch(searchSchema, 'yjsmxb_search')"
+        class="d-inline-block"
+        [debounce]="ISConfig.debounce"
+        [auto]="ISConfig.auto"
+        [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"
+      ></fs-input-search>
+      <button
+        acl
+        [acl-ability]="'report.yjsmxb.export'"
+        nz-button
+        down-file
+        class="ml-sm"
+        nzType="primary"
+        [http-data]="exportParams"
+        file-name="发货单关闭记录表.xlsx"
+        [http-url]="exportUrl"
+      >
+        导出
+      </button>
+    </div>
+    <!--table-->
+    <st
+      #st
+      [data]="url"
+      [columns]="columns"
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName"
+      [res]="STConfig.res"
+      [req]="STConfig.req"
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page"
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="{ x: 'max-content' }"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)"
+    >
+      <!-- 关闭数量/关闭人/关闭描述/关闭时间 -->
+      <ng-template st-row="payees" let-item
+        >{{ item.payees | json }}
+        <div *ngFor="let payment of item.close_quantity_log">
+          <span>{{ payment.quantity ? payment.quantity : '无' }}/</span>
+          <span>{{ payment.creator ? payment.creator.name : '无' }}/</span>
+          <span>{{ payment.desc ? payment.desc : '无' }}/</span>
+          <span>{{ payment.created_at ? payment.created_at : '无' }}</span>
+        </div>
+        <div *ngIf="item.close_quantity_log.length == 0" class="gray-400">
+          暂无数据
+        </div>
+      </ng-template>
+      <!-- 发货日期 -->
+      <ng-template st-row="ddate" type="title" let-t>
+        <fs-date-filter
+          [titleText]="t.title?.text"
+          startKey="ddate_from"
+          endKey="ddate_to"
+          (confirm)="filterConfirm($event)"
+          (reset)="filterReset($event)"
+        ></fs-date-filter>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

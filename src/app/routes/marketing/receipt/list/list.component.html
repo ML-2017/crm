@@ -1,0 +1,39 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div *ngIf="isHideTopTool" class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'invoice_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <!-- acl [acl-ability]="'express_label.export'" -->
+      <button class="ml-sm" nz-button down-file nzType="primary" [http-data]="exportParams" file-name="发票列表.xlsx"
+        [http-url]="exportUrl">导出</button>
+      <button class="ml-sm" [disabled]="downloadParams.uuids.length<=0" nz-button down-file nzType="primary"
+        http-method="POST" [http-body]="downloadParams" file-name="批量下载发票" [http-url]="downloadUrl">批量下载发票</button>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span class="gray-400 pr-sm">{{item?.fhd?.operator_id}}</span>
+        <span>{{item?.fhd?.operator?.name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="gray-400 pr-sm">{{item?.fhd?.company?.id}}</span>
+        <span>{{item?.fhd?.company?.name}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

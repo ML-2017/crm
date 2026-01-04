@@ -1,0 +1,276 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>{{ isCopy ? '复制' : '编辑' }} {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <!-- 基础信息 -->
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    基础信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>所属公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select formControlName="sys_company_id" nzPlaceHolder="请选择所属公司" (ngModelChange)="sysCompanyChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of companiesOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">客户</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table
+        formControlName="customer_id"
+        [data]="customer"
+        [params]="customerConfig.params"
+        [url]="customerConfig.url"
+        [modalSize]="customerConfig.modalSize"
+        [tableColumn]="customerConfig.columns"
+        [showTable]="customerConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>商业公司</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <fs-select-table
+        formControlName="company_id"
+        [data]="company"
+        [url]="companyConfig.url"
+        [params]="companyConfig.params"
+        [scroll]="companyConfig.scroll"
+        [rowClassName]="companyConfig.rowClassName"
+        [modalSize]="companyConfig.modalSize"
+        [tableColumn]="companyConfig.columns"
+        [showTable]="companyConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>协议编号</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="agno" nz-input placeholder="请填写协议编号">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>协议类型</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-select [nzAllowClear]="true" formControlName="type" nzPlaceHolder="请选择协议类型" (ngModelChange)="typeChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of types"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>协议生效日</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-date-picker formControlName="begin_date" nzPlaceHolder="请选择协议生效日期"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>协议终止日</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-date-picker formControlName="end_date" nzPlaceHolder="请选择协议终止日"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">签署日期</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-date-picker formControlName="sign_date" nzPlaceHolder="请选择签署日期"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">备注</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="memo" nz-input placeholder="请填写备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 授信协议信息 -->
+  <div formGroupName="agreement_credit" *ngIf="validateForm?.value?.type == 3">
+    <nz-divider nzOrientation="left" [nzText]="creditDivider1"></nz-divider>
+    <ng-template #creditDivider1>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      授信协议信息
+    </ng-template>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5" nzRequired>法人委托人</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="client" nz-input placeholder="请填写法人委托人">
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5" nzRequired>委托有效日</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <nz-range-picker formControlName="entrust"></nz-range-picker>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5" nzRequired>授信申请表</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <nz-select [nzAllowClear]="true" formControlName="sx_table" nzPlaceHolder="请选择是否有授信申请表" (ngModelChange)="sxTableChange($event)">
+          <nz-option [nzValue]="1" nzLabel="有"></nz-option>
+          <nz-option [nzValue]="0" nzLabel="无"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item *ngIf="creditForm?.value.sx_table == 1">
+      <nz-form-label [nzSpan]="5" nzRequired>审批表信息</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="check_table" nz-input placeholder="请填写OA流水号或年度统一申请哪个年度">
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5" nzRequired>货款方式</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <nz-select [nzAllowClear]="true" formControlName="hk_type" nzPlaceHolder="请选择货款方式">
+          <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of hkTypes"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5" nzRequired>商业公司调查表</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <nz-select [nzAllowClear]="true" formControlName="company_table" nzPlaceHolder="请选择是否有商业公司调查表" (ngModelChange)="companyTableChange($event)">
+          <nz-option [nzValue]="1" nzLabel="有"></nz-option>
+          <nz-option [nzValue]="0" nzLabel="无"></nz-option>
+        </nz-select>
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item *ngIf="creditForm?.value.company_table == 1">
+      <nz-form-label [nzSpan]="5" nzRequired>填表日期</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <nz-date-picker formControlName="write_date" nzPlaceHolder="请选择填表日期"></nz-date-picker>
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 购销合同:三联购销合同、医疗机构药品购销合同 -->
+  <div formGroupName="agreement_buysell" *ngIf="validateForm?.value?.type == 2 || validateForm?.value?.type == 6">
+    <nz-divider nzOrientation="left" [nzText]="creditDivider2"></nz-divider>
+    <ng-template #creditDivider2>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      购销合同信息
+    </ng-template>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5">质量标准</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="quality_standard" nz-input placeholder="请填写质量标准">
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5">运输方式</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="shipping_method" nz-input placeholder="请填写运输方式">
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5">运输费用</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="shipping_fee" nz-input placeholder="请填写运输费用">
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5">付款方式及合同期限</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="pay_and_valid" nz-input placeholder="请填写付款方式及合同期限">
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5">违约责任</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="breach_of_contract" nz-input placeholder="请填写违约责任">
+      </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+      <nz-form-label [nzSpan]="5">双方约定事项</nz-form-label>
+      <nz-form-control [nzSpan]="19">
+        <input type="text" formControlName="agreement_matter" nz-input placeholder="请填写双方约定事项">
+      </nz-form-control>
+    </nz-form-item>
+  </div>
+  <!-- 其他信息 -->
+  <nz-divider nzOrientation="left" [nzText]="otherDivider"></nz-divider>
+  <ng-template #otherDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    其他信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">其他商业公司</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="text" formControlName="other_company" nz-input placeholder="请填写其他商业公司">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">协议销售范围</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="text" formControlName="cover_area" nz-input placeholder="请填写协议销售范围">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">保证金</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="deposit" nz-input placeholder="请填写保证金">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">退保证金条款</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="text" formControlName="return_team" nz-input placeholder="请填写退保证金条款">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">JS方式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="settle_type" nzPlaceHolder="请选择JS方式">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of settleTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">其他JS方式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="text" formControlName="other_settle_type" nz-input placeholder="请填写其他JS方式">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">付款方式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="pay_type" nzPlaceHolder="请选择付款方式">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of payTypes"></nz-option>
+      </nz-select>
+      <!-- <input type="text" formControlName="pay_type" nz-input placeholder="请填写付款方式"> -->
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">授信周期</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="text" formControlName="pass_date" nz-input placeholder="请填写授信周期">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">授信金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="number" formControlName="pass_sum" nz-input placeholder="请填写授信金额">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">货款支付时间</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-date-picker formControlName="pay_at" nzPlaceHolder="货款支付时间"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">补充条款</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="supplementary_provision" nz-input placeholder="请填写补充条款"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_saleagreementService.http.loading">保存</button>
+      <button nz-button (click)="close($event)">关闭</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

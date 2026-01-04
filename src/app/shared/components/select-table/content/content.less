@@ -1,0 +1,174 @@
+@import url('../../../../../styles//theme.less');
+
+:host {
+    display: flex;
+    height: 100%;
+    position: relative;
+    padding-bottom: 54px;
+    ::ng-deep {
+        .ant-table {
+            .ant-table-body {
+                .ant-table-thead th {
+                    padding: 8px 10px!important;
+                    position: sticky;
+                    top: 0;
+                    z-index: 10;
+                    &.ant-table-th-left-sticky,
+                    &.ant-table-th-right-sticky {
+                        z-index: 11!important;
+                    }
+                }
+                .ant-table-tbody tr {
+                    cursor: default;
+                }
+            }
+            .statistical td {
+                position: sticky!important;
+                padding: 6px 8px!important;
+                bottom: 0;
+                z-index: 10;
+                background: @white;
+                border-top: solid 1px lighten(@gray-200, 10%);
+                >div {
+                    font-weight: bold;
+                    &.text {
+                        font-weight: normal;
+                    }
+                }
+            }
+        }
+        fs-search .search {
+            padding: 15px 15px 0 0;
+        }
+        sf {
+            form {
+                display: flex;
+                padding: 10px 15px 4px;
+            }
+            .sf-btns {
+                .ant-form-item-control-wrapper {
+                    .ant-form-item-control {
+                        display: flex;
+                        position: relative;
+                        top: 4px;
+                    }
+                }
+            }
+        }
+    }
+    .leftCon {
+        height: 100%;
+        overflow-y: auto;
+        background: @gray-100;
+        padding: 0 4px;
+    }
+    .search {
+        text-align: center;
+        padding: 16px;
+        display: flex;
+        // border-bottom: solid 1px @gray-200;
+        .refurbish {
+            margin-left: 10px;
+        }
+    }
+    .tag-group {
+        padding: 0 10px 10px;
+        max-height: 186px;
+        overflow-y: auto;
+        .title {
+            display: flex;
+            justify-content: space-between;
+            padding-bottom: 6px;
+            margin-bottom: 6px;
+            border-bottom: solid 1px @gray-200;
+            .btn {
+                color: @red;
+                cursor: pointer;
+            }
+        }
+        ::ng-deep {
+            .ant-tag {
+                margin: 4px;
+            }
+        }
+    }
+    .table-wrap {
+        padding: 0 15px;
+        ::ng-deep {
+            // 样式控制单选区域范围为整条
+            nz-table {
+                .ant-table-header,
+                .ant-table-body {
+                    &::-webkit-scrollbar {
+                        width: 0;
+                    }
+                }
+                .ant-table-body {
+                    overflow: auto;
+                    max-height: calc(82vh - 234px);
+                }
+                table {
+                    tbody {
+                        >tr {
+                            overflow: hidden;
+                            &.disabled {
+                                * {
+                                    color: @gray-400;
+                                }
+                            }
+                            &.red {
+                                * {
+                                    color: @red;
+                                }
+                            }
+                            td {
+                                position: relative;
+                                &:nth-child(1) {
+                                    min-width: 82px;
+                                    .ant-radio-wrapper, .ant-checkbox-wrapper {
+                                        position: static;
+                                        .text {
+                                            position: absolute;
+                                            width: 100%;
+                                            left: 0;
+                                            z-index: 1;
+                                            padding-left: 32px;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    .rightCon {
+        overflow-y: auto;
+        // padding-bottom: 10px;
+        .search-wrap{
+          display: flex;
+          align-items: flex-start;
+        }
+        .sf {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            ::ng-deep {
+                .ant-form {
+                    background: @white;
+                }
+            }
+        }
+        .footer {
+            position: absolute;
+            width: 100%;
+            left: 0;
+            bottom: 0;
+            background: @white;
+            padding: 10px;
+            text-align: right;
+            border-top: solid 1px @gray-200;
+        }
+    }
+}

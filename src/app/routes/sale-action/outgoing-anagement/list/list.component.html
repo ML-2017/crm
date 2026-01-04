@@ -1,0 +1,77 @@
+<div class="list-wrap">
+    <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+        [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+        <ng-template #phAction>
+            <!--search-->
+            <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema">
+            </fs-search>
+        </ng-template>
+    </page-header>
+    <nz-card [nzBordered]="isCardBordered">
+        <div class="fun-group">
+            <fs-input-search (advanced)="advancedSearch(searchSchema, 'customer_contact')" class="d-inline-block"
+                [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+                [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+            <button nz-button class="ml-sm" nzType="primary" (click)="add()">
+                新增
+            </button>
+            <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="外出管理"
+                [http-url]="exportUrl">
+                导出
+            </button>
+            <span nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+                <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm">删除</button>
+            </span>
+            <span class="point">
+                已选择
+                <strong class="text-primary">{{ selectedRows.length }}</strong>
+                项
+                <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+            </span>
+        </div>
+        <!--table-->
+        <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+            [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <ng-template st-row="customer_visit_count" let-item>
+                <span *ngIf="item?.customer_visit_count>0 else elseBlock" class="point blue"
+                    (click)="goToPage('/sale-action/customer-visit','customer',item)">{{item?.customer_visit_count}}</span>
+                <ng-template #elseBlock>
+                    <span>{{item?.customer_visit_count}}</span>
+                </ng-template>
+            </ng-template>
+            <ng-template st-row="hospital_visit_count" let-item>
+                <span *ngIf="item?.hospital_visit_count>0 else elseBlock" class="point blue"
+                    (click)="goToPage('/sale-action/hospital-visit','hospital',item)">{{item?.hospital_visit_count}}</span>
+                <ng-template #elseBlock>
+                    <span>{{item?.hospital_visit_count}}</span>
+                </ng-template>
+            </ng-template>
+            <ng-template st-row="delivery_company_visit_count" let-item>
+                <span *ngIf="item?.delivery_company_visit_count>0 else elseBlock" class="point blue"
+                    (click)="goToPage('/sale-action/business-visit','delivery_company_visi',item)">{{item?.delivery_company_visit_count}}</span>
+                <ng-template #elseBlock>
+                    <span>{{item?.delivery_company_visit_count}}</span>
+                </ng-template>
+            </ng-template>
+            <ng-template st-row="drugstore_visit_count" let-item>
+                <span *ngIf="item?.drugstore_visit_count>0 else elseBlock" class="point blue"
+                    (click)="goToPage('/sale-action/terminal-visit','drugstore_visit',item)">{{item?.drugstore_visit_count}}</span>
+                <ng-template #elseBlock>
+                    <span>{{item?.drugstore_visit_count}}</span>
+                </ng-template>
+            </ng-template>
+            <!-- S事由 -->
+            <ng-template st-row="reason" let-item>
+                <ellipsis tooltip length="20">{{item?.reason}}</ellipsis>
+            </ng-template>
+            <!-- 创建人 -->
+            <ng-template st-row="creator" let-item>
+                <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+            </ng-template>
+        </st>
+    </nz-card>
+</div>

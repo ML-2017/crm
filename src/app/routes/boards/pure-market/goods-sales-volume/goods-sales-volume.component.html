@@ -1,0 +1,23 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>Top10产品销量排行</span>
+  </div>
+  <div class="container">
+    <ul class="list" #list>
+      <li>
+        <div></div>
+        <div>数量(万盒)</div>
+        <div>金额(万元)</div>
+        <div>指标完成率</div>
+      </li>
+      <li *ngFor="let item of dataList">
+        <div>{{item.title}}</div>
+        <div>{{item.num}}</div>
+        <div>{{item.amount}}</div>
+        <div>{{item.rate}}%</div>
+      </li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,135 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <nz-tabset *ngIf="!canXsjlAcl" [(nzSelectedIndex)]="tabIndex" [nzTabBarStyle]="{'margin-bottom': '8px'}"
+      nzSize="small" (nzSelectedIndexChange)="tabSelectIndexChange($event)">
+      <nz-tab [nzTitle]="tab.name" *ngFor="let tab of tabs"></nz-tab>
+    </nz-tabset>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'saleagreement_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <span acl [acl-ability]="'fleeing.handle.destroy'" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger">删除</button>
+      </span>
+      <span class="red ml-lg">*注意：限时2天内处理，3天未结转按照窜货处罚。</span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- ID -->
+      <ng-template st-row="id" let-item>
+        <a (click)="view(item)">{{item.id}}</a>
+      </ng-template>
+      <!-- 协议附件 -->
+      <ng-template st-row="attach" let-item>
+        <div class="attachment" *ngIf="item.attach_files.length">
+          <a nz-popover nzPopoverTitle="附件" [nzPopoverContent]="attachmentFiles" nzPopoverPlacement="right">
+            <i nz-icon nzType="folder" nzTheme="outline"></i> [{{item?.attach_files.length}}]个附件
+          </a>
+          <ng-template #attachmentFiles>
+            <span class="d-block" *ngFor="let file of item.attach_files; index as i">
+              <a class="d-block" *ngIf="!isImg(file?.file_name)" down-file [http-url]="file?.show_path"
+                [file-name]="file?.file_name">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{file.file_name}}
+              </a>
+              <a class="d-block" *ngIf="isImg(file?.file_name)" (click)="viewAttach(item.attach_files, i, file)">
+                <i nz-icon nzType="paper-clip" theme="outline"></i>
+                {{file.file_name}}
+              </a>
+            </span>
+          </ng-template>
+        </div>
+      </ng-template>
+      <!-- 是否处理 -->
+      <ng-template st-row="is_handle" let-item>
+        <span *ngIf="item.is_handle==1">是</span>
+        <span class="red" *ngIf="item.is_handle==0">否</span>
+      </ng-template>
+      <!-- 打印状态 -->
+      <ng-template st-row="is_print" let-item>
+        <span *ngIf="item.is_print===1; else elseBlock">已打印</span>
+        <ng-template #elseBlock>
+          <div class="">未打印</div>
+        </ng-template>
+      </ng-template>
+      <!-- 被窜业务员 -->
+      <ng-template st-row="unactive_customer" let-item>
+        <span class="gray-400 pr-sm">{{item?.unactive_customer_id}}</span>
+        <span>{{item?.unactive_customer?.name}}</span>
+      </ng-template>
+      <!-- 被窜商业公司 -->
+      <ng-template st-row="unactive_delivery_company" let-item>
+        <span class="gray-400 pr-sm">{{item?.unactive_delivery_company_id}}</span>
+        <span>{{item?.unactive_delivery_company?.name}}</span>
+      </ng-template>
+      <!-- 被窜区域经理 -->
+      <ng-template st-row="unactive_user" let-item>
+        <span class="gray-400 pr-sm">{{item?.unactive_user_id}}</span>
+        <span>{{item?.unactive_user?.name}}</span>
+      </ng-template>
+      <!-- 被窜部门 -->
+      <ng-template st-row="unactive_dept" let-item>
+        <span class="gray-400 pr-sm">{{item?.unactive_dept_id}}</span>
+        <span>{{item?.unactive_dept?.name}}</span>
+      </ng-template>
+      <!-- 窜货业务员 -->
+      <ng-template st-row="customer" let-item>
+        <span class="gray-400 pr-sm">{{item?.customer_id}}</span>
+        <span>{{item?.customer?.name}}</span>
+      </ng-template>
+      <!-- 窜货商业公司 -->
+      <ng-template st-row="delivery_company" let-item>
+        <span class="gray-400 pr-sm">{{item?.delivery_company_id}}</span>
+        <span>{{item?.delivery_company?.name}}</span>
+      </ng-template>
+      <!-- 窜货区域经理 -->
+      <ng-template st-row="user" let-item>
+        <span class="gray-400 pr-sm">{{item?.user_id}}</span>
+        <span>{{item?.user?.name}}</span>
+      </ng-template>
+      <!-- 窜货部门-->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 pr-sm">{{item?.dept_id}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 失效日期 -->
+      <ng-template st-row="end_date" let-item>
+        <span *ngIf="item.isTemporary" class="red point" nz-tooltip [nzTooltipTitle]="titleTemplate"><i
+            class="mr-xs red" nz-icon nzType="warning" nzTheme="outline"></i>{{item.end_date}}</span>
+        <ng-template #titleTemplate>
+          <i class="mr-xs red" nz-icon nzType="warning" nzTheme="outline"></i> <span>即将失效</span>
+        </ng-template>
+        <span *ngIf="!item.isTemporary">{{item.end_date}}</span>
+      </ng-template>
+      <!-- 协议销售范围 -->
+      <ng-template st-row="cover_area" let-item>
+        <ellipsis tooltip length="14">{{item.cover_area}}</ellipsis>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

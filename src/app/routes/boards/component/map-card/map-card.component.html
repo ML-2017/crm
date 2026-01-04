@@ -1,0 +1,19 @@
+  <div class="m-relative top-cards-box m-flex m-flex-nowrap m-mb-10">
+    <nz-spin class="m-loading" [nzSpinning]="isLoading"></nz-spin>
+    <div class="card-box" *ngFor="let item of cardData" [ngClass]="'style-' + item.level">
+      <div class="c-content" nz-tooltip nzTooltipTitle="数据仅供参考，如果流向未提供或不完整，可能影响数据准确性">
+        <div class="c-title m-line-1">{{ item.title }}开发指数</div>
+        <div class="m-flex m-align-items-center m-flex-nowrap">
+          <div class="c-left m-line-1">{{ item.rate }}</div>
+          <div class="c-right">
+            <div class="c-sczl m-line-1">
+              市场总量：
+              <span *ngIf="item.market else elseBlock">{{ item.market }}家</span>
+              <ng-template #elseBlock>未提供</ng-template>
+            </div>
+            <div class="c-ykf m-line-1">已&#8194;开&#8194;发：{{ item.terminal }}家</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>

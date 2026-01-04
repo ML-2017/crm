@@ -1,0 +1,42 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">数据范围</div>
+</div>
+<div class="fun-group">
+  <p class="title">货品ID：</p> <input style="width: 140px;" nz-input placeholder="请输入货品ID"
+    [(ngModel)]="params.goods_id" />
+  <p class="title ml8">部门信息：</p> <input style="width: 120px" nz-input placeholder="请输入部门信息"
+    [(ngModel)]="params.dept_name" />
+  <p class="title ml8">货品名称：</p> <input style="width: 140px;" nz-input placeholder="请输入货品名称"
+    [(ngModel)]="params.goods_name" />
+  <p class="title ml8">货品规格：</p> <input style="width: 120px" nz-input placeholder="请输入货品规格"
+    [(ngModel)]="params.goods_type" />
+  <button class="ml-sm" nz-button nzType="primary" (click)="searchFrom()">搜索</button>
+  <button class="ml-sm" nz-button nzType="default" (click)="searchReset()">重置</button>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- customer -->
+  <ng-template st-row="customer" let-item>
+    <span class="gray-400 pr-sm">{{item?.price?.customer?.id}}</span>
+    <span>{{item?.price?.customer?.name}}</span>
+  </ng-template>
+  <!-- goods -->
+  <ng-template st-row="goods" let-item>
+    <span class="gray-400 pr-sm">{{item?.price?.goods_id}}</span>
+    <span>{{item?.price?.goods?.name}}</span>
+  </ng-template>
+  <!-- creator -->
+  <ng-template st-row="creator" let-item>
+    <span class="gray-400 pr-sm">{{item?.price?.creator_id}}</span>
+    <span>{{item?.price?.creator?.name}}</span>
+  </ng-template>
+  <!-- dept -->
+  <ng-template st-row="dept" let-item>
+    <span class="gray-400 pr-sm">{{item?.price?.dept_goods?.goods_dept?.id}}</span>
+    <span>{{item?.price?.dept_goods?.goods_dept?.name}}</span>
+  </ng-template>
+</st>

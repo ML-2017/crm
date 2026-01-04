@@ -1,0 +1,30 @@
+<div class="m-relative m-full m-flex percent-box">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <div class="m-relative m-mr-10" style="width: 46%;height: 100%;">
+    <div class="p-pie-text">{{ rate }}%</div>
+    <!-- rotate-animte -->
+    <div class="m-full rotate-animte">
+      <mai-gauge-chart
+        #pieChart
+        style="width: 100%;height: 100%;"
+        [colors]="['#fe106e', 'rgba(49,171,227,0.3)']"
+      ></mai-gauge-chart>
+    </div>
+  </div>
+  <div class="m-full-h m-flex-column m-justify-content-around">
+    <div>
+      <div class="p-title m-mr-10">指标金额</div>
+      <div class="">
+        <span class="p-value m-mr-5">{{ saleMoneyTarget }}</span>
+        <span class="p-unit">{{ saleMoneyTargetUnit }}元</span>
+      </div>
+    </div>
+    <div class="">
+      <div class="p-title m-mr-10">销售金额</div>
+      <div class="">
+        <span class="p-value m-mr-5">{{ saleMoneyTotal }}</span>
+        <span class="p-unit">{{ saleTotalUnit }}元</span>
+      </div>
+    </div>
+  </div>
+</div>

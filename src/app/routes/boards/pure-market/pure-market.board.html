@@ -1,0 +1,55 @@
+<div class="kernel-board-page">
+  <app-boards-component-scale-page (resizePage)="pageResize()">
+    <div class="page-title">
+      <div class="text">数字化营销-纯销看板</div>
+      <div class="time">{{ day }} {{ time }} {{ week }}</div>
+      <!-- 右侧切换按钮 -->
+      <div class="main-btns">
+        <div *ngFor="let item of btns" [ngClass]="item.active ? 'active item' : 'item'" (click)="tabChange(item)">
+          {{item.title}}</div>
+      </div>
+    </div>
+    <div class="m-flex-1 m-flex">
+      <!-- 左边 -->
+      <div class="page-left m-flex-column">
+        <div class="m-flex-1">
+          <div style="height: 40%;">
+            <app-boards-component-amount-score #amountScore [url]="amountScoreUrl"></app-boards-component-amount-score>
+          </div>
+          <div style="height: 30%;margin-top: 14px;">
+            <app-boards-component-sell-tendency #sellTendency
+              [url]="sellTendencyUrl"></app-boards-component-sell-tendency>
+          </div>
+          <div style="height: 30%;margin-top: -10px;">
+            <app-boards-component-sell-proportion #sellProportion
+              [url]="sellProportionUrl"></app-boards-component-sell-proportion>
+          </div>
+        </div>
+      </div>
+      <!-- 中间 -->
+      <div class="page-center m-flex-1 m-flex-column">
+        <mai-dev-exponent #devExponent></mai-dev-exponent>
+        <div class="m-flex-1">
+          <mai-dev-exponent-chart #devExponentChart [params]="mapData"
+            [colors]="['#313695', '#4575b4', '#74add1','#5030a2']"
+            (onChange)="getMapAreaData($event)"></mai-dev-exponent-chart>
+        </div>
+      </div>
+      <!-- 右边 -->
+      <div class="page-right">
+        <div style="height: 40%;">
+          <app-boards-component-target-finish-status #targetFinishStatus
+            [url]="targetFinishStatus"></app-boards-component-target-finish-status>
+        </div>
+        <div style="height: 30%;margin-top: -20px;">
+          <app-boards-component-goods-sales-volume #goodsSalesVolume
+            [url]="goodsSalesVolumeUrl"></app-boards-component-goods-sales-volume>
+        </div>
+        <div style="height: 30%;margin-top: 20px;">
+          <app-boards-component-province-rank #provinceRank
+            [url]="provinceRankUrl"></app-boards-component-province-rank>
+        </div>
+      </div>
+    </div>
+  </app-boards-component-scale-page>
+</div>

@@ -1,0 +1,42 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">{{type=='salereq'?'批号选择':'新增物料'}}</div>
+</div>
+<div style="padding:0 10px;">
+  <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+    (error)="STConfig.error($event)" (change)="checkboxChange($event)">
+    <!-- 备注 -->
+    <ng-template st-row="vdef2" let-item>
+      <ellipsis length="12" tooltip>{{item.vdef2}}</ellipsis>
+    </ng-template>
+    <!-- 数量 -->
+    <ng-template st-row="fhQuantity" let-item>
+      <nz-input-number [ngStyle]="{'border': item.quantity>item.usable_quantity ? 'red_border' : '' }"
+        [nzDisabled]="item.usable_quantity<=0" nzPlaceHolder="填写数量" [(ngModel)]="item.quantity" nzSize="small"
+        [nzMin]="0" (ngModelChange)="usableQuantityChange(item.quantity,item)"></nz-input-number>
+      <p *ngIf="item.quantity>item.usable_quantity" class="red">剩余用量不足</p>
+    </ng-template>
+    <!-- 批号 -->
+    <ng-template st-row="batch" let-item>
+      <span>{{ item.vbatchcode }}</span>
+      <span *ngIf="item.back_flag" class="pl-xs red">[退货] : {{item.back_flag}}</span>
+      <span *ngIf="item.remain" class="pl-xs red">[尾数]</span>
+      <span *ngIf="item.piecemeal" class="pl-xs red">[零货]</span>
+      <span *ngIf="item.unsaleable" class="pl-xs red">[滞销] </span>
+    </ng-template>
+    <ng-template st-row="dproducedate" let-item>
+      <span>{{ item.dproducedate.split(' ')[0] }}</span>
+    </ng-template>
+    <ng-template st-row="dvalidate" let-item>
+      <span>{{ item.dvalidate.split(' ')[0] }}</span>
+    </ng-template>
+  </st>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button type="submit" nzType="primary" (click)="save()" [disabled]="!countFhQuantityTotal||isUsable"
+    [nzLoading]="salereqService?.http?.loading">保存</button>
+</div>

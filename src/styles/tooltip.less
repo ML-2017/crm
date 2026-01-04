@@ -1,0 +1,22 @@
+@import url('../styles/theme.less');
+
+// 覆盖原组件样式
+.ant-tooltip {
+    max-width: 400px;
+}
+
+.tooltip-wrap {
+    .anticon {
+        color: @gray-400;
+        margin-left: 6px;
+    }
+}
+
+.user-toopltip {
+    margin: 0;
+    padding: 0 10px;
+    list-style-type: none;
+    >* {
+        padding: 2px 0;
+    }
+}

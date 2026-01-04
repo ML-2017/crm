@@ -1,0 +1,29 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <div class="percent-box">
+    <div class="m-flex m-justify-content-between m-mb-6 subtitle">
+      <div>重点产品销售总额</div>
+      <div>{{ unit }}元</div>
+    </div>
+    <div class="m-flex m-align-items-center ">
+      <!-- m-justify-content-end -->
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[0]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[1]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[2]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[3]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[4]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[5]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[6]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[7]"></div>
+      <div class="dot">.</div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[8]"></div>
+      <div class="p-num" [ngClass]="'p-' + totalSalesArr[9]"></div>
+    </div>
+  </div>
+  <div class="content m-flex-1 m-flex m-mt-6">
+    <mai-bar-chart-score
+      #chart
+      style="width: 100%;height: 100%;"
+    ></mai-bar-chart-score>
+  </div>
+</div>

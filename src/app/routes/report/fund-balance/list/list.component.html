@@ -1,0 +1,88 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <button nz-button nzType="default"
+        (click)="advancedSearch(searchSchema, 'zjyeb_search', advancedQueryCom, {}, searchCallback)">高级查询</button>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="SG资金余额表"
+        [http-url]="exportUrl">导出</button>
+      <span class="red ml-sm">*仅体现有辅助账的客户数据。</span>
+    </div>
+    <!--table-->
+    <nz-table #st nzBordered nzShowPagination nzShowSizeChanger nzSize="small" [nzWidthConfig]="['80px','80px']"
+      [nzData]="data" [nzLoading]="loading" [(nzPageIndex)]="pageIndex" [(nzPageSize)]="pageSize"
+      [nzShowQuickJumper]="true" [nzShowSizeChanger]="true">
+      <thead>
+        <tr>
+          <th rowspan="2">所属公司</th>
+          <th rowspan="2">打款人</th>
+          <th colspan="10">市场保证金</th>
+          <th colspan="10">待查款</th>
+        </tr>
+        <tr>
+          <th>期初</th>
+          <th>借方</th>
+          <th>贷方</th>
+          <th>NCC退款待出</th>
+          <th>NCC转款待出</th>
+          <th>NCC转款待入</th>
+          <th>NCC余额</th>
+          <th>北极星转退款待出</th>
+          <th>北极星转款待入</th>
+          <th>最终余额</th>
+          <th>期初</th>
+          <th>借方</th>
+          <th>贷方</th>
+          <th>NCC退款待出</th>
+          <th>NCC转款待出</th>
+          <th>NCC转款待入</th>
+          <th>NCC余额</th>
+          <th>北极星转退款待出</th>
+          <th>北极星转款待入</th>
+          <th>最终余额</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of st.data">
+          <td *ngFor="let col of tableColumn" [class]="col.showPoint?'blue point':''" (click)="openDetail(item,col)">
+            {{deepGet(item, col.index)}}</td>
+        </tr>
+        <tr style="font-weight: bold;">
+          <td colspan="2">合计</td>
+          <td>{{ sums?.shbzj_qc_sum }}</td>
+          <td>{{ sums?.shbzj_jf_sum }}</td>
+          <td>{{ sums?.shbzj_df_sum }}</td>
+          <td>{{ sums?.shbzj_tkdmoney_sum }}</td>
+          <td>{{ sums?.shbzj_outzkdmoney_sum }}</td>
+          <td>{{ sums?.shbzj_inzkdmoney_sum }}</td>
+          <td>{{ sums?.shbzj_ye_sum }}</td>
+          <td>{{ sums?.shbzj_wait_out_sum }}</td>
+          <td>{{ sums?.shbzj_wait_in_sum }}</td>
+          <td>{{ sums?.shbzj_final_amount_sum }}</td>
+          <td>{{ sums?.dck_qc_sum }}</td>
+          <td>{{ sums?.dck_jf_sum }}</td>
+          <td>{{ sums?.dck_df_sum }}</td>
+          <td>{{ sums?.dck_tkdmoney_sum }}</td>
+          <td>{{ sums?.dck_outzkdmoney_sum }}</td>
+          <td>{{ sums?.dck_inzkdmoney_sum }}</td>
+          <td>{{ sums?.dck_ye_sum }}</td>
+          <td>{{ sums?.dck_wait_out_sum }}</td>
+          <td>{{ sums?.dck_wait_in_sum }}</td>
+          <td>{{ sums?.dck_final_amount_sum }}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+    <p class="title">计算公式：</p>
+    <div class="formula">
+      <div class="flex">
+        <span>● 最终余额=余额-NCC退款待出-NCC转款待出-北极星转退款待出</span>
+      </div>
+    </div>
+  </nz-card>
+</div>

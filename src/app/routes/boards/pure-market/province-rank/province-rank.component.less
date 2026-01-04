@@ -1,0 +1,61 @@
+@import url('../../../../../styles/theme.less');
+@import url('../../pure-market/mixins.less');
+
+.title {
+  width: 100%;
+  height: 34px;
+  margin: 0 auto 0;
+  background: url('../../../../../assets/board/title_bg_.png');
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+  padding-left: 18px;
+  box-sizing: border-box;
+  line-height: 36px;
+  font-size: 18px;
+  color: #f6f9fe;
+}
+
+.province-list {
+  padding: 0 10px;
+  overflow-y: hidden;
+  height: 100%;
+  .item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #1b3276;
+    border-radius: 4px;
+    padding: 4px 6px 4px 42px;
+    margin: 7px 0;
+    height: calc(100% / 5 - 8px);
+    &:nth-child(2n) {
+      background: #0c1532;
+    }
+    .icon {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      left: 6px;
+      font-size: @font-size-lg;
+      font-family: futuraMedium;
+      background-image: url('../../../../../assets/board/rank-7.png');
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      &.active {
+        background-image: url('../../../../../assets/board/rank-6.png');
+      }
+    }
+    .name {
+      width: 80px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .percent {
+      .percent-bar-mixin;
+    }
+  }
+}

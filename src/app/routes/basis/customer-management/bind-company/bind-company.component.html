@@ -1,0 +1,62 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">绑定公司 #{{record.id}}</div>
+</div>
+<nz-alert *ngIf="hasDuplicates" nzBanner nzType="error" nzMessage="有重复, 同一公司只允许绑定一个业务员"></nz-alert>
+<div class="btn-group">
+  <button nz-button nzType="primary" class="mr-xs" (click)="create()">新增</button>
+  <button nz-button nzType="danger" [disabled]="!checkedAttr.length" (click)="removeRow(checkedAttr)">删除</button>
+</div>
+<nz-table 
+  #table 
+  nzBordered
+  [nzSize]="'small'" 
+  [nzShowPagination]="false" 
+  [(nzData)]="data">
+  <thead>
+    <tr>
+      <th 
+        nzShowCheckbox
+        [nzDisabled]="!table.data.length"
+        [(nzChecked)]="isAllDisplayDataChecked"
+        [nzIndeterminate]="isIndeterminate"
+        (nzCheckedChange)="checkAll($event)"></th>
+        <th *ngFor="let item of columns">{{item.title}}</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let item of table.data; let i = index">
+      <td 
+        nzShowCheckbox
+        [nzDisabled]="item.disabled && !authFormat"
+        [(nzChecked)]="item.isChecked"
+        (nzCheckedChange)="singleCheck($event)">
+      </td>
+      <td>{{item?.uf?.uf_code}}</td>
+      <td>
+        <fs-select-table
+          [disabled]="item.disabled && !authFormat"
+          [data]="item.uf"
+          [params]="ufCustomerConfig.params" 
+          [url]="ufCustomerConfig.url" 
+          [resProcess]="ufCustomerConfig.resProcess"
+          [modalSize]="ufCustomerConfig.modalSize" 
+          [tableColumn]="ufCustomerConfig.columns" 
+          [showTable]="ufCustomerConfig.showTable"
+          (selectChange)="ufCustomerChange($event, table.data, i)"></fs-select-table>
+      </td>
+      <td>{{item?.uf?.sys_company?.name}}</td>
+      <td>{{item?.uf?.uf_dept_name}}</td>
+      <td>
+        <nz-select [ngStyle]="{width: '120px'}" [(ngModel)]="item.formal" [nzDisabled]="item.disabled && !authFormat" nzPlaceHolder="请选择是否转正">
+          <nz-option [nzValue]="1" nzLabel="是"></nz-option>
+          <nz-option [nzValue]="0" nzLabel="否"></nz-option>
+        </nz-select>
+      </td>
+    </tr>
+  </tbody>
+</nz-table>
+<div *nzModalFooter>
+  <button nz-button nzType="default" (click)="close()">取消</button>
+  <button nz-button nzType="primary" (click)="save(table.data)" [disabled]="isCheckForm" [nzLoading]="_customerManage.http.loading">保存</button>
+</div>
+

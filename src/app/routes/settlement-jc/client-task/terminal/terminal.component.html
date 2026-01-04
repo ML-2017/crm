@@ -1,0 +1,62 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    {{record.goods.name}}　{{record.goods.type}}</div>
+</div>
+<div class="fun-group">
+  <fs-input-search [isAdvancedSearch]="false" (advanced)="advancedSearch(searchSchema, 'salerecord_search')"
+    class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+    [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+  <button acl [acl-ability]="'centralized_procurement_task_terminal.edit'" nz-button class="ml-sm" nzType="primary"
+    (click)="add()" [disabled]="!mainData._auth.add_task_terminal">新增</button>
+  <button acl [acl-ability]="'centralized_procurement_task_terminal.edit'" nz-button class="ml-sm" nzType="primary"
+    (click)="import()" [disabled]="!mainData._auth.add_task_terminal">导入</button>
+  <button acl [acl-ability]="'centralized_procurement_task_terminal.edit'" nz-button class="ml-sm"
+    (click)="batchEdit()">未达量JS系数</button>
+  <span acl [acl-ability]="'centralized_procurement_task_terminal.destroy'" class="ml-sm" nz-popconfirm
+    nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+    <button [disabled]="!auth.delete" nz-button nzType="danger">删除</button>
+  </span>
+  <span class="point">
+    已选择
+    <strong class="text-primary">{{selectedRows.length}}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 医院 -->
+  <ng-template st-row="hospital" let-item>
+    <span class="pr-xs gray-400">{{item?.hospital_id}}</span>
+    <span>{{item?.hospital?.name}}</span>
+  </ng-template>
+  <!-- 效期 -->
+  <ng-template st-row="effective_month" let-item>
+    <span>{{item?.effective_month}}~{{item?.validated_month}}</span>
+  </ng-template>
+  <!-- 省/市/区/县 -->
+  <ng-template st-row="province_name" let-item>
+    <span>{{item?.hospital?.province_name}}/{{item?.hospital?.city_name}}/{{item?.hospital?.district_name}}</span>
+  </ng-template>
+  <!-- 合计 -->
+  <!-- body tpl-->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>
+<div class="modal-footer">
+  <button nz-button type="submit" [nzType]="'primary'" (click)="close()">关闭</button>
+</div>

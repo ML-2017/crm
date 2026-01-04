@@ -1,0 +1,60 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'province_search')" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'province.create'" nz-button class="ml-sm" nzType="primary" (click)="add()">新增</button>
+      <nz-popconfirm acl [acl-ability]="'province.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st 
+      [data]="url" 
+      [columns]="columns" 
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size" 
+      [rowClassName]="STConfig.rowClassName" 
+      [res]="STConfig.res" 
+      [req]="STConfig.req" 
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page" 
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="{}"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)" 
+      (change)="checkboxChange($event)"></st>
+    <!--add/edit from-->
+    <nz-modal [(nzVisible)]="modalShow" nzTitle="新增省份" (nzOnCancel)="handleCancel()" [nzFooter]="null" [nzOkLoading]="isLoading">
+      <form nz-form [formGroup]="validateForm" *ngIf="modalShow" (ngSubmit)="submitForm()" se-container="1" [labelWidth]="80">
+        <se label="编码" required error="编码应为1-20个字符">
+          <input formControlName="no" nz-input placeholder="请入输入编码">
+        </se>
+        <se label="名称" required error="名称应为1-20个字符">
+          <input formControlName="name" nz-input placeholder="请输入名称">
+        </se>
+        <se class="text-right">
+          <button nz-button nzType="primary" [disabled]="!validateForm.valid">保存</button>
+          <button nz-button nzType="default" (click)="resetForm($event)">重置</button>
+        </se>
+      </form>
+    </nz-modal>
+  </nz-card>
+</div>

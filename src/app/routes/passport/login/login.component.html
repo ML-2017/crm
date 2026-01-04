@@ -1,0 +1,39 @@
+<form nz-form [formGroup]="form" (ngSubmit)="submit()" role="form" *ngIf="isSkipCockpit; else elseBlock">
+  <nz-alert *ngIf="error" [nzType]="'error'" [nzMessage]="error" [nzShowIcon]="true" class="mb-lg"></nz-alert>
+  <nz-form-item>
+    <nz-form-control>
+      <nz-input-group nzSize="large" nzPrefixIcon="anticon anticon-user">
+        <input nz-input formControlName="username" placeholder="账号">
+      </nz-input-group>
+      <nz-form-explain *ngIf="username.dirty && username.errors">请输入账户名且至少1个字符！</nz-form-explain>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-control>
+      <nz-input-group nzSize="large" nzPrefixIcon="anticon anticon-lock">
+        <input nz-input type="password" formControlName="password" placeholder="密码">
+      </nz-input-group>
+      <nz-form-explain *ngIf="password.dirty && password.errors">
+        请输入密码！
+      </nz-form-explain>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="white-group">
+    <nz-col [nzSpan]="12">
+      <label nz-checkbox formControlName="remember">自动登录</label>
+    </nz-col>
+    <nz-col [nzSpan]="12" class="text-right">
+      <a class="forgot" (click)="msg?.info('请找管理员')">忘记密码？</a>
+    </nz-col>
+  </nz-form-item>
+  <nz-form-item>
+    <button nz-button nzBlock type="submit" nzType="primary" nzSize="large" [nzLoading]="loading">登录</button>
+  </nz-form-item>
+</form>
+
+<ng-template #elseBlock>
+  <div class="loading-wrap">
+    <nz-spin></nz-spin>
+    <div class="loading-text">环境检测中, 请稍后...</div>
+  </div>
+</ng-template>

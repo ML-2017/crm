@@ -1,0 +1,31 @@
+<div class="header">
+    <ng-template *ngIf="title" [ngTemplateOutlet]="title"></ng-template>
+    <div class="right">
+        <ng-template *ngIf="extraContent" [ngTemplateOutlet]="extraContent"></ng-template>
+        <span nzPlacement="top" nz-tooltip>
+            <i class="pointer" *ngIf="!loading" (click)="refreshChange()" nz-icon nzType="reload" theme="outline"></i>
+            <i *ngIf="loading" nz-icon nzType="loading" nzTheme="outline"></i>
+        </span>
+        <span *ngIf="showPage" class="prev">
+            <i class="pointer" *ngIf="!loading" (click)="prevPage()" nz-icon nzType="caret-left" nzTheme="outline"></i>
+            <i *ngIf="loading" nz-icon nzType="caret-left" nzTheme="outline"></i>
+            <ng-content></ng-content>
+        </span>
+        <span *ngIf="showPage" class="next">
+            <i class="pointer" *ngIf="!loading" (click)="nextPage()" nz-icon nzType="caret-right" nzTheme="outline"></i>
+            <i *ngIf="loading" nz-icon nzType="caret-right" nzTheme="outline"></i>
+            <ng-content></ng-content>
+        </span>
+        <span *ngIf="!isRoute" (click)="close()">
+            <i class="pointer" nz-icon nzType="close" theme="outline" nzTitle="关闭" [nzVisible]="tooltip" nzPlacement="top" nz-tooltip></i>
+        </span>
+    </div>
+</div>
+<div class="view-content" [ngClass]="alert ? 'alert' : ''" [ngStyle]="styles" [ngClass]="className">
+    <!-- 信息提示 -->
+    <ng-container [ngTemplateOutlet]="alert"></ng-container>
+    <div *ngIf="loading" class="text-center m-lg">
+        <nz-spin nzSimple></nz-spin>
+    </div>
+    <ng-content></ng-content>
+</div>

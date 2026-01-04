@@ -1,0 +1,107 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增分值平调</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>手写单号</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="fhd_id" [data]="fhdData" [params]="fhdListConfig.params"
+        [url]="fhdListConfig.url" [attr_path]="fhdListConfig.attr" [filter_id]="fhdListConfig.filterId"
+        [filter_name]="fhdListConfig.filterName" [modalSize]="fhdListConfig.modalSize"
+        [tableColumn]="fhdListConfig.columns" [showTable]="fhdListConfig.showTable"
+        (selectChange)="fhdChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>件数</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number [nzDisabled]="true" formControlName="copies" nzPlaceHolder="请填写件数"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>实际供价</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number [nzDisabled]="true" formControlName="supply_price" nzPlaceHolder="请填写实际供价"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>实际分值</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number formControlName="actual_score" (ngModelChange)="getTransferScore()"
+          nzPlaceHolder="请填写实际分值"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">是否是开单人考核</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="is_check" nzPlaceHolder="请选择是否是开单人考核">
+        <nz-option [nzValue]="1" nzLabel="是"></nz-option>
+        <nz-option [nzValue]="0" nzLabel="否"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>划出件数</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number [nzMax]="copies" formControlName="transfer_num" (ngModelChange)="getTransferScore()"
+          nzPlaceHolder="请填写划出件数"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>划出分值</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <nz-input-number [nzDisabled]="true" formControlName="transfer_score" nzPlaceHolder="请填写划出分值"></nz-input-number>
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>划入开单人</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="transfer_user_id" [data]="transferUserData" [params]="transferUserConfig.params"
+        [url]="transferUserConfig.url" [attr_path]="transferUserConfig.attr" [filter_id]="transferUserConfig.filterId"
+        [filter_name]="transferUserConfig.filterName" [tableColumn]="transferUserConfig.columns"
+        [showTable]="transferUserConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">是否划入开单人</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="is_transfer" nzPlaceHolder="请选择是否划入开单人">
+        <nz-option [nzValue]="1" nzLabel="是"></nz-option>
+        <nz-option [nzValue]="0" nzLabel="否"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">备注</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="desc" placeholder="请填写备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_achieService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

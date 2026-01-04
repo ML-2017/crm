@@ -1,0 +1,155 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增会议指标</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>所属年份</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select formControlName="year" nzPlaceHolder="请选择年份">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of yearOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>责任人</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <fs-select-table formControlName="user_id" [data]="userData" [params]="userConfig.params" [url]="userConfig.url"
+        [modalSize]="userConfig.modalSize" [tableColumn]="userConfig.columns"
+        [showTable]="userConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">产品线</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="branching_id" nzPlaceHolder="请选择产品线">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of branchingTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">省份</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="province" nz-input placeholder="请填写省份">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5">大区</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <input type="text" formControlName="area" nz-input placeholder="请填写大区">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>会议大类</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="category_id" nzPlaceHolder="请选择会议大类"
+        (ngModelChange)="categoryChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of categoryTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.category_id==1">
+    <nz-form-label [nzSpan]="5" nzRequired>类别</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="type" nzPlaceHolder="请选择类别">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of typesList"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>会议类型</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-select [nzAllowClear]="true" formControlName="subclass_id" nzPlaceHolder="请选择会议类型">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of meetingTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>1月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_1" nz-input placeholder="请填写1月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>2月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_2" nz-input placeholder="请填写2月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>3月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_3" nz-input placeholder="请填写3月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>4月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_4" nz-input placeholder="请填写4月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>5月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_5" nz-input placeholder="请填写5月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>6月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_6" nz-input placeholder="请填写6月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>7月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_7" nz-input placeholder="请填写7月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>8月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_8" nz-input placeholder="请填写8月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>9月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_9" nz-input placeholder="请填写9月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>10月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_10" nz-input placeholder="请填写10月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>11月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_11" nz-input placeholder="请填写11月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>12月指标</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="month_12" nz-input placeholder="请填写12月指标">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_achieService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

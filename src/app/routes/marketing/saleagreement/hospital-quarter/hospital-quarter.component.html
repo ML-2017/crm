@@ -1,0 +1,28 @@
+<nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6">
+  <nz-tab nzTitle="医院季度开发任务">
+    <st
+      #st
+      [data]="data"
+      [columns]="dtlColumns"
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName"
+      [res]="STConfig.res"
+      [req]="STConfig.req"
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page"
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="STConfig.scroll"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)"
+    >
+    </st>
+  </nz-tab>
+</nz-tabset>

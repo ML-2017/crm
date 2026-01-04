@@ -1,0 +1,89 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'yjsmxb_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export acl [acl-ability]="'report.yjsmxb.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 付款ID/收款人/付款日期/身份证号 -->
+      <ng-template st-row="payees" let-item>{{ item.payees | json }}
+        <div *ngFor="let payment of item.payment_fp">
+          <span>{{ payment.id ? payment.id : '无' }}/</span>
+          <span>{{ payment.payee_name ? payment.payee_name : '无' }}/</span>
+          <span>{{ payment.amount ? payment.amount : '无' }}/</span>
+          <span>{{ payment.pay_at ? payment.pay_at : '无' }}/</span>
+          <span>{{
+            payment.payee_id_card_no ? payment.payee_id_card_no : '无'
+            }}</span>
+        </div>
+        <div *ngIf="item.payment_fp.length == 0" class="gray-400">
+          暂无分配金额
+        </div>
+      </ng-template>
+      <!-- 结算日期 -->
+      <ng-template st-row="createdAt" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="create_date_from" endKey="create_date_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- 发货日期 -->
+      <ng-template st-row="ddate" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="ddate_from" endKey="ddate_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- 排款单位 -->
+      <ng-template st-row="bill_office" let-item>
+        <div *ngIf="item.bill_office">
+          <div *ngFor="let name of item.bill_office.split(',')">{{ name }}</div>
+        </div>
+      </ng-template>
+      <!-- 排款日期 -->
+      <ng-template st-row="pk_at" let-item>
+        <div *ngIf="item.bill_office">
+          <div *ngFor="let name of item.pk_at.split(',')">{{ name }}</div>
+        </div>
+      </ng-template>
+      <!-- 终端名称 -->
+      <ng-template st-row="terminal_name" let-item>
+        <ellipsis length="20" tooltip>{{item?.terminal_name}}</ellipsis>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i == 0 ? null : c?.className" [nzLeft]="i == 0 ? '0px' : null"
+            *ngFor="let c of columns; let i = index">
+            <span *ngIf="i == 0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{ s[c.key]?.text | formatCash }}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <ellipsis *ngIf="item.memo" tooltip length="14">{{
+          item.memo
+          }}</ellipsis>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

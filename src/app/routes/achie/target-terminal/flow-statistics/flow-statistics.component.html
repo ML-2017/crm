@@ -1,0 +1,29 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">流向统计({{ record.id }})</div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<div sv-container *ngIf="i">
+  <sv label="年度">{{i.info?.year}}</sv>
+  <sv label="终端名称">{{i.info?.terminal_name}}</sv>
+  <sv label="产品名称">{{i.info?.goods_name}}</sv>
+  <sv label="产品规格">{{i.info?.goods_type}}</sv>
+  <sv label="累计销量">{{i.info?.sales_info?.total_number}}</sv>
+  <sv label="本年销量">{{i.info?.sales_info?.total_number_of_year}}</sv>
+</div>
+<div class="months" *ngIf="i">
+  <nz-table [nzBordered]="true" [nzShowPagination]="false" nzSize="small" [nzData]="i.data">
+    <thead>
+      <tr>
+        <th *ngFor="let col of i.data">{{col.month}}月</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td *ngFor="let item of i.data">{{item.total}}</td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

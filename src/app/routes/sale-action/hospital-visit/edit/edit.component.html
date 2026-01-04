@@ -1,0 +1,78 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增客户拜访</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>医院名称</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="hospital_id" [data]="hospitalVisitData" [params]="hospitalVisitConfig.params"
+        [url]="hospitalVisitConfig.url" [tableColumn]="hospitalVisitConfig.columns"
+        (selectChange)="hospitalChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.getRawValue().hospital_id">
+    <nz-form-label [nzSpan]="4">医生姓名</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="hospital_doctors" [data]="hospitalVisitDoctorData"
+        [params]="hospitalVisitDoctorConfig.params" [filter_name]="hospitalVisitDoctorConfig.filterName"
+        [url]="hospitalVisitDoctorConfig.url" [resProcess]="doctorRes"
+        [tableColumn]="hospitalVisitDoctorConfig.columns"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">协访客户</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="customer_id" [data]="customerVisitData" [params]="customerVisitConfig.params"
+        [url]="customerVisitConfig.url" [attr_path]="customerVisitConfig.attr"
+        [tableColumn]="customerVisitConfig.columns"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">交流产品</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="goods_id" [data]="deptGoodsData" [params]="deptGoodsSelectConfig.params"
+        [url]="deptGoodsSelectConfig.url" [attr_path]="deptGoodsSelectConfig.attr"
+        [modalSize]="deptGoodsSelectConfig.modalSize" [tableColumn]="deptGoodsSelectConfig.columns"
+        [showTable]="deptGoodsSelectConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>拜访目的</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="visit_purpose" nzPlaceHolder="请选择拜访目的">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of visitPurpose"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>拜访时间</nz-form-label>
+    <nz-form-control [nzSpan]="20" nzErrorTip="必填项">
+      <nz-date-picker nzShowTime nzFormat="yyyy-MM-dd HH:mm" [nzShowTime]="{ nzFormat: 'HH:mm' }"
+        formControlName="visit_time" nzPlaceHolder="请选择拜访时间">
+      </nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">拜访内容</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="visit_content" placeholder="请填写拜访内容"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_visitService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

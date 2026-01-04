@@ -1,0 +1,24 @@
+<div [class]="objcss">
+    <sf #sf 
+        [layout]="layout"
+        [schema]="data" 
+        [mode]="mode" 
+        [ui]="uiConfig"
+        [button]="button"
+        [firstVisual]="firstVisual"
+        [liveValidate]="liveValidate"
+        [autocomplete]="autocomplete"
+        (formSubmit)="onSubmit($event)"
+        (formReset)="onReset($event)"
+        (formChange)="onChange($event)"
+        (formError)="onError($event)">
+        <button type="submit" nz-button>搜索</button>
+        <button (click)="onReset($event)" type="button" nz-button>重置</button>
+    </sf>
+    <div class="btn-down" *ngIf="isShowArr() && !isDeploy">
+        <i nz-icon nzType="down" nzTheme="outline" (click)="deploy()"></i>
+    </div>
+    <div class="btn-up" *ngIf="isShowArr() && isDeploy">
+        <i nz-icon nzType="up" nzTheme="outline" (click)="packUp()"></i>
+    </div>
+</div>

@@ -1,0 +1,106 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search class="d-inline-block" (advanced)="advancedSearch(searchSchema, 'quota_search')"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'jz.quota.create'" nz-button nzType="primary" (click)="add()" class="ml-sm">新增</button>
+      <span nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button acl [acl-ability]="'jz.quota.destroy'" [disabled]="!selectedRows.length" nz-button nzType="danger"
+          class="ml-sm mr-sm">删除</button>
+      </span>
+      <button acl [acl-ability]="'jz.quota.verify'" [disabled]="!selectedRows.length" nz-button nzType="default"
+        (click)="verify()">审核</button>
+      <button acl [acl-ability]="'jz.quota.loss'" [disabled]="!selectedRows.length" nz-button nzType="primary"
+        nzType="danger" (click)="loss()">废除</button>
+      <button acl [acl-ability]="'jz.quota.import'" nz-button (click)="importFile()">导入</button>
+      <button nz-button down-file [http-data]="exportParams" file-name="借支额度申请.xlsx" [http-url]="exportUrl">导出</button>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- ID -->
+      <ng-template st-row="id" let-item>
+        <span class="mr-sm d-inline-block" [ngStyle]="{ 'min-width': '18px' }">{{item.id}}</span>
+        <span *ngIf="item.status == 2" class="text-red">废</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 mr-sm">{{item.dept?.id}}</span>
+        <span>{{item.dept?.name}}</span>
+      </ng-template>
+      <!-- 公司 -->
+      <ng-template st-row="company" let-item>
+        <span *ngIf="item.type==2; else elseBlock">
+          <span class="gray-400 mr-sm">{{item.company?.id}}</span>
+          <span>{{item.company?.name}}</span>
+        </span>
+        <ng-template #elseBlock>
+          <span>/</span>
+        </ng-template>
+      </ng-template>
+      <!-- 借款额度 -->
+      <ng-template st-row="amount" let-item>
+        <span *ngIf="item?.amount>0 else elseElement">{{item?.amount.toLocaleString()}}</span>
+        <ng-template #elseElement>
+          <span>{{item?.amount}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span *ngIf="item.type==2; else elseBlock">
+          <span class="gray-400 mr-sm">{{item.operator?.id}}</span>
+          <span>{{item.operator?.name}}</span>
+        </span>
+        <ng-template #elseBlock>
+          <span>/</span>
+        </ng-template>
+      </ng-template>
+      <!-- 付款期限 -->
+      <ng-template st-row="payment_days" let-item>
+        <span *ngIf="item.type==2; else elseBlock">
+          <span>{{item.payment_days}}</span>
+        </span>
+        <ng-template #elseBlock>
+          <span>/</span>
+        </ng-template>
+      </ng-template>
+      <!-- 状态 -->
+      <ng-template st-row="status" let-item>
+        <span *ngIf="item.status == 0">{{item.status_name}}</span>
+        <span *ngIf="item.status == 1" class="text-green">{{item.status_name}}</span>
+        <span *ngIf="item.status == 2" class="text-red">{{item.status_name}}</span>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="remark" let-item>
+        <ellipsis *ngIf="item.remark" tooltip length="14">{{item.remark}}</ellipsis>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

@@ -1,0 +1,103 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search class="d-inline-block" (advanced)="advancedSearch(searchSchema, 'quota_book_search')"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'jz.quota.book.create'" nz-button nzType="primary" (click)="add()"
+        class="ml-sm">新增</button>
+      <button acl [acl-ability]="'jz.quota.centre.get'" nz-button nzType="primary" class=" mr-sm"
+        (click)="centerSet()">中心额度</button>
+      <span acl [acl-ability]="'jz.quota.book.re_calculate'" nz-popconfirm nzTitle="确认重计选中项吗?"
+        (nzOnConfirm)="reCalculate()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="primary" class="mr-sm">重计</button>
+      </span>
+      <span nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button acl [acl-ability]="'jz.quota.book.destroy'" [disabled]="!selectedRows.length" nz-button nzType="danger"
+          class="ml-sm mr-sm">删除</button>
+      </span>
+      <button nz-button down-file [http-data]="exportParams" file-name="借支额度台账.xlsx" [http-url]="exportUrl">导出</button>
+      <span class="ml-sm mr-sm" nz-popconfirm nzTitle="确认启用选中项吗?" (nzOnConfirm)="handEnableForbidden(1)">
+        <button [disabled]="isEnable" nz-button nzType="primary">启用</button>
+      </span>
+      <span nz-popconfirm nzTitle="确认禁用选中项吗?" (nzOnConfirm)="handEnableForbidden(0)">
+        <button [disabled]="isForbidden" nz-button nzType=" danger">禁用</button>
+      </span>
+
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [body]="bodyTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 mr-sm">{{item.dept?.id}}</span>
+        <span>{{item.dept?.name}}</span>
+      </ng-template>
+      <!-- 公司 -->
+      <ng-template st-row="company" let-item>
+        <span *ngIf="item.type==2; else elseBlock">
+          <span class="gray-400 mr-sm">{{item.company?.id}}</span>
+          <span>{{item.company?.name}}</span>
+        </span>
+        <ng-template #elseBlock>
+          <span>/</span>
+        </ng-template>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span *ngIf="item.type==2; else elseBlock">
+          <span class="gray-400 mr-sm">{{item.operator?.id}}</span>
+          <span>{{item.operator?.name}}</span>
+        </span>
+        <ng-template #elseBlock>
+          <span>/</span>
+        </ng-template>
+      </ng-template>
+      <!-- 额度总额 -->
+      <ng-template st-row="quota_total" let-item>
+        <span *ngIf="item?.quota_total>0 else elseElement">{{item?.quota_total.toLocaleString()}}</span>
+        <ng-template #elseElement>
+          <span>{{item?.quota_total}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 额度余额 -->
+      <ng-template st-row="quota_usable" let-item>
+        <span *ngIf="item?.quota_usable>0 else elseElement">{{item?.quota_usable.toLocaleString()}}</span>
+        <ng-template #elseElement>
+          <span>{{item?.quota_usable}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+      <!-- 状态 -->
+      <ng-template st-row="status" let-item>
+        <nz-switch [nzDisabled]="!item._auth.edit" [ngModel]="!!item.status" nzCheckedChildren="正常"
+          nzUnCheckedChildren="禁用" [nzLoading]="item.loading" (ngModelChange)="changeStatus($event,item)"></nz-switch>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

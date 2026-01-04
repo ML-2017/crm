@@ -1,0 +1,81 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+        <span *ngIf="coVisitList.id > 0; else elseBlock">编辑协访记录</span>
+        <ng-template #elseBlock>
+            <span>新增协访记录</span>
+        </ng-template>
+    </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+    (ngSubmit)="submitForm(validateForm.getRawValue())">
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>拜访医生</nz-form-label>
+        <nz-form-control [nzSpan]="19">
+            <fs-select-table formControlName="doctor_id" [data]="doctorList" [url]="doctorListConfig.url"
+                [params]="doctorListConfig.params" [scroll]="doctorListConfig.scroll"
+                [rowClassName]="doctorListConfig.rowClassName" [modalSize]="doctorListConfig.modalSize"
+                [tableColumn]="doctorListConfig.columns" [showTable]="doctorListConfig.showTable"
+                [filter_name]="doctorListConfig.filterName" (selectChange)="hospitalChange($event)">
+            </fs-select-table>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>拜访科室</nz-form-label>
+        <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+            <input type="text" formControlName="hospital_depart_name" nz-input placeholder="请填写拜访科室">
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>单门诊人次</nz-form-label>
+        <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+            <input type="number" formControlName="outpatients_num" nz-input placeholder="请填写单门诊人次">
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>协访目的</nz-form-label>
+        <nz-form-control [nzSpan]="19">
+            <textarea rows="3" formControlName="co_visit_goal" nz-input placeholder="请填写协访目地"></textarea>
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>月处方盒</nz-form-label>
+        <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+            <input type="number" formControlName="prescription_num" nz-input placeholder="请填写月处方盒">
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>目标月销量</nz-form-label>
+        <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+            <input type="number" formControlName="sales_num" nz-input placeholder="请填写目标月销量">
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>竞品名称</nz-form-label>
+        <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+            <input type="text" formControlName="competitive_products_name" nz-input placeholder="请填写竞品名称">
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>竞品月销量</nz-form-label>
+        <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+            <input type="number" formControlName="competitive_products_sales_num" nz-input placeholder="请填写竞品月销量">
+        </nz-form-control>
+    </nz-form-item>
+    <nz-form-item>
+        <nz-form-label [nzSpan]="5" nzRequired>物料使用情况</nz-form-label>
+        <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+            <input type="text" formControlName="material_usage" nz-input placeholder="请填写物料使用情况">
+        </nz-form-control>
+    </nz-form-item>
+    <!-- 结束 -->
+    <nz-form-item class="submit-button">
+        <nz-form-control [nzSpan]="24">
+            <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+                [nzLoading]="_conferenceService.http.loading">
+                保存
+            </button>
+            <button nz-button (click)="close($event)">关闭</button>
+        </nz-form-control>
+    </nz-form-item>
+</form>

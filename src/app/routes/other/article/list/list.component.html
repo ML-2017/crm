@@ -1,0 +1,59 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="false">
+    <div class="fun-group">
+      <fs-input-search [isAdvancedSearch]="false" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'tips.edit'" nz-button class="ml-sm" nzType="primary" (click)="add()">新增</button>
+      <span acl [acl-ability]="'tips.destroy'" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="checkData.length <= 0" nz-button nzType="danger">删除</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!-- 列表 -->
+    <div class="list-head">
+      <label nz-checkbox [(ngModel)]="allChecked" (ngModelChange)="allCheck($event)" [nzIndeterminate]="indeterminate">全选</label>
+      <nz-select [(ngModel)]="typeValue" (ngModelChange)="typeChange($event)" nzPlaceHolder="请选择类型" [nzAllowClear]="true">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of types"></nz-option>
+      </nz-select>
+    </div>
+    <div class="text-center">
+      <nz-spin nzSimple nzTip="加载中..." *ngIf="http?.loading"></nz-spin>
+      <nz-empty *ngIf="data.length <= 0"></nz-empty>
+    </div>
+    <div class="lists" *ngIf="data.length > 0">
+      <nz-checkbox-wrapper (nzOnChange)="checkChange($event)">
+        <div class="item" *ngFor="let item of data">
+          <div class="title">
+            <a>
+              <label nz-checkbox [nzValue]="item" [ngModel]="item?.checked">{{item.title}}</label>
+              <span class="pl-xs" *ngIf="item?.status == 0"><nz-tag nzColor="red">禁用</nz-tag></span>
+              <span class="pl-xs" *ngIf="item?.status == 1"><nz-tag nzColor="green">正常</nz-tag></span>
+            </a>
+            <div class="btns">
+              <i class="blue" nz-icon nzType="edit" nzTheme="outline" *ngIf="item?._auth?.edit" (click)="edit(item)"></i>
+              <i class="blue" nz-icon nzType="eye" nzTheme="outline" (click)="view(item)"></i>
+            </div>
+          </div>
+          <ellipsis lines="1">
+            <div class="text-content" [innerHtml]="item.content"></div>
+          </ellipsis>
+          <div class="other">
+            <div class="pr-sm">类型：{{item.type_name}}</div>
+            <div class="date">
+              <span class="pr-sm">创建日期：{{item.created_at}}</span>
+            </div>
+          </div>
+        </div>
+      </nz-checkbox-wrapper>
+    </div>
+    <!-- 分页 -->
+    <div class="pages">
+      <span class="total">共{{totalCount}}条</span>
+      <nz-pagination [nzPageIndex]="pi" [nzPageSize]="ps" [nzTotal]="totalCount" nzShowQuickJumper (nzPageIndexChange)="indexChange($event)"></nz-pagination>
+    </div>
+  </nz-card>
+</div>

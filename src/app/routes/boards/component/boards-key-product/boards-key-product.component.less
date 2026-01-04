@@ -1,0 +1,56 @@
+.list-header {
+  color: #0099cc;
+}
+.list-box {
+  position: relative;
+  overflow: hidden;
+
+  #scroll-box {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    color: #fff;
+
+    .scroll-content {
+      transform: translateY(0px);
+      
+      &.animate{
+       transition: 1000ms all;
+      }
+    }
+
+    .li {
+      cursor: pointer;
+      // height: 35px;
+      // line-height: 35px;
+      &:nth-child(2n + 1) {
+        background-color: rgba(21, 28, 93, 0.8);
+      }
+      .li-span {
+        text-align: left;
+        padding-right: 5px;
+      }
+      .li-span:nth-child(1) {
+        color: #69c6ee;
+      }
+      .li-span:nth-child(2) {
+        color: #ffb400;
+      }
+      .li-span:nth-child(3) {
+        color: #69c6ee;
+      }
+      .li-span:nth-child(4) {
+        color: #00ff24;
+      }
+    }
+  }
+
+  .no-more {
+    padding: 10px;
+    background-color: rgba(21, 28, 93, 0.4);
+    /* font-size: 12px; */
+    color: #d6d7df;
+  }
+}

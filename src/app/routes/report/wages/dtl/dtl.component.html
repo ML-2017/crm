@@ -1,0 +1,60 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <app-report-components-month-search [isAdvancedSearch]="false" class="d-inline-block" placeholder="请选择计提月度"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)">
+      </app-report-components-month-search>
+      <button acl [acl-ability]="'report.salary_withdraw_dtl.import'" nz-button class="ml-sm" nzType="primary" (click)="importFile()">导入一组应计提金额</button>
+      <!-- <button nz-button class="ml-sm" nzType="default">打印</button> -->
+    </div>
+    <!--table-->
+    <st
+      #st
+      [data]="url"
+      [columns]="columns"
+      [pi]="STConfig.pi"
+      [ps]="STConfig.ps"
+      [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName"
+      [res]="STConfig.res"
+      [req]="STConfig.req"
+      [bordered]="STConfig.bordered"
+      [page]="STConfig.page"
+      [noResult]="STConfig.noResult"
+      [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay"
+      [scroll]="STConfig.scroll"
+      [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime"
+      [header]="STConfig.header"
+      [body]="bodyTpl"
+      [footer]="STConfig.footer"
+      (error)="error($event)"
+      (change)="checkboxChange($event)"
+    >
+      <!-- ID -->
+      <ng-template st-row="id" let-item>
+        <a (click)="view(item)">{{ item.id }}</a>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <ng-container *ngIf="st.count > 0">
+          <tr class="sum">
+            <td
+              [ngClass]="i == 0 ? null : c?.className"
+              [nzLeft]="i == 0 ? '0px' : null"
+              *ngFor="let c of columns; let i = index"
+            >
+              <span *ngIf="i == 0">
+                合计
+              </span>
+              <span *ngIf="c.statistical">
+                {{ s[c.key]?.text | formatCash }}
+              </span>
+            </td>
+          </tr>
+        </ng-container>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

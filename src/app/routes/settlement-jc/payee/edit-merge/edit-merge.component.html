@@ -1,0 +1,60 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>合并记录</span>
+  </div>
+</div>
+<form class="salereq-edit-wrap" *ngIf="record" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>明细列表</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <input type="hidden" formControlName="ids">
+      <nz-tag *ngFor="let id of record.ids; let i = index" [nzColor]="'#108ee9'">{{id}}</nz-tag>
+      <!-- <nz-tag *ngFor="let id of record.ids; let i = index" nzMode="closeable" [nzColor]="'#108ee9'" (nzOnClose)="onCloseId(id,i)">{{id}}</nz-tag> -->
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>付款金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <b>￥{{record.total_amount}}</b>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>税率</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group nzSuffix="%">
+        <input type="number" formControlName="tax_rate" nz-input placeholder="请填写税率">
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>计算方式</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-radio-group formControlName="tax_rate_type" (ngModelChange)="onRateTypeChange($event)">
+        <label nz-radio-button [nzValue]="1">乘以税率</label>
+        <label nz-radio-button [nzValue]="2">除以税率</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>预计付款金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group nzSuffix="￥">
+        <input type="number" formControlName="estimate_amount" nz-input laceholder="请填写预计付款金额" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>取整金额</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-input-group nzSuffix="￥">
+        <input type="number" formControlName="round_amount" nz-input laceholder="请填写取整金额" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="_settlementJcService.http.loading">提交</button>
+      <button nz-button type="button" (click)="close()">取消</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

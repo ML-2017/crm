@@ -1,0 +1,161 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.value)">
+  <!--  备案信息 -->
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <!-- <nz-alert *ngIf="i?.drug_flow_count > 0" class="mb-sm" nzBanner nzType="warning" nzMessage="存在流向，需要删除流向后才可修改备案"></nz-alert> -->
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    备案信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>选择备案</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="sale_record_dtl_id" [data]="saleRecordDtl"
+        [filter_name]="saleRecordConfig.filterName" [url]="saleRecordConfig.url" [scroll]="saleRecordConfig.scroll"
+        [tableColumn]="saleRecordConfig.columns" [modalSize]="saleRecordConfig.modalSize"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 结算信息 -->
+  <nz-divider nzOrientation="left" [nzText]="billDivider"></nz-divider>
+  <ng-template #billDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    JS信息
+  </ng-template>
+  <nz-alert *ngIf="jsTypeValue" class="mb-sm" nzBanner nzType="info" [nzMessage]="jsTypeInfo">
+    <ng-template #jsTypeInfo>
+      <span *ngIf="jsTypeValue == 1">正常JS：JS价与报价一致，JS数量与开票数量一致</span>
+      <span *ngIf="jsTypeValue == 2">折现JS：发货单有单笔立即折扣。JS价与折后价（含税单价）一致，JS数量与开票数量一致</span>
+      <span *ngIf="jsTypeValue == 3">折赠JS：有赠品数量。JS价与报价一致，JS数量与开票数量一致</span>
+      <span *ngIf="jsTypeValue == 4">折扣JS：JS价既不是报价又不是折后含税单价，JS价取备案表的与客户JS价，JS数量与开票数量一致</span>
+      <span *ngIf="jsTypeValue == 5">合伙人JS：发货单有单笔立即折扣，JS价与折后价（含税单价）一致，JS数量与开票数量一致</span>
+    </ng-template>
+  </nz-alert>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>JS类别</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select formControlName="js_type" [nzAllowClear]="true" nzPlaceHolder="请选择JS类别" [(ngModel)]="jsTypeValue"
+        (ngModelChange)="onJsTypeChange($event)">
+        <nz-option [nzValue]="option.value" [nzLabel]="option.label" *ngFor="let option of jsTypeOption"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>JS级别</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select formControlName="js_level" [nzAllowClear]="true" nzPlaceHolder="请选择发货方式">
+        <nz-option [nzValue]="option.value" [nzLabel]="option.label" *ngFor="let option of jsLevelOption"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 发货方式 -->
+  <nz-divider nzOrientation="left" nzText="发货方式"></nz-divider>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>发货方式</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzDisabled]="true" formControlName="fh_type" nzPlaceHolder="请选择发货方式">
+        <nz-option *ngFor="let option of fhTypeData" [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>发货扣点</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="fh_kd" nz-input placeholder="请填写发货扣点">
+    </nz-form-control>
+  </nz-form-item>
+
+  <!-- 回款信息-承兑 -->
+  <nz-divider *ngIf="i.has_cd == 1" nzOrientation="left" nzText="回款信息-承兑"></nz-divider>
+  <nz-form-item *ngIf="i.has_cd == 1">
+    <nz-form-label [nzSpan]="4" nzRequired>承兑金额</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" [disabled]="true" [readonly]="true" formControlName="cd_amount" nz-input
+        placeholder="请填写承兑金额">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="i.has_cd == 1">
+    <nz-form-label [nzSpan]="4" nzRequired>承兑JS数量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="cd_quantity" nz-input placeholder="请填写承兑JS数量">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="i.has_cd == 1">
+    <nz-form-label [nzSpan]="4" nzRequired>承兑扣点</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="cd_kd" nz-input placeholder="请填写承兑扣点">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 回款信息-电汇 -->
+  <nz-divider *ngIf="i.has_dh == 1" nzOrientation="left" nzText="回款信息-电汇"></nz-divider>
+  <nz-form-item *ngIf="i.has_dh == 1">
+    <nz-form-label [nzSpan]="4" nzRequired>电汇金额</nz-form-label>
+    <nz-form-control [nzSpan]="20">{{dh_amount}}
+      <input type="number" [disabled]="true" [readonly]="true" formControlName="dh_amount" nz-input
+        placeholder="请填写电汇金额">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="i.has_dh == 1">
+    <nz-form-label [nzSpan]="4" nzRequired>电汇JS数量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="dh_quantity" nz-input placeholder="请填写电汇JS数量">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="i.has_dh == 1">
+    <nz-form-label [nzSpan]="4" nzRequired>电汇扣点</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="dh_kd" nz-input placeholder="请填写电汇扣点">
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 杂费 -->
+  <nz-divider nzOrientation="left" nzText="杂费"></nz-divider>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">运费</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input [disabled]="main?.creator?.dept_id != 34" type="number" formControlName="fee_1" nz-input
+        placeholder="请填写运费">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">自定义运费</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-radio-group formControlName="custom_fee_1">
+        <label nz-radio [nzValue]="1">是</label>
+        <label nz-radio [nzValue]="0">否</label>
+      </nz-radio-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">送货上门费</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="fee_2" nz-input placeholder="请填写自定义运费">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">快递费</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="fee_3" nz-input placeholder="请填写快递费">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">库容费</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" formControlName="fee_4" nz-input placeholder="请填写库容费">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_settlementApplyService.http.loading">提交</button>
+      <button nz-button (click)="resetForm($event)">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

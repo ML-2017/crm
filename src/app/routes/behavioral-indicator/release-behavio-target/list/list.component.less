@@ -1,0 +1,64 @@
+@import url('../../../../../styles/theme.less');
+
+.otc-page {
+  display: flex;
+  margin: 0 -24px -24px -24px;
+  height: calc(100vh - 106px);
+  .left {
+    overflow-y: auto;
+    position: relative;
+    width: 300px;
+    height: 100%;
+    padding-right: 2px;
+    border-right: solid 1px @gray-200;
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    .ant-list-item {
+      &.active,
+      &:hover {
+        color: @blue;
+      }
+      cursor: pointer;
+    }
+    .resident {
+      cursor: pointer;
+      position: sticky;
+      width: 100%;
+      bottom: 0;
+      padding: 10px 0;
+      color: @blue;
+      margin-top: 49%;
+      text-align: center;
+      background: @white;
+      border-top: solid 1px @gray-100;
+      &.abs {
+        position: absolute;
+      }
+    }
+  }
+
+  .right {
+    overflow-y: auto;
+    height: 100%;
+    width: calc(100% - 300px);
+    .head {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      align-items: center;
+      border-bottom: solid 1px @gray-200;
+      .person {
+        font-size: @font-size-lg;
+        font-weight: bold;
+      }
+      .ant-select {
+        width: 100px;
+      }
+    }
+    .green-cell {
+      color: @white;
+      background: @green;
+    }
+  }
+}

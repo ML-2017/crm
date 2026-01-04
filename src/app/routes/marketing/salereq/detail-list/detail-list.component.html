@@ -1,0 +1,365 @@
+<st #st class="detail-table" [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+  [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+  [bordered]="STConfig.bordered" [page]="STConfig.page" [expand]="expand" [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+  [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl"
+  [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 明细合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td></td>
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of st?._columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+  <!-- ID表头 -->
+  <ng-template st-row="id_title" type="title" let-t>
+    <span class="mr-sm">ID</span>
+    <span class="point" nz-icon [nzType]="isFold ? 'down' : 'right'" nzTheme="outline" (click)="fold()"></span>
+  </ng-template>
+  <!-- ID -->
+  <ng-template st-row="id" let-item>
+    <i class="point" nz-icon [nzType]="item.expand&&expandTabs ? 'down' : 'right'" nzTheme="outline"
+      (click)="rowExpand(item, 'batchs')"></i>
+    <span class="ml-sm">{{item.id}}</span>
+  </ng-template>
+  <!-- 明细货品 -->
+  <ng-template st-row="goods" let-item>
+    <nz-badge nzDot *ngIf="item?.remind">
+      <span class="gray-400">{{ item?.goods?.id }}</span>
+      <span class="underline p-xs" nz-tooltip [nzTitle]="remind">{{
+        item?.goods?.name
+        }}</span>
+    </nz-badge>
+    <span *ngIf="!item?.remind" class="underline p-xs" nz-tooltip [nzTitle]="remind">
+      <span class="gray-400">{{ item?.goods?.id }}</span>
+      {{ item?.goods?.name }}
+    </span>
+    <!-- 信息提示 -->
+    <ng-template #remind>
+      <div>
+        <span style="display: inline-block; width: 150px; text-align: right;">本次开单与近半年对比：</span>
+        {{ item?.remind?.compareQuantity }}
+      </div>
+      <div>
+        <div *ngFor="let repeat of item?.remind?.checkRepeat; let i = index">
+          <span *ngIf="i < 1">
+            <span style="display: inline-block; width: 150px; text-align: right;">重复开单：</span>
+            {{ repeat }}
+          </span>
+          <span *ngIf="i > 0" [ngStyle]="{ display: 'inline-block', 'margin-left': '150px' }">{{ repeat }}</span>
+        </div>
+      </div>
+      <div>
+        <span style="display: inline-block; width: 150px; text-align: right;">当前库存：</span>
+        {{ item?.remind?.checkGoodsStock?.stock }}
+      </div>
+      <div>
+        <span style="display: inline-block; width: 150px; text-align: right;">未发货数量：</span>
+        {{ item?.remind?.checkGoodsStock?.un_send_quantity }}
+      </div>
+    </ng-template>
+    <!-- 历史图标 -->
+    <a nz-tooltip nzTitle="查看历史记录" (click)="rowExpand(item, 'history')">
+      <i nz-icon nzType="clock-circle" nzTheme="outline"></i>
+    </a>
+    <!-- 库存图标 -->
+    <a *ngIf="record.sys_company.need_stock_manage==1" class="p-sm" nz-tooltip nzTitle="查看库存"
+      (click)="rowExpand(item, 'inventory')">
+      <i nz-icon nzType="database" nzTheme="outline"></i>
+    </a>
+    <!-- 是否直连图标 -->
+    <a class="p-sm" nz-tooltip nzTitle="查直连数据" (click)="rowExpand(item, 'direct_connect')">
+      <i nz-icon nzType="bank" nzTheme="outline"></i>
+    </a>
+  </ng-template>
+  <ng-template #expand let-item>
+    <!-- 商业直连 -->
+    <st *ngIf="item.isExpand && expandTabs === 'direct_connect'" class="ant-table-default"
+      [ngStyle]="{ display: expandTabs === 'direct_connect' ? 'block' : 'none' }" [data]="directConnectUrl"
+      [bordered]="STConfig.bordered" [size]="STConfig.size" [pi]="STConfig.pi" [ps]="STConfig.ps"
+      [req]="{params: {sale_request_dtl_id: item.id}}" [columns]="dtlDirectConnectColumns" [res]="{ reName: { list: 'data', total: 'count' }
+      }" [scroll]="{x: '800px'}" noResult="未获取到该商业的最新库存数据~">
+      <!-- 批号 -->
+      <ng-template st-row="goods_batch" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="i%2 == 0 ? 'stripe-item even' : 'stripe-item odd'"
+            *ngFor="let item of item?.list; let inedx; let i = index">
+            {{item.goods_batch}}
+          </div>
+          <div [ngClass]="item?.list.length % 2 == 0 ? 'stripe-item even' : 'stripe-item odd'">合计</div>
+        </div>
+      </ng-template>
+      <!-- 库存 -->
+      <ng-template st-row="inventory" let-item>
+        <div class="stripe-list">
+          <div [ngClass]="i%2 == 0 ? 'stripe-item even' : 'stripe-item odd'"
+            *ngFor="let item of item?.list; let inedx; let i = index">
+            {{item.inventory}}
+          </div>
+          <div [ngClass]="item?.list.length % 2 == 0 ? 'stripe-item even' : 'stripe-item odd'">{{item.total_inventory}}
+          </div>
+        </div>
+      </ng-template>
+    </st>
+    <div style="margin: 10px 0;" class="red" *ngIf="item.isExpand&&expandTabs === 'direct_connect'">
+      注意：该库存数据是通过商业直连抓取，可能存在时间差或者因商业直连不稳定导致数据差异，仅供参考！</div>
+    <!-- 历史记录 -->
+    <st *ngIf="item.isExpand && expandTabs === 'history'" class="ant-table-default"
+      [ngStyle]="{ display: expandTabs === 'history' ? 'block' : 'none' }" [data]="historyUrl"
+      [bordered]="STConfig.bordered" [size]="STConfig.size" [ps]="2000" [req]="{
+        params: {
+          sale_request_dtl_id: item.id,
+          except_id: item.id,
+          goods_id: item.goods.id,
+          delivery_company_id: record.company.id,
+          customer_id: record.customer.id
+        }
+      }" [columns]="dtlHistoryColumns" [res]="{
+        process: historyProcess,
+        reName: { list: 'data', total: 'count' }
+      }"></st>
+
+    <!-- 库存 -->
+    <st #inventory *ngIf="item.isExpand && expandTabs === 'inventory'" class="ant-table-default"
+      [ngStyle]="{ display: expandTabs === 'inventory' ? 'block' : 'none' }" [data]="inventoryUrl"
+      [bordered]="STConfig.bordered" [size]="STConfig.size" [rowClassName]="inventoryRowClassName" [ps]="2000" [req]="{
+          params: {
+            sys_company_id: record?.sys_company_id,
+            goods_id: item.goods.id,
+            except_expire: 1,
+            show_used: 1,
+            show_back_of_manager: record?.creator_id,
+            show_allocation_used_for_dtl: item?.id
+          }
+        }" [columns]="inventoryColumns" [res]="{
+          process: inventoryProcess,
+          reName: { list: 'data', total: 'count' }
+        }">
+      <!-- 批号 -->
+      <ng-template st-row="batch" let-item>
+        <span>{{ item.vbatchcode }}</span>
+        <span *ngIf="item.back_flag" class="pl-xs red">[退货{{item.back_flag>0?item.back_flag:''}}]</span>
+        <span *ngIf="item.remain" class="pl-xs red">[尾数]</span>
+        <span *ngIf="item.piecemeal"
+          class="pl-xs red">[零货{{item.piecemeal_quantity>0?item.piecemeal_quantity:''}}]</span>
+        <span *ngIf="item.unsaleable" class="pl-xs red">[滞销]</span>
+      </ng-template>
+      <ng-template st-row="dproducedate" let-item>
+        <span>{{ item.dproducedate.split(' ')[0] }}</span>
+      </ng-template>
+      <ng-template st-row="dvalidate" let-item>
+        <span>{{ item.dvalidate.split(' ')[0] }}</span>
+      </ng-template>
+      <!-- 订单占用 -->
+      <ng-template st-row="order_usage" let-item>
+        <span *ngIf="item.order_usage>=0; else elseBlock" class="blue point"
+          (click)="checkOrderUsage(item)">{{item.order_usage}}</span>
+        <ng-template #elseBlock>
+          <span>{{item.order_usage}}</span>
+        </ng-template>
+      </ng-template>
+    </st>
+
+    <!-- 批号列表 -->
+    <st *ngIf="item.isExpand && expandTabs === 'batchs'" class="ant-table-default"
+      [ngStyle]="{ display: expandTabs === 'batchs' ? 'block' : 'none' }" [data]="batchsUrl"
+      [bordered]="STConfig.bordered" [size]="STConfig.size" [rowClassName]="batchsRowClassName" [ps]="2000" [req]="{
+          params: {
+            with_trashed: (record?.flow_status === 1 || record?.flow_status === 10) && (record?.type === 2 || (record?.type === 4 && record?.need_to_ship === 0)) ? 1 : 0,
+            sale_request_dtl_id: item?.id
+          }
+        }" [columns]="batchsColumns" [res]="{
+          process: batchsProcess,
+          reName: { list: 'data', total: 'count' }
+        }">
+      <!-- 发货数量 -->
+      <ng-template st-row="quantity" let-item>
+        <span class="pr-sm">{{item.quantity}}</span>
+        <i *ngIf="item?._auth?.edit" (click)="editQuantity(item)" class="edit-icon" nz-icon nzType="edit"
+          nzTheme="outline"></i>
+      </ng-template>
+      <!-- 批号 -->
+      <ng-template st-row="batch" let-item>
+        <span>{{ item.batch_no }}</span>
+        <span *ngIf="item.is_back" class="pl-xs red">[退货]</span>
+        <span *ngIf="item.is_remain" class="pl-xs red">[尾数]</span>
+        <span *ngIf="item.is_piecemeal" class="pl-xs red">[零货]</span>
+        <span *ngIf="item.is_unsalable" class="pl-xs red">[滞销]</span>
+      </ng-template>
+      <ng-template st-row="produced_at" let-item>
+        <span>{{(item.produced_at).split(' ')[0]}}</span>
+      </ng-template>
+      <ng-template st-row="validated_at" let-item>
+        <span>{{(item.validated_at).split(' ')[0]}}</span>
+      </ng-template>
+    </st>
+    <div style="text-align: center; margin: 10px 0;" class="point"
+      *ngIf="item.isExpand&&expandTabs === 'inventory'&&!item.isMore&&item.inventoryLength>5" (click)="bheckMroe(item)">
+      加载更多~</div>
+  </ng-template>
+
+  <!-- 单价 -->
+  <ng-template st-row="unit_price" let-item>
+    <fs-single-edit #single class="d-inline-block" [isEdit]="item?._auth?.edit"
+      (onchange)="editDtlChange({ unit_price: $event }, item, single)" type="number"
+      [value]="item.unit_price"></fs-single-edit>
+    <!-- 提示 -->
+    <span *ngIf="item.unit_price_message.length>0" class="pl-sm text-red" nz-icon nzType="exclamation-circle"
+      nzTheme="outline" nz-tooltip [nzTooltipTitle]="item.unit_price_message"></span>
+  </ng-template>
+
+  <!-- 折后价 -->
+  <ng-template st-row="discount_price" let-item>
+    <fs-single-edit #single class="d-inline-block" [isEdit]="false"
+      (onchange)="editDtlChange({ discount_price: $event }, item, single)" type="number"
+      [value]="item.discount_price"></fs-single-edit>
+    <!-- 提示 -->
+    <span *ngIf="item?.discount_price_message.length>0" class="pl-sm text-red" nz-icon nzType="exclamation-circle"
+      nzTheme="outline" nz-tooltip [nzTooltipTitle]="item.discount_price_message"></span>
+  </ng-template>
+
+  <!-- JS 价 -->
+  <ng-template st-row="deal_price" let-item>
+    {{item.deal_price}}
+    <!-- 提示 -->
+    <span *ngIf="item.deal_price_message.length>0" class="pl-sm text-red" nz-icon nzType="exclamation-circle"
+      nzTheme="outline" nz-tooltip [nzTooltipTitle]="item.deal_price_message"></span>
+    <!-- 提示 -->
+    <span *ngIf="item?.price?.central_approval_opinion" class="pl-sm text-red" nz-icon nzType="message"
+      nzTheme="outline" nz-tooltip [nzTooltipTitle]="item.price?.central_approval_opinion"></span>
+  </ng-template>
+
+  <!-- 数量 -->
+  <ng-template st-row="quantity" let-item>
+    <fs-single-edit #single class="d-inline-block" [isEdit]="item._auth.can_edit_number"
+      (onchange)="editDtlChange({ quantity: $event }, item, single,'quantity')" type="number"
+      [value]="item.quantity"></fs-single-edit>
+    <span *ngIf="item.amount_tip!=''" class="pl-sm text-red" nz-icon nzType="exclamation-circle" nzTheme="outline"
+      nz-tooltip [nzTooltipTitle]="item.amount_tip"></span>
+  </ng-template>
+
+  <!-- 折扣 -->
+  <ng-template st-row="new_discount" let-item>
+    <fs-single-edit #single [style.color]="setColor(item)" class="d-inline-block" [isEdit]="item?._auth?.edit_discount"
+      (onchange)="editDtlChange({ new_discount: $event }, item, single)" type="number"
+      [value]="item.new_discount"></fs-single-edit>
+    <!-- 提示 -->
+    <span *ngIf="retAbsVal(item.new_discount) > (retAbsVal(item.total) * 0.5)" class="pl-sm text-red" nz-icon
+      nzType="exclamation-circle" nzTheme="outline" nz-tooltip nzTooltipTitle="折扣超过了总价的50%"></span>
+  </ng-template>
+
+  <!-- 建议批号 -->
+  <ng-template st-row="batch_suggests" let-item>
+    <button acl [acl-ability]="'sale-request.batch-suggest.calculate'" *ngIf="item._auth.edit" nz-button
+      nzType="primary" nzSize="small" (click)="updateBatchuggests(item?.id)"> <i nz-icon nzType="sync"></i></button>
+    <div style="display: flex;align-items: center;justify-content: space-between;" nz-tooltip
+      [nzTitle]="batchSuggestsTitle">
+      <div>
+        <div *ngFor="let batch of item.batch_suggests">
+          {{batch.batch_no}}
+          : {{batch.quantity}}
+        </div>
+      </div>
+    </div>
+    <!-- 信息提示 -->
+    <ng-template #batchSuggestsTitle>
+      <div *ngFor="let item of item?.batch_suggests; let i = index">
+        <div>{{item.reason}}</div>
+      </div>
+    </ng-template>
+  </ng-template>
+
+  <!-- 业绩单价 -->
+  <ng-template st-row="performance_price" let-item>
+    <fs-single-edit #single class="d-inline-block" [isEdit]="item._auth.can_edit_performance_price"
+      (onchange)="editDtlChange({ performance_price: $event }, item, single)" type="number"
+      [value]="item.performance_price"></fs-single-edit>
+  </ng-template>
+
+  <!-- 批号 -->
+  <ng-template st-row="batches" let-item>
+    <div style="display: flex;align-items: center;justify-content: space-between;">
+      <i *ngIf="inventoryMsgList.length>0" class="red mr-sm" nz-tooltip [nzTitle]="deptTemplate" nz-icon
+        nzType="exclamation-circle" theme="outline"></i>
+      <ng-template #deptTemplate>
+        <ul class="user-toopltip">
+          <li *ngFor="let item of inventoryMsgList">{{item}}</li>
+        </ul>
+      </ng-template>
+      <div [class]="item.batches_message?'red':''" nz-tooltip [nzTitle]="batchMessage">
+        <div *ngFor="let batch of item.batches">
+          {{batch.batch_no}}
+          <span *ngIf="batch.is_back" class="pl-xs red">[退货]</span>
+          <span *ngIf="batch.is_remain" class="pl-xs red">[尾数]</span>
+          <span *ngIf="batch.is_piecemeal" class="pl-xs red">[零货]</span>
+          <span *ngIf="batch.is_unsalable" class="pl-xs red">[滞销]</span>
+          : {{batch.quantity}}
+        </div>
+      </div>
+      <!-- 信息提示 -->
+      <ng-template *ngIf="item.batches_message" #batchMessage>
+        <div>{{item.batches_message}}</div>
+      </ng-template>
+    </div>
+  </ng-template>
+
+  <!--  批号小号 -->
+  <ng-template st-row="package" let-item>
+    <fs-single-edit #single [editAcl]="'salereqdtl.edit_package'" (onchange)="editDtlPackage($event, item, single)"
+      mode="textarea" type="string" [value]="item.package"></fs-single-edit>
+  </ng-template>
+  <!-- 发货监管码 -->
+  <ng-template st-row="drug_code_list" let-item>
+    <span class="mr-sm" *ngIf="item?.drug_code_list_count>0">{{item?.drug_code_list[0]?.drug_code}}</span>
+    <span *ngIf="item?.drug_code_list_count>1" class="blue point mr-sm"
+      (click)="checkCodeMore(item)">更多({{item?.drug_code_list_count}})</span>
+    <i (click)="importCode(item)" *ngIf="item._auth.can_import_drug_code" class="point" nz-icon nzType="edit"
+      nzTheme="outline"></i>
+  </ng-template>
+  <!-- 保证金 -->
+  <ng-template st-row="use_bond" let-item>
+    <nz-tag nzColor="blue" class="d-inline-block" *ngIf="item?.tg_bond?.type_name">{{ item?.tg_bond?.type_name
+      }}</nz-tag>
+    <fs-single-edit class="d-inline-block" #single [isEdit]="item?._auth?.bind"
+      (onchange)="bindBondChange({ use_bond: $event }, item, single)" type="number"
+      [value]="item.use_bond"></fs-single-edit>
+  </ng-template>
+
+  <!-- 备案信息 -->
+  <!-- <ng-template st-row="salerecord" let-item>
+    <a *ngIf="item?.sale_record_dtl"
+      [routerLink]="['/marketing/salerecord', item?.sale_record_dtl?.sale_record_id]">#{{item?.sale_record_dtl?.sale_record_id}}</a>/
+    <span>{{item?.sale_record_dtl?.id}}</span>
+  </ng-template> -->
+
+  <!-- 任务表信息 -->
+  <ng-template st-row="task" let-item>
+    <span>{{item?.task_goods?.id}}</span>/
+    <a *ngIf="item?.task_goods"
+      [routerLink]="['/settlement-jc/client-task', item?.task_goods?.task_id]">#{{item?.task_goods?.task_id}}</a>
+  </ng-template>
+
+  <!-- 协议信息 -->
+  <ng-template st-row="saleagreement" let-item>
+    <div *ngIf="item?.agreement_dtl">
+      <nz-tag nzColor="#2db7f5">正</nz-tag>
+      <a *ngIf="item?.agreement_dtl"
+        [routerLink]="['/marketing/saleagreement', item?.agreement_dtl?.agreement_id]">#{{item?.agreement_dtl?.agreement_id}}</a>/
+      <span class="mr-sm">{{item?.agreement_dtl?.id}}</span>
+    </div>
+    <div *ngIf="!item?.agreement_dtl&&item?.loan_agreement">
+      <nz-tag nzColor="#f50">借</nz-tag>
+      <a [routerLink]="['/marketing/borrowing-agreement']"
+        [queryParams]="{id: item?.loan_agreement?.id}">#{{item?.loan_agreement?.id}}</a>
+      <span *ngIf="item?.loan_agreement?.repect_nums"
+        [class]="item?.loan_agreement?.repect_nums>2 ? 'red' : ''">({{item?.loan_agreement?.repect_nums}})</span>
+    </div>
+  </ng-template>
+</st>

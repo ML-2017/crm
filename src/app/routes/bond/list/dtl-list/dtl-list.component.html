@@ -1,0 +1,104 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!is_verify">[主表#{{record?.id}}] 明细</span>
+    <span *ngIf="is_verify">保证金审核列表</span>
+  </div>
+</div>
+<nz-card [nzBordered]="isCardBordered" [nzBodyStyle]="{padding: 0}">
+  <div class="fun-group">
+    <fs-input-search [isAdvancedSearch]="!is_verify" (advanced)="advancedSearch(searchSchema, 'apply_search')"
+      class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+      [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+    <button *ngIf="!is_verify" acl [acl-ability]="'bond.dtl.recharge'" nz-button class="ml-sm" nzType="primary"
+      (click)="add()">充值</button>
+    <fs-async-export acl [acl-ability]="'bond.dtl.export'" #asyncExport [url]="exportUrl"
+      [params]="exportParams"></fs-async-export>
+    <button *ngIf="is_verify" nz-button class="ml-sm" nzType="primary"
+      [disabled]="!selectedRows.length || _bondService?.http?.loading" (click)="verify(1)">审核</button>
+    <button *ngIf="is_verify" nz-button class="ml-sm" nzType="danger"
+      [disabled]="isIncludeNotHand || _bondService?.http?.loading" (click)="verify(0)">弃审</button>
+    <button nz-button class="ml-sm" nzType="default" [disabled]="isIncludeNotPrint" (click)="batchPrint()">
+      批量打印<span *ngIf="filterNotPrintData.length > 0">(包含不可打印项)</span>
+    </button>
+    <i class="pl-sm" *ngIf="filterNotPrintData.length > 0" nz-icon nzType="question-circle" nzTheme="outline" nz-tooltip
+      nzTooltipTitle="不可打印项：{{filterNotPrintData.join(',')}}"></i>
+    <nz-popconfirm *ngIf="!is_verify" acl [acl-ability]="'bond.dtl.destroy'" [nzTitle]="'确定要批量删已选项？'"
+      (nzOnConfirm)="remove()">
+      <button [disabled]="!auth.delete || _bondService?.http?.loading" nz-button nzType="danger"
+        nz-popconfirm>删除</button>
+    </nz-popconfirm>
+    <span class="point">
+      已选择
+      <strong class="text-primary">{{selectedRows.length}}</strong>
+      项
+      <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+    </span>
+  </div>
+  <!--table-->
+  <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+    [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="true"
+    [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+    [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+    [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+    (error)="error($event)" (change)="checkboxChange($event)">
+    <ng-template st-row="dealTime" type="title" let-t>
+      <fs-date-filter [titleText]="t.title?.text" startKey="deal_time_from" endKey="deal_time_to"
+        (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+    </ng-template>
+    <!-- 部门表头 -->
+    <ng-template st-row="dept" type="title" let-t>
+      <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)"
+        (reset)="filterReset($event)"></fs-dept-filter>
+    </ng-template>
+    <!-- 部门 -->
+    <ng-template st-row="dept" let-item>
+      <span class="pr-xs gray-400">{{item.dept_id}}</span>
+      <span>{{item.dept_name}}</span>
+    </ng-template>
+    <!-- 业务员 -->
+    <ng-template st-row="operator" let-item>
+      <span class="pr-xs gray-400">{{item.operator_id}}</span>
+      <span>{{item.operator_name}}</span>
+    </ng-template>
+    <!-- 区域经理 -->
+    <ng-template st-row="manager" let-item>
+      <span class="pr-xs gray-400">{{item.manager_id}}</span>
+      <span>{{item.manager_name}}</span>
+    </ng-template>
+    <!-- 创建人 -->
+    <ng-template st-row="creator" let-item>
+      <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+    </ng-template>
+    <!-- 配送公司 -->
+    <ng-template st-row="company" let-item>
+      <span class="pr-xs gray-400">{{item.delivery_company_id}}</span>
+      <span>{{item.delivery_company_name}}</span>
+    </ng-template>
+    <!-- 到款编号 -->
+    <ng-template st-row="dk_code" let-item>
+      <fs-single-edit #single [isEdit]="item?._auth?.edit" (onchange)="editDtlChange({dk_code: $event}, item, single)"
+        type="string" [value]="item.dk_code"></fs-single-edit>
+    </ng-template>
+    <!-- 创建人 -->
+    <ng-template st-row="creator" let-item>
+      <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+    </ng-template>
+    <!-- 备注 -->
+    <ng-template st-row="memo" let-item>
+      <ellipsis *ngIf="item.memo" tooltip length="14">{{item.memo}}</ellipsis>
+    </ng-template>
+    <!-- 合计 -->
+    <ng-template #bodyTpl let-s>
+      <tr class="sum" *ngIf="!is_verify">
+        <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+          <span *ngIf="i==0">
+            合计
+          </span>
+          <span *ngIf="c.statistical">
+            {{s[c.key]?.text | formatCash}}
+          </span>
+        </td>
+      </tr>
+    </ng-template>
+  </st>
+</nz-card>

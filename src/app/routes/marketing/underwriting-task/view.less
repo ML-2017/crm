@@ -1,0 +1,41 @@
+@import url("../../../../styles/view.less");
+
+.basic-info {
+    .check-btn {
+        margin-top: 30px;
+        text-align: right;
+        border-top: solid 1px @gray-100;
+        padding-top: 15px;
+    }
+    ::ng-deep {
+        .check-signet {
+            position: absolute;
+            right: 15px;
+            bottom: 6px;
+        }
+    }
+}
+.basic-edit {
+    float: right;
+    padding: 0 10px;
+    cursor: pointer;
+    &:hover {
+        color: @blue;
+    }
+}
+.check-flow,
+.customer,
+.creator,
+.updater {
+    &:empty {
+        padding: 0;
+        display: none;
+        border-bottom: none;
+    }
+    padding: 15px 0;
+    border-bottom: solid 1px @gray-100;
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    } 
+}

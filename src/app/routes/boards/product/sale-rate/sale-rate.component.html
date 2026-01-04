@@ -1,0 +1,35 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <div class="m-flex-1 m-flex-column">
+    <div class="m-flex m-justify-content-between list-header">
+      <div class="m-flex-3">品规</div>
+      <div class="m-flex-2">销售数量</div>
+      <div class="m-flex-2">销售金额</div>
+      <div class="m-flex-2" style="text-align: right;">分数</div>
+    </div>
+    <div class="m-flex-1 list-box m-font-12">
+      <div id="scroll-box">
+        <div class="scroll-content" [ngClass]="{animate: animate}" [ngStyle]="{
+            transform: 'translateY(-' + scrollHeight + 'px)'
+          }" (mouseenter)="hoverHandle(true)" (mouseleave)="hoverHandle(false)">
+          <div class="m-flex m-justify-content-between li" *ngFor="let item of list; index as idx" [ngStyle]="{
+              height: lineHeight + 'px',
+              lineHeight: lineHeight + 'px'
+            }">
+            <div class="li-span m-flex-3 m-line-1" [title]="item.cinvstd">{{ item.cinvstd }}</div>
+            <div class="li-span m-flex-2 m-line-1" [title]="item.sale_quantity_new + item.cinvm_unit">
+              {{ item.sale_quantity_new }}{{ item.cinvm_unit }}
+            </div>
+            <div class="li-span m-flex-2 m-line-1" [title]="item.sale_money_new">
+              {{ item.sale_money_new }}元
+            </div>
+            <div class="li-span m-flex-2 m-line-1" style="text-align: right;"  [title]="item.year_target">
+              <span>{{ item.year_target }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="noMore && !list?.length" class="no-more m-flex-center">暂无数据</div>
+    </div>
+  </div>
+</div>

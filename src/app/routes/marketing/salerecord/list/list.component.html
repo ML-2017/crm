@@ -1,0 +1,121 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoTitle]="phConfig.autoTitle" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBodyStyle]="{padding: canXsjlAcl ? '10px' : '15px'}" [nzBordered]="isCardBordered">
+    <nz-tabset *ngIf="!canXsjlAcl" [(nzSelectedIndex)]="tabIndex" [nzTabBarStyle]="{'margin-bottom': '8px'}"
+      nzSize="small" (nzSelectedIndexChange)="tabSelectIndexChange($event)">
+      <nz-tab [nzTitle]="tab.name" *ngFor="let tab of tabs"></nz-tab>
+    </nz-tabset>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'salerecord_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'salerecord.create'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <span class="ml-sm" nz-popconfirm nzTitle="确认合并选中项吗?" (nzOnConfirm)="merge()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="default">合并</button>
+      </span>
+      <button acl [acl-ability]="'salerecord.payee.import'" class="ml-sm" (click)="importPayee()" nz-button
+        nzType="default">导入收款人</button>
+      <button acl [acl-ability]="'salerecordpayee.active'" class="ml-sm" nz-button nzType="danger"
+        (click)="disabledPayee()">禁用收款人</button>
+      <span acl [acl-ability]="'salerecord.destroy'" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger">删除</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 备案日期筛选 -->
+      <ng-template st-row="record_date" type="title" let-t>
+        <fs-date-filter [titleText]="t.title?.text" startKey="record_date_from" endKey="record_date_to"
+          (confirm)="filterConfirm($event)" (reset)="filterReset($event)"></fs-date-filter>
+      </ng-template>
+      <!-- 查看 -->
+      <ng-template st-row="id" let-item>
+        <a (click)="view(item)">{{item.id}}</a>
+        <span *ngIf="item.status == 0" class="red ml-xs">废</span>
+      </ng-template>
+      <!-- 审批状态 -->
+      <ng-template st-row="flow_status" let-item>
+        <div class="flow-status">
+          <a (click)="check(item)">
+            <span>{{item?._flow?.process_name ? item._flow?.process_name : item?._flow?.status_name}}</span>
+            <span class="pl-xs orange" *ngIf="item?._flow?.status == 1 && item?._flow?.checker_id">● 审</span>
+            <span class="pl-xs" *ngIf="item?._flow?.status == 2">● 完</span>
+          </a>
+        </div>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <ellipsis length="24" tooltip>{{item.memo}}</ellipsis>
+      </ng-template>
+      <!-- 推广人 -->
+      <ng-template st-row="promoter" let-item>
+        <span class="pr-xs gray-400">{{item?.promoter?.id}}</span>
+        <span>{{item?.promoter?.name}}</span>
+        <!-- <span *ngIf="item?.repeat_info?.have_repeat_name == 1" class="pl-xs font-12 orange">名重</span>
+        <span *ngIf="item?.repeat_info?.have_repeat_mobile == 1" class="pl-xs font-12 orange">号重</span>
+        <span *ngIf="item?.promoter?.have_change_mobile == 1" class="pl-xs font-12 orange">变更</span> -->
+      </ng-template>
+      <!-- 业务员(客户) -->
+      <ng-template st-row="customer" let-item>
+        <span class="pr-xs gray-400">{{item?.customer_id}}</span>
+        <span>{{item?.customer_name}}</span>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 更新人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+      <!-- 版本 -->
+      <ng-template st-row="version" let-item>
+        <span class="green mr-xs">v{{item.version}}</span>
+        <a (click)="view({id: item.source})" class="blue" *ngIf="item.source">>{{item.source}}</a>
+      </ng-template>
+      <ng-template st-row="dept" let-item>
+        <div class="tooltip-wrap">
+          {{item?.dept?.name}}
+          <i nz-tooltip [nzTitle]="deptTemplate" nz-icon nzType="question-circle" theme="outline"></i>
+          <ng-template #deptTemplate>
+            <ul class="user-toopltip">
+              <li>
+                <span>ID：</span>
+                <span>{{item?.dept?.id}}</span>
+              </li>
+              <li>
+                <span>部门名称：</span>
+                <span>{{item?.dept?.name}}</span>
+              </li>
+              <li>
+                <span>所属上级部门：</span>
+                <span>{{item?.dept?.parent_name}}</span>
+              </li>
+            </ul>
+          </ng-template>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

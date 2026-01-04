@@ -1,0 +1,60 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">查看票折明细 #{{ record.id }}</div>
+</div>
+<div class="fun-group">
+  <button acl [acl-ability]="'ticket_discount.dtl.create'" nz-button class="ml-sm" nzType="primary"
+    (click)="add()">新增</button>
+  <nz-popconfirm acl [acl-ability]="'ticket_discount.dtl.destroy'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="remove()">
+    <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>删除</button>
+  </nz-popconfirm>
+  <button nz-button nzType="default" class="ml-sm" (click)="st.reload()">
+    <i nz-icon nzType="reload" nzTheme="outline"></i>
+  </button>
+  <span class="point">
+    已选择
+    <strong class="text-primary">{{selectedRows.length}}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 单号 -->
+  <ng-template st-row="data_id" let-item>
+    <span *ngIf="item?.type == 1">{{item?.data_id}}</span>
+    <a *ngIf="item?.type != 1" (click)="orderNumView(item)">{{item?.data_id}}</a>
+  </ng-template>
+  <!-- 金额 -->
+  <ng-template st-row="amount" let-item>
+    <span *ngIf="item?.pay == 0" class="blue pr-xs">收入</span>
+    <span *ngIf="item?.pay == 1" class="red pr-xs">支出</span>
+    <span>{{item?.amount}}</span>
+  </ng-template>
+  <!-- 备注 -->
+  <ng-template st-row="memo" let-item>
+    <ellipsis *ngIf="item.memo" tooltip length="14">{{item.memo}}</ellipsis>
+  </ng-template>
+  <!-- 合计 -->
+  <ng-template #bodyTpl let-s>
+    <tr class="sum">
+      <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+        <span *ngIf="i==0">
+          合计
+        </span>
+        <span *ngIf="c.statistical">
+          {{s[c.key]?.text | formatCash}}
+        </span>
+        <span *ngIf="c?.statistical_amount">
+          {{st?._oldData?.total_amount | formatCash}}
+        </span>
+      </td>
+    </tr>
+  </ng-template>
+</st>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

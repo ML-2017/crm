@@ -1,0 +1,49 @@
+<div class="m-relative m-full m-flex-column page-box">
+  <nz-spin class="m-loading" [nzSpinning]="loading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>事业部指标完成情况</span>
+  </div>
+  <!-- 图表 -->
+  <div class="top-data">
+    <div class="amount">
+      <div class="left-rotate" #amountChart>
+      </div>
+      <div class="right-data">
+        <div>{{salesMoney.actualTotal}}</div>
+        <div>{{salesMoney.targetTotal}}</div>
+      </div>
+    </div>
+    <div class="point">
+      <div class="left-rotate" #pointChart>
+      </div>
+      <div class="right-data">
+        <div>{{point.actualTotal}}</div>
+        <div>{{point.targetTotal}}</div>
+      </div>
+    </div>
+  </div>
+  <!-- 部门列表 -->
+  <div class="dept-list" #deptList>
+    <div class="item" *ngFor="let item of deptData; let i = index">
+      <div [ngClass]="item.no == 1 ? 'icon active' : 'icon'">{{item.no}}</div>
+      <div class="name">{{item.name}}</div>
+      <div class="percent">
+        <div class="amount">
+          <div class="bar">
+            <div class="inner-bar" [ngStyle]="{width: item.amount.percent + '%'}"></div>
+            <span class="percent-text">{{item.amount.percent}}%</span>
+          </div>
+          <span class="value">{{item.amount.value}}</span>
+        </div>
+        <div class="point">
+          <div class="bar">
+            <div class="inner-bar" [ngStyle]="{width: item.point.percent + '%'}"></div>
+            <span class="percent-text">{{item.point.percent}}%</span>
+          </div>
+          <span class="value">{{item.point.value}}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

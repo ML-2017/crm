@@ -1,0 +1,28 @@
+@import url('../../../../../styles/theme.less');
+
+.service-msg {
+    background: @white;
+    margin: 0 -20px;
+    padding: 15px;
+    min-height: 90vh;
+    *{
+        color: @content-text-color;
+    }
+
+    ::ng-deep {
+        .sv__item:nth-child(2n) {
+            align-items: center;
+            background: @gray-100;
+        }
+        .sv {
+            &__label,
+            &__detail {
+                padding-bottom: 0;
+                line-height: 36px;
+            }
+            &__label {
+                font-weight: bold;
+            }
+        }  
+    }
+}

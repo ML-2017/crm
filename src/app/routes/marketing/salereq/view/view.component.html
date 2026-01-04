@@ -1,0 +1,369 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 销售申请 #{{ record?.id }}
+    <span class="type-tag" [ngSwitch]="i?.type">
+      <!-- 退货单 -->
+      <i class="back" *ngSwitchCase="2">{{i?.need_to_ship===0?'K':''}}退</i>
+      <!-- 应急补发 -->
+      <i class="repair" *ngSwitchCase="3">补</i>
+      <!-- 换货 -->
+      <i class="barter" *ngSwitchCase="4">{{i?.need_to_ship===0?'K':''}}换</i>
+    </span>
+    <!-- 窜货 -->
+    <span *ngIf="i?.fleeing_goods=='是'" class="type-tag ml-sm">
+      <i class="back">窜</i>
+    </span>
+  </div>
+</ng-template>
+<fs-view-container #view [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="!isEmpty(i)">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <fs-check-signet [status]="i?.check_result"></fs-check-signet>
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+            <a class="pl-xs" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+              [nzPopoverContent]="attachContent">
+              [<i nz-icon nzType="paper-clip" theme="outline"></i>附件]
+              <ng-template #attachTitle>附件{{ i?.attach_files.length }}个</ng-template>
+              <ng-template #attachContent>
+                <div class="attachment" *ngIf="i.attach_files">
+                  <span class="d-block" *ngFor="let item of i.attach_files; index as idx">
+                    <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                      [file-name]="item?.file_name">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                    <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(i.attach_files, idx, item)">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                  </span>
+                </div>
+              </ng-template>
+            </a>
+            <a class="pl-xs" nz-tooltip nzTitle="历史发货数据及货款情况" (click)="checkHxData()"><i nz-icon nzType="clock-circle"
+                nzTheme="outline"></i></a>
+            <!-- <span *ngIf="i._auth?.return" nz-tooltip nzTitle="ERP发货单退单" (click)="returnSaleRequest($event)"
+              class="basic-edit">
+              <i nz-icon nzIconfont="icon-tuidan"></i>
+            </span> -->
+            <span *ngIf="i?._auth?.sync_fhd" nz-tooltip nzTitle="同步发货单" (click)="syncFhd()" class="basic-edit">
+              <i nz-icon nzType="cloud-sync" nzTheme="outline"></i>
+            </span>
+            <span *ngIf="!i.print_flag && i._auth?.print" nz-tooltip nzTitle="打印" (click)="printer($event)"
+              class="basic-edit">
+              <i nz-icon nzType="printer" nzTheme="outline"></i>
+            </span>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+            <span *ngIf="i._auth?.upload_attach" nz-tooltip nzTitle="上传" (click)="basicUpload($event)"
+              class="basic-edit">
+              <i nz-icon nzType="upload" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 配送公司 -->
+            <ng-template sv-row="company" let-item>
+              <span class="pr-xs">{{ item?.company?.id }}</span>
+              <span>{{ item?.company?.name }}</span>
+              <span class="red">（{{item?.company?.invoice_type_name}}）</span>
+              <nz-tag [nzColor]="'green'" *ngIf="item?.company?.is_direct_connect; else elseBlock">已直连</nz-tag>
+              <ng-template #elseBlock>
+                <nz-tag>未直连</nz-tag>
+              </ng-template>
+            </ng-template>
+            <!-- 结算类 -->
+            <ng-template sv-row="is_jsl" let-item>
+              {{ item.is_jsl ? '是' : '否' }}
+            </ng-template>
+            <!-- 是否开票 -->
+            <ng-template sv-row="invoice_need" let-item>
+              {{ item.invoice_need == 1 ? '是' : '否' }}
+            </ng-template>
+
+            <!-- 拼单送货上门 -->
+            <ng-template sv-row="is_group_delivery" let-item>
+              {{ item.is_group_delivery == 1 ? '是' : '否' }}
+            </ng-template>
+
+            <!-- 资料随货 -->
+            <ng-template sv-row="invoice_follow" let-item>
+              {{ item.invoice_follow == 1 ? '是' : '否' }}
+            </ng-template>
+            <!-- 发票类型 -->
+            <ng-template sv-row="invoice_type_name" let-item>
+              {{item?.delivery_company_info?.invoice_type_name}}
+              <i nz-tooltip nzTooltipTitle="发票类型与NCC系统（普通发票）不一致"
+                *ngIf="item?.company?.invoice_type!=item?.delivery_company_info?.invoice_type" nz-icon class="red"
+                nzType="info-circle" nzTheme="outline"></i>
+            </ng-template>
+            <!-- 付款方式 -->
+            <ng-template sv-row="payment_type_name" let-item>
+              {{item.payment_type_name}}
+              <span *ngIf="quotaData?.cash_or_jz===2; else cashType">
+                <span *ngIf="item.is_jz=='是'&&item.back_flag!=1">
+                  <span *ngIf="quotaData?.is_enough===1; else insufficient" class="blue point"
+                    (click)="goToqQuota(quotaData?.quota_book_id)">
+                    <span class="red">({{quotaData?.amount?quotaData?.amount.toLocaleString():'0'}}</span>
+                    /{{quotaData?.total_amount?quotaData?.total_amount.toLocaleString():'0'}})
+                  </span>
+                  <span class="pl-xs gray-400">{{item.remark}}</span>
+                  <ng-template #insufficient>
+                    <!-- '资金管理' 字段为否并付款方式不为电汇|承兑，授信借支，不需要显示额度信息 -->
+                    <ng-container
+                      *ngIf="item.sys_company.need_fund_manage == 1 && item.payment_type != 1 && item.payment_type != 2">
+                      <span class="pl-xs point" (click)="goToqQuota(quotaData?.quota_book_id)"> <span
+                          class="red">({{quotaData?.amount?quotaData?.amount.toLocaleString():'0'}}</span>
+                        /{{quotaData?.total_amount?quotaData?.total_amount.toLocaleString():'0'}})
+                        <span class="insufficient red">不足</span></span>
+                      <span class="pl-xs gray-400">{{quotaData?.remark}}</span>
+                    </ng-container>
+                  </ng-template>
+                </span>
+              </span>
+              <ng-template #cashType>
+                <span *ngIf="item.sys_company.need_fund_manage == 1 || item.payment_type != 1 && item.payment_type != 2"
+                  [class]="quotaData?.able_balance>i.real_total?'':'red'">（{{quotaData?.able_balance}}）</span>
+              </ng-template>
+            </ng-template>
+
+            <!-- 备注 -->
+            <ng-template sv-row="memo" let-item>
+              <ellipsis lines="2" tooltip>{{ item.memo }}</ellipsis>
+            </ng-template>
+            <!-- 电商订单 -->
+            <ng-template sv-row="ysbangs" let-item>
+              <span class="blue" style="cursor: pointer;" (click)="checkOrder()"
+                *ngFor="let item of item.ysbangs">{{item.order_id}}
+              </span>
+            </ng-template>
+            <!-- 订单类型 -->
+            <ng-template sv-row="type" let-item>
+              {{item.type_name}}
+              <span *ngIf="item.type != 1">
+                <a [routerLink]="['/marketing/salereq', item?.origin_id]" *ngIf="item?.origin_id != 0">#{{
+                  item.origin_id }}</a>
+              </span>
+            </ng-template>
+            <!-- 是否需要发货 -->
+            <ng-template sv-row="need_to_ship" let-item>
+              {{item.need_to_ship === 1 ? '是' : '否'}}
+            </ng-template>
+            <!-- 是否K换 -->
+            <ng-template sv-row="need_to_exchange" let-item>
+              {{item.need_to_exchange === 1 ? '是' : '否'}}
+            </ng-template>
+            <!-- 默认物流 -->
+            <ng-template sv-row="default_logistics" let-item>
+              {{item.default_logistics === 1 ? '是' : '否'}}
+            </ng-template>
+            <!-- 借支单id -->
+            <ng-template sv-row="record_id" let-item>
+              <a *ngIf="item.record_id>0; else notJz" [routerLink]="['/obtain/jzdlb']"
+                [queryParams]="{id: item?.record_id}">{{item?.record_id}}</a>
+              <ng-template #notJz>
+                <span>/</span>
+              </ng-template>
+            </ng-template>
+            <!-- 客户 -->
+            <ng-template sv-row="customer" let-item>
+              <fs-customer-tooltip class="d-inline-block" [data]="item.customer"></fs-customer-tooltip>
+              <span class="p-xs">{{ item?.operator?.id }}</span>
+              <span>{{ item?.operator?.name }}</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="p-xs">{{ item?.dept_id }}</span>
+              <span>{{ item?.dept?.name }}</span>
+            </ng-template>
+            <!-- 物流单号PX -->
+            <ng-template sv-row="wld_code" let-item>
+              <button nz-button nzSize="small" nzType="default" *ngIf="item?.wld?.wld_code" nzPopoverPlacement="left"
+                nz-popover [nz-popover]="logistics">
+                <span>{{item?.wld?.wld_code}}</span>
+                <ng-template #logistics>
+                  <div style="width:200px;height:600px;overflow-y: auto;">
+                    <nz-steps class="red" [nzCurrent]="0" nzProgressDot nzDirection="vertical" nzSize="small"
+                      *ngIf="item?.wld?.wld_code">
+                      <nz-step *ngFor="let lg of item.wld?.wld_track" [nzTitle]="lg.track_info"
+                        [nzDescription]="lg.track_time"></nz-step>
+                    </nz-steps>
+                  </div>
+                </ng-template>
+              </button>
+              <!-- 按钮 -->
+              <button *ngIf="!item?.wld?.wld_code" class="" nz-tooltip nz-button nzSize="small" nzType="default">
+                暂无物流信息
+              </button>
+              <button nz-button nzType="primary" [nzLoading]="isLoadingWld" nzSize="small"
+                (click)="updateLogistics(item?.id)"> <i nz-icon nzType="sync"></i>更新</button>
+            </ng-template>
+
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!-- 总金额|总折扣|折扣后金额 -->
+      <div class="basic-info">
+        <sv-container [col]="6">
+          <fs-sv [columns]="basicOther" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--申请单明细-->
+      <div class="dtl">
+        <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction"
+          (nzSelectedIndexChange)="tabsChange($event)">
+          <nz-tab [nzTitle]="detailTabTitle">
+            <ng-template #detailTabTitle>
+              申请单明细({{ detailInstance?.instance?.st?._oldData?.count }})
+            </ng-template>
+            <ng-template #detailContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="invoiceTabTitle">
+            <ng-template #invoiceTabTitle>
+              发货单({{ invoiceInstance?.instance?.st?._oldData?.count }})
+            </ng-template>
+            <ng-template #invoiceContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="discountDtlTabTitle">
+            <ng-template #discountDtlTabTitle>
+              折扣明细({{ discountDtlInstance?.instance?.st?._oldData?.count }})
+            </ng-template>
+            <ng-template #discountDtlContainer></ng-template>
+          </nz-tab>
+          <nz-tab *ngIf="i.is_jz == '否' && i?.type != 2 && i.sys_company.need_fund_manage==1"
+            [nzTitle]="repaymentTabTitle">
+            <ng-template #repaymentTabTitle>
+              货款({{repaymentDtlInstance?.instance?.st?._oldData?.count}})
+            </ng-template>
+            <ng-template #repaymentDtlContainer></ng-template>
+          </nz-tab>
+        </nz-tabset>
+        <ng-template #extraAction>
+          <div class="btn-group">
+            <!-- <button *ngIf="currentTabIndex == 0&&detailInstance?.instance?.st?._oldData?.count>0" nz-button
+              nzSize="small" nzType="primary" nz-tooltip nzTitle="批号批量折叠/展开"
+              (click)="detailInstance?.instance?.fold()"><i nz-icon nzType="swap"></i></button> -->
+            <nz-popconfirm acl [acl-ability]="'sale-request.batch-suggest.apply'"
+              *ngIf=" currentTabIndex == 0&&i.sys_company.need_stock_manage==1" [nzTitle]="'确定要应用建议批号吗？'"
+              (nzOnConfirm)="detailInstance?.instance?.applyBatchSuggest()">
+              <button [disabled]="!detailInstance?.instance?.selectedRows.length" nzSize="small" nz-button
+                nzType="default" nz-popconfirm>应用建议批号</button>
+            </nz-popconfirm>
+            <button *ngIf="currentTabIndex == 0" nzSize="small" nz-button nzType="default"
+              (click)="printerContract($event)">
+              打印购销合同
+            </button>
+            <!-- <nz-popconfirm *ngIf="i?._auth?.can_sale_record && currentTabIndex == 0" [nzTitle]="'确定要批量关联备案吗？'"
+              (nzOnConfirm)="detailInstance?.instance?.bindSalerecord()">
+              <button [disabled]="!detailInstance?.instance?.selectedRows.length" nzSize="small" nz-button
+                nzType="default" nz-popconfirm>关联备案</button>
+            </nz-popconfirm> -->
+            <nz-popconfirm *ngIf="i?._auth?.can_agreement && currentTabIndex == 0" [nzTitle]="'确定要批量关联协议吗？'"
+              (nzOnConfirm)="detailInstance?.instance?.bindSaleagreement()">
+              <button [disabled]="!detailInstance?.instance?.selectedRows.length" nzSize="small" nz-button
+                nzType="default" nz-popconfirm>关联协议</button>
+            </nz-popconfirm>
+            <button *ngIf="i?._auth?.dtl_add && currentTabIndex == 0" (click)="detailInstance?.instance?.add()"
+              nzSize="small" nz-button nzType="default">
+              新增细单
+            </button>
+            <button *ngIf="i?._auth?.dtl_add && currentTabIndex == 0" (click)="detailInstance?.instance?.batchAdd()"
+              nzSize="small" nz-button nzType="default">
+              批量新增细单
+            </button>
+            <button acl [acl-ability]="'sale.bind.bond'" *ngIf="i?._auth?.edit_bind && currentTabIndex == 0"
+              (click)="detailInstance?.instance?.bindBond()" nzSize="small" nz-button nzType="default">
+              关联保证金
+            </button>
+            <nz-popconfirm *ngIf="currentTabIndex == 0" [nzTitle]="'确定要批量删已选项？'"
+              (nzOnConfirm)="detailInstance?.instance?.remove()">
+              <button [disabled]="!detailInstance?.instance?.auth.delete" nzSize="small" nz-button nzType="danger"
+                nz-popconfirm>
+                删除
+              </button>
+            </nz-popconfirm>
+            <button *ngIf="currentTabIndex == 2" [disabled]="!i?._auth?.edit"
+              (click)="discountDtlInstance?.instance?.add()" nzSize="small" nz-button nzType="default">
+              关联折扣
+            </button>
+            <button *ngIf="currentTabIndex == 2" nzSize="small" acl [acl-ability]="'ticket_discount.report'" nz-button
+              down-file class="ml-sm" nzType="default" [http-data]="discountDtlInstance?.instance?.listQueryParams"
+              file-name="销售申请(折扣明细)" [http-url]="discountDtlInstance?.instance?.exportUrl">
+              明细导出
+            </button>
+            <span *ngIf="currentTabIndex == 2" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?"
+              (nzOnConfirm)="discountDtlInstance?.instance?.remove()">
+              <button nz-button nzType="danger" nzSize="small"
+                [disabled]="!discountDtlInstance?.instance?.auth?.delete">
+                删除
+              </button>
+            </span>
+            <button acl [acl-ability]="'flow_record.fhds.generate'" *ngIf="currentTabIndex == 1&&i?._auth?.make_fhd"
+              (click)="invoiceInstance?.instance?.add()" nzSize="small" nz-button nzType="default">
+              生成发货单
+            </button>
+            <span *ngIf="currentTabIndex == 1" acl [acl-ability]="'fhd.delete'" class="ml-sm" nz-popconfirm
+              nzTitle="确认删除选中项吗?" (nzOnConfirm)="invoiceInstance?.instance?.remove()">
+              <button [disabled]="!invoiceInstance?.instance?.auth?.delete" nz-button nzType="danger" nzSize="small">
+                删除
+              </button>
+            </span>
+            <button *ngIf="currentTabIndex == 3" [disabled]="!i?._auth?.edit"
+              (click)="repaymentDtlInstance?.instance?.add(i)" nzSize="small" nz-button nzType="default">
+              关联货款
+            </button>
+            <nz-popconfirm *ngIf="currentTabIndex == 3" [nzTitle]="'确定要批量删已选项？'"
+              (nzOnConfirm)="repaymentDtlInstance?.instance?.remove()">
+              <button [disabled]="!repaymentDtlInstance?.instance?.auth?.delete" nzSize="small" nz-button
+                nzType="danger" nz-popconfirm>
+                删除
+              </button>
+            </nz-popconfirm>
+          </div>
+        </ng-template>
+      </div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="
+            i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id
+          ">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i>
+          已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

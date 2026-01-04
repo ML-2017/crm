@@ -1,0 +1,76 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'sale_record_detail_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export acl [acl-ability]="'report.sale_record.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <nz-tag [nzColor]="item?.is_specific_delivery_company == '指定' ? 'green' : ''">
+          {{item.is_specific_delivery_company}}
+        </nz-tag>
+        <span>{{item.delivery_company_name}}</span>
+      </ng-template>
+      <!-- 收款人 -->
+      <ng-template st-row="payees" let-item>
+        <div class="payees-wrap">
+          <table style="line-height: 22px;" border="1">
+            <thead>
+              <tr>
+                <th>收款人名</th>
+                <th>身份证号</th>
+                <th>是否公司</th>
+                <th>类型</th>
+                <th>开户所在地</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let item of item.payees">
+                <td>{{item?.name}}</td>
+                <td>{{item?.id_card_no}}</td>
+                <td>{{item?.is_company ? '是' : '否'}}</td>
+                <td>{{item?.type_name}}</td>
+                <td>
+                  {{item?.province_name}}
+                  <span *ngIf="item?.city_name">/</span>
+                  {{item?.city_name}}
+                  <span *ngIf="item?.district_name">/</span>
+                  {{item?.district_name}}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-template>
+      <!-- 是否指定终端 -->
+      <!-- <ng-template st-row="isTerminals" let-item>
+        <span class="p-xs" *ngFor="let item of item.terminals">{{item.terminal_type_name}}</span>
+      </ng-template> -->
+      <!-- 终端 -->
+      <ng-template st-row="terminals" let-item>
+        <div class="d-inline-block terminals-wrap">
+          <div class="p-xs" *ngFor="let item of item.terminals">{{item.terminal_name}}</div>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

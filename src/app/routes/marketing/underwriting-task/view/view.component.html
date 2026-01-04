@@ -1,0 +1,75 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 包销任务单 #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="i" [isExpandRightCol]="false">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+            <span nz-tooltip *ngIf="i._auth?.edit" nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- status_name -->
+            <ng-template sv-row="status_name" let-item>
+              <span [class]="item?.status==1?'green':item?.status==2?'black':'red'">{{item.status_name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!--任务单明细-->
+      <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [nzTabBarExtraContent]="extraAction">
+        <nz-tab nzTitle="任务单明细">
+          <st #st [data]="taskDtl" [columns]="taskDtlColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+            [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+            [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult"
+            [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+            [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+            [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            <!-- customer -->
+            <ng-template st-row="customer" let-item>
+              <span class="gray-400 mr-sm">{{item?.customer_id}}</span>
+              <span>{{item?.customer?.name}}</span>
+            </ng-template>
+            <!-- delivery_company -->
+            <ng-template st-row="delivery_company" let-item>
+              <span class="gray-400 mr-sm">{{item?.delivery_company_id}}</span>
+              <span>{{item?.delivery_company?.name}}</span>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template st-row="dept" let-item>
+              <span class="gray-400 mr-sm">{{item?.dept_id}}</span>
+              <span>{{item?.dept?.name}}</span>
+            </ng-template>
+            <!-- user -->
+            <ng-template st-row="user" let-item>
+              <span class="gray-400 mr-sm">{{item?.user_id}}</span>
+              <span>{{item?.user?.name}}</span>
+            </ng-template>
+          </st>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraAction>
+        <div class="btn-group">
+          <button acl [acl-ability]="'stock-allocation.dtl.add'" nz-button class="ml-sm" nzSize="small" nzType="primary"
+            (click)="taskDtlAdd()">
+            新增细单
+          </button>
+          <nz-popconfirm acl [acl-ability]="'stock-allocation.dtl.delete'" [nzTitle]="'确定要批量删已选项？'"
+            (nzOnConfirm)="removeDtl()">
+            <button nzSize="small" nz-button nzType="danger" nz-popconfirm>删除</button>
+          </nz-popconfirm>
+        </div>
+      </ng-template>
+    </fs-left-layout>
+    <fs-right-layout>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

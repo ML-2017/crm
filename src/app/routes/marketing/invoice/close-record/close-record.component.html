@@ -1,0 +1,42 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">关闭记录查看({{ record.id }})</div>
+</div>
+<!-- 主体 -->
+<div class="fun-group">
+  <span class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+    <button nzSize="default" [disabled]="!auth.delete" nz-button nzType="danger">删除</button>
+  </span>
+  <span class="point">
+    已选择
+    <strong class="text-primary">{{selectedRows.length}}</strong>
+    项
+    <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+  </span>
+</div>
+
+<st #st
+  size="small" 
+  [data]="url" 
+  [columns]="columns"
+  [bordered]="true" 
+  [scroll]="{}" 
+  [res]="STConfig.res" 
+  [req]="STConfig.req" 
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [page]="STConfig.page" 
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [footer]="STConfig.footer"
+  [widthMode]="STConfig.widthMode"
+  (error)="error($event)" 
+  (change)="checkboxChange($event)"></st>
+<!-- 脚 -->
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+</div>

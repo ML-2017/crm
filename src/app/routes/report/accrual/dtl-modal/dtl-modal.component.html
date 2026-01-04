@@ -1,0 +1,180 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span style="margin-right:20px">{{ title }}</span>
+    <!-- <span *ngIf="title == '未结算金额'">合计：{{ record.unsettled }}</span>
+    <span *ngIf="title == '入职应发工资'">合计：{{ record.salary }}</span>
+    <span *ngIf="title == '需计提的全部推广费'"
+      >合计：{{ record.promotion }}</span
+    >
+    <span *ngIf="title == '已审核但未付款金额'"
+      >合计：{{ record.audited_unpaid }}</span
+    > -->
+  </div>
+</div>
+<nz-tabset
+  [nzAnimated]="false"
+  [(nzSelectedIndex)]="tabsIndex"
+  [nzTabBarGutter]="6"
+>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.unsettled_fhd_file ||
+      tabNavsData?.unsettled_fhd_file === null
+    "
+    nzTitle="发货单回款结算表({{record.unsettled_fhd}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.unsettled_fhd_file }"
+      [id]="record.id"
+      navTab="unsettled-fhd"
+      [exportUrl]="'/attach/download/' + tabNavsData.unsettled_fhd_file"
+      title="发货单回款结算表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.unsettled_settle_file ||
+      tabNavsData?.unsettled_settle_file === null
+    "
+    nzTitle="JS明细表({{record.unsettled_settle}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.unsettled_settle_file }"
+      [id]="record.id"
+      navTab="unsettled-settle"
+      [exportUrl]="'/attach/download/' + tabNavsData.unsettled_settle_file"
+      title="JS明细表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.unsettled_remain_file ||
+      tabNavsData?.unsettled_remain_file === null
+    "
+    nzTitle="剩余尾款({{record.unsettled_remain}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.unsettled_remain_file }"
+      [id]="record.id"
+      navTab="unsettled-remain"
+      [exportUrl]="'/attach/download/' + tabNavsData.unsettled_remain_file"
+      title="剩余尾款表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.unsettled_ticket_file ||
+      tabNavsData?.unsettled_ticket_file === null
+    "
+    nzTitle="票折金额({{record.unsettled_ticket}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.unsettled_ticket_file }"
+      [id]="record.id"
+      navTab="unsettled-ticket"
+      [exportUrl]="'/attach/download/' + tabNavsData.unsettled_ticket_file"
+      title="票折金额表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.salary_payment_file ||
+      tabNavsData?.salary_payment_file === null
+    "
+    nzTitle="付款明细({{record.salary_payment}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.salary_payment_file }"
+      [id]="record.id"
+      navTab="salary-ticket"
+      [exportUrl]="'/attach/download/' + tabNavsData.salary_payment_file"
+      title="付款明细表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.salary_settlement_file ||
+      tabNavsData?.salary_settlement_file === null
+    "
+    nzTitle="JS结算表({{record.salary_settlement}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.salary_settlement_file }"
+      [id]="record.id"
+      navTab="salary-settlement"
+      [exportUrl]="'/attach/download/' + tabNavsData.salary_settlement_file"
+      title="JS结算表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.promotion_fhd_file ||
+      tabNavsData?.promotion_fhd_file === null
+    "
+    nzTitle="发货单({{record.promotion_fhd}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.promotion_fhd_file }"
+      [id]="record.id"
+      navTab="promotion-fhd"
+      [exportUrl]="'/attach/download/' + tabNavsData.promotion_fhd_file"
+      title="发货单表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.audited_unpaid_payment_file ||
+      tabNavsData?.audited_unpaid_payment_file === null
+    "
+    nzTitle="付款明细({{record.audited_unpaid_payment}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.audited_unpaid_payment_file }"
+      [id]="record.id"
+      navTab="audited-unpaid-payment"
+      [exportUrl]="
+        '/attach/download/' + tabNavsData.audited_unpaid_payment_file
+      "
+      title="付款明细表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="
+      tabNavsData?.audited_unpaid_merge_file ||
+      tabNavsData?.audited_unpaid_merge_file === null
+    "
+    nzTitle="付款汇总({{record.audited_unpaid_merge}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.audited_unpaid_merge_file }"
+      [id]="record.id"
+      navTab="audited-unpaid-merge"
+      [exportUrl]="'/attach/download/' + tabNavsData.audited_unpaid_merge_file"
+      title="付款汇总表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+  <nz-tab
+    *ngIf="tabNavsData?.audited_unpaid_settlement_file"
+    nzTitle="JS结算表({{record.audited_unpaid_settlement}})"
+  >
+    <app-report-accrual-dtl-table
+      [url]="excelUrl"
+      [params]="{ attach_id: tabNavsData.audited_unpaid_settlement_file }"
+      [id]="record.id"
+      navTab="audited-unpaid-settlement"
+      [exportUrl]="
+        '/attach/download/' + tabNavsData.audited_unpaid_settlement_file
+      "
+      title="JS结算表"
+    ></app-report-accrual-dtl-table>
+  </nz-tab>
+</nz-tabset>

@@ -1,0 +1,68 @@
+@import url('../../../../styles/theme.less');
+:host {
+    .telephone-list {
+        &.multi {
+            .item {
+                padding: 0 18px 0 0;
+            }
+        }
+        .item {
+            margin: 10px 0;
+            .item-inner {
+                display: flex;
+                align-items: center;
+                >* {
+                    &:nth-child(1) {
+                        width: 60px;
+                        text-align: center;
+                    }
+                }
+                >span {
+                    padding: 0 10px;
+                    line-height: 0;
+                }
+            }
+            input {
+                &::-webkit-outer-spin-button,
+                &::-webkit-inner-spin-button {
+                    appearance: none;
+                    -webkit-appearance: none;
+                }
+            }
+            .error {
+                color: @red;
+                padding-top: 4px;
+            }
+            
+            position: relative;
+            .remove {
+                cursor: pointer;
+                color: @red;
+                height: calc(100% - 2px);
+                position: absolute;
+                top: 9px;
+                right: 0;
+            }
+        }
+        // .mobile {}
+        // .tel {}
+        .create {
+            display: flex;
+            justify-content: space-between;
+            align-content: center;
+            margin-top: -2px;
+            >span {
+                font-size: (@font-size-base - 1);
+            }
+            >i {
+                cursor: pointer;
+                font-size: @font-size-md;
+                color: @blue;
+                transition: 0.2s;
+                &:hover {
+                    color: lighten(@blue, 6%);
+                }
+            }
+        }
+    }
+}

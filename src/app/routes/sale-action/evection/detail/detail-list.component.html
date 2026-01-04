@@ -1,0 +1,547 @@
+<!-- 客户拜访 -->
+<div class="visit">
+  <div class="head">
+    <div>客户拜访</div>
+    <div class="btn-group mb-sm">
+      <button class="mr-sm" nz-button nzType="primary" nzSize="small" (click)="importFile('customer')">导入</button>
+      <i class="mr-sm" nz-icon nzType="plus-square" nzTheme="outline" (click)="createCustomer()"></i>
+      <i nz-icon nzType="minus-square" nzTheme="outline" (click)="removeCustomer()"></i>
+    </div>
+  </div>
+  <nz-table [nzData]="customerList" [nzBordered]="true" nzSize="small" [nzScroll]="{x: 'max-content'}"
+    [nzShowPagination]="false" nzNoResult="暂无数据">
+    <thead>
+      <tr>
+        <th nzLeft="0px" nzShowCheckbox [(nzChecked)]="isCustomerAllChecked" [nzIndeterminate]="isCustomerIndeterminate"
+          (nzCheckedChange)="customerCheckAll($event)"></th>
+        <ng-container *ngFor="let col of customerColumns">
+          <th *ngIf="col.width" nz-resizable nzBounds="window" nzPreview [nzWidth]="col.width"
+            (nzResizeEnd)="onResizeCustomer($event, col.title)">
+            {{ col.title }}
+          </th>
+          <th *ngIf="!col.width">
+            {{ col.title }}
+          </th>
+        </ng-container>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of customerList; let i = index">
+        <td nzLeft="0px" nzShowCheckbox [nzDisabled]="data.visit_status==1"
+          [(nzChecked)]="customerCheckedId[data.delId]" (nzCheckedChange)="refreshStatus('customer')"></td>
+        <td *ngFor="let col of customerColumns">
+          <!-- 文本框 -->
+          <ng-container *ngIf="col.widget === 'input'">
+            <input [disabled]="data.is_cancel" nz-input placeholder="{{col.title}}" [(ngModel)]="data[col.index]" />
+          </ng-container>
+          <!-- 日期 -->
+          <ng-container *ngIf="col.widget === 'date'">
+            <nz-date-picker [nzDisabled]="data.is_cancel" [nzDisabledDate]="disabledVisitDate"
+              [ngStyle]="{width: '150px' }" [nzAllowClear]="false" nzFormat="yyyy-MM-dd HH:mm"
+              [nzShowTime]="{ nzFormat: 'HH:mm' }" nzPlaceHolder="{{col.title}}" [ngModel]="data[col.index]"
+              (ngModelChange)="dateChange($event, data, col.index, 'customer')"></nz-date-picker>
+          </ng-container>
+          <!-- 弹框 -->
+          <ng-container *ngIf="col.widget === 'select-modal'">
+            <div
+              *ngIf="(data.customer_type == 3 || data.customer_type == 4 || data.customer_type == 5); else elseBlock">
+              <input [disabled]="data.is_cancel" nz-input placeholder="{{col.title}}"
+                [(ngModel)]="data['customer_name']" />
+            </div>
+            <ng-template #elseBlock>
+              <fs-select-table [disabled]="data.is_cancel" [(ngModel)]="data[col.index]" [data]="data.customer"
+                [url]="data.customer_type == 1 ? '/sales_behavior/customer_visit/pc/customer?is_my=1' : '/sales_behavior/customer_visit/pc/contact'"
+                [tableColumn]="data.customer_type == 1 ? selectTableCustomerColumns : selectTableContactColumns"
+                [resProcess]="customerRes" (selectChange)="customerChange($event,i)"></fs-select-table>
+            </ng-template>
+          </ng-container>
+          <!-- 下拉框 -->
+          <ng-container *ngIf="col.widget === 'select'">
+            <nz-select [nzDisabled]="data.is_cancel" [ngStyle]="{width: col.width ? col.width : '100%'}"
+              [(ngModel)]="data[col.index]" nzAllowClear nzPlaceHolder="{{col.title}}">
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label"
+                *ngFor="let option of col.options"></nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 区域下拉框 -->
+          <ng-container *ngIf="col.widget === 'select_area'">
+            <nz-select *ngIf="col.index == 'departure_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.departureItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+            <nz-select *ngIf="col.index == 'destination_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.destinationItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 多行文本 -->
+          <ng-container *ngIf="col.widget === 'textarea'">
+            <textarea [disabled]="data.is_cancel" [ngStyle]="{width: col.width ? col.width : '100%'}" nzAutosize
+              placeholder="{{col.title}}" nz-input [(ngModel)]="data[col.index]"></textarea>
+          </ng-container>
+          <!-- 文本 -->
+          <ng-container *ngIf="!col.widget">
+            {{data[col.index]}}
+          </ng-container>
+          <!-- 操作 -->
+          <ng-container *ngIf="col.widget === 'operation'">
+            <button nz-button *ngIf="data.mainId && data.visit_status==0 && !data.is_cancel" nzType="primary"
+              nzShape="circle" nz-popconfirm nzPopconfirmTitle="确认复制此条客户拜访吗?"
+              (nzOnConfirm)="copyConfirm(data,'customer')" nzPopconfirmPlacement="top"><i nz-icon nzType="copy"
+                nzTheme="outline"></i></button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<!-- 医院拜访 -->
+<div class="visit">
+  <div class="head">
+    <div>医院拜访</div>
+    <div class="btn-group mb-sm">
+      <button class="mr-sm" nz-button nzType="primary" nzSize="small" (click)="importFile('hospital')">导入</button>
+      <i class="mr-sm" nz-icon nzType="plus-square" nzTheme="outline" (click)="createHospital()"></i>
+      <i nz-icon nzType="minus-square" nzTheme="outline" (click)="removeHospital()"></i>
+    </div>
+  </div>
+  <nz-table [nzData]="hospitalList" [nzBordered]="true" nzSize="small" [nzScroll]="{x: 'max-content'}"
+    [nzShowPagination]="false" nzNoResult="暂无数据">
+    <thead>
+      <tr>
+        <th nzLeft="0px" nzShowCheckbox [(nzChecked)]="isHospitalAllChecked" [nzIndeterminate]="isHospitalIndeterminate"
+          (nzCheckedChange)="hospitalCheckAll($event)"></th>
+        <ng-container *ngFor="let col of hospitalColumns">
+          <th *ngIf="col.width" nz-resizable nzBounds="window" nzPreview [nzWidth]="col.width"
+            (nzResizeEnd)="onResizeHospital($event, col.title)">
+            {{ col.title }}
+          </th>
+          <th *ngIf="!col.width">
+            {{ col.title }}
+          </th>
+        </ng-container>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of hospitalList; let i = index">
+        <td nzLeft="0px" nzShowCheckbox [nzDisabled]="data.visit_status==1"
+          [(nzChecked)]="hospitalCheckedId[data.delId]" (nzCheckedChange)="refreshStatus('hospital')"></td>
+        <td *ngFor="let col of hospitalColumns">
+          <!-- 文本框 -->
+          <ng-container *ngIf="col.widget === 'input'">
+            <input nz-input placeholder="{{col.title}}" [(ngModel)]="data[col.index]" />
+          </ng-container>
+          <!-- 日期 -->
+          <ng-container *ngIf="col.widget === 'date'">
+            <nz-date-picker nzShowTime [nzDisabledDate]="disabledVisitDate" nzFormat="yyyy-MM-dd HH:mm"
+              [nzShowTime]="{ nzFormat: 'HH:mm' }" [nzAllowClear]="false" nzPlaceHolder="{{col.title}}"
+              [ngModel]="data[col.index]"
+              (ngModelChange)="dateChange($event, data, col.index, 'hospital')"></nz-date-picker>
+          </ng-container>
+          <!-- 弹框 -->
+          <ng-container *ngIf="col.widget === 'select-modal'">
+            <fs-select-table *ngIf="col.index == 'hospital_id'" [(ngModel)]="data[col.index]" [data]="data.hospital"
+              url="/sales_behavior/hospital_visit/pc/get_hospital_list" [tableColumn]="selectTableHispitalColumns"
+              (selectChange)="hospitalChange($event,i)"></fs-select-table>
+            <fs-select-table #doctor *ngIf="col.index == 'doctors'" [disabled]="!data.hospital_id"
+              [(ngModel)]="data[col.index]" [data]="data.doctor"
+              url="/sales_behavior/hospital_visit/pc/get_hospital_doctor_list?hospital_id={{data.hospital_id}}"
+              [tableColumn]="selectTableDoctorColumns" [resProcess]="doctorRes"
+              (selectChange)="doctorsChange($event,i)"></fs-select-table>
+          </ng-container>
+          <!-- 下拉框 -->
+          <ng-container *ngIf="col.widget === 'select'">
+            <nz-select [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}">
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label"
+                *ngFor="let option of col.options"></nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 区域下拉框 -->
+          <ng-container *ngIf="col.widget === 'select_area'">
+            <nz-select *ngIf="col.index == 'departure_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.departureItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+            <nz-select *ngIf="col.index == 'destination_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.destinationItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 多行文本 -->
+          <ng-container *ngIf="col.widget === 'textarea'">
+            <textarea [ngStyle]="{width: col.width ? col.width : '100%'}" nzAutosize placeholder="{{col.title}}"
+              nz-input [(ngModel)]="data[col.index]"></textarea>
+          </ng-container>
+          <!-- 文本 -->
+          <ng-container *ngIf="!col.widget">
+            {{data[col.index]}}
+          </ng-container>
+          <!-- 操作 -->
+          <ng-container *ngIf="col.widget === 'operation'">
+            <button *ngIf="data.mainId && data.visit_status==0" nz-button nzType="primary" nzShape="circle"
+              nz-popconfirm nzPopconfirmTitle="确认复制此条医院拜访吗?" (nzOnConfirm)="copyConfirm(data,'hospital')"
+              nzPopconfirmPlacement="top"><i nz-icon nzType="copy" nzTheme="outline"></i></button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<!-- 商业拜访 -->
+<div class="visit">
+  <div class="head">
+    <div>商业拜访</div>
+    <div class="btn-group mb-sm">
+      <button class="mr-sm" nz-button nzType="primary" nzSize="small" (click)="importFile('business')">导入</button>
+      <i class="mr-sm" nz-icon nzType="plus-square" nzTheme="outline" (click)="createBusiness()"></i>
+      <i nz-icon nzType="minus-square" nzTheme="outline" (click)="removeBusiness()"></i>
+    </div>
+  </div>
+  <nz-table [nzData]="businessList" [nzBordered]="true" nzSize="small" [nzScroll]="{x: 'max-content'}"
+    [nzShowPagination]="false" nzNoResult="暂无数据">
+    <thead>
+      <tr>
+        <th nzLeft="0px" nzShowCheckbox [(nzChecked)]="isBusinessAllChecked" [nzIndeterminate]="isBusinessIndeterminate"
+          (nzCheckedChange)="businessCheckAll($event)"></th>
+        <ng-container *ngFor="let col of businessColumns">
+          <th *ngIf="col.width" nz-resizable nzBounds="window" nzPreview [nzWidth]="col.width"
+            (nzResizeEnd)="onResizeBusiness($event, col.title)">
+            {{ col.title }}
+          </th>
+          <th *ngIf="!col.width">
+            {{ col.title }}
+          </th>
+        </ng-container>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of businessList; let i = index">
+        <td nzLeft="0px" nzShowCheckbox [nzDisabled]="data.visit_status==1"
+          [(nzChecked)]="businessCheckedId[data.delId]" (nzCheckedChange)="refreshStatus('business')"></td>
+        <td *ngFor="let col of businessColumns">
+          <!-- 文本框 -->
+          <ng-container *ngIf="col.widget === 'input'">
+            <input nz-input placeholder="{{col.title}}" [(ngModel)]="data[col.index]" />
+          </ng-container>
+          <!-- 日期 -->
+          <ng-container *ngIf="col.widget === 'date'">
+            <nz-date-picker nzShowTime [nzDisabledDate]="disabledVisitDate" nzFormat="yyyy-MM-dd HH:mm"
+              [nzShowTime]="{ nzFormat: 'HH:mm' }" [nzAllowClear]="false" nzPlaceHolder="{{col.title}}"
+              [ngModel]="data[col.index]"
+              (ngModelChange)="dateChange($event, data, col.index, 'business')"></nz-date-picker>
+          </ng-container>
+          <!-- 弹框 -->
+          <ng-container *ngIf="col.widget === 'select-modal'">
+            <fs-select-table [(ngModel)]="data[col.index]" [searchSchema]="businessSearchSchema"
+              [data]="data.delivery_company" url="/alias/delivery_company/select"
+              [tableColumn]="selectTableDeliveryCompanyColumns"
+              (selectChange)="businessChange($event,i)"></fs-select-table>
+          </ng-container>
+          <!-- 下拉框 -->
+          <ng-container *ngIf="col.widget === 'select'">
+            <nz-select [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}">
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label"
+                *ngFor="let option of col.options"></nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 区域下拉框 -->
+          <ng-container *ngIf="col.widget === 'select_area'">
+            <nz-select *ngIf="col.index == 'departure_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.departureItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+            <nz-select *ngIf="col.index == 'destination_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.destinationItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 多行文本 -->
+          <ng-container *ngIf="col.widget === 'textarea'">
+            <textarea [ngStyle]="{width: col.width ? col.width : '100%'}" nzAutosize placeholder="{{col.title}}"
+              nz-input [(ngModel)]="data[col.index]"></textarea>
+          </ng-container>
+          <!-- 文本 -->
+          <ng-container *ngIf="!col.widget">
+            {{data[col.index]}}
+          </ng-container>
+          <!-- 操作 -->
+          <ng-container *ngIf="col.widget === 'operation'">
+            <button *ngIf="data.mainId && data.visit_status==0" nz-button nzType="primary" nzShape="circle"
+              nz-popconfirm nzPopconfirmTitle="确认复制此条商业拜访吗?" (nzOnConfirm)="copyConfirm(data,'business')"
+              nzPopconfirmPlacement="top"><i nz-icon nzType="copy" nzTheme="outline"></i></button>
+          </ng-container>
+
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<!-- 终端拜访 -->
+<div class="visit">
+  <div class="head">
+    <div>终端拜访</div>
+    <div class="btn-group mb-sm">
+      <button class="mr-sm" nz-button nzType="primary" nzSize="small" (click)="importFile('drugstore')">导入</button>
+      <i class="mr-sm" nz-icon nzType="plus-square" nzTheme="outline" (click)="createDrugstore()"></i>
+      <i nz-icon nzType="minus-square" nzTheme="outline" (click)="removeDrugstore()"></i>
+    </div>
+  </div>
+  <nz-table [nzData]="drugstoreList" [nzBordered]="true" nzSize="small" [nzScroll]="{x: 'max-content'}"
+    [nzShowPagination]="false" nzNoResult="暂无数据">
+    <thead>
+      <tr>
+        <th nzLeft="0px" nzShowCheckbox [(nzChecked)]="isDrugstoreAllChecked"
+          [nzIndeterminate]="isDrugstoreIndeterminate" (nzCheckedChange)="drugstoreCheckAll($event)"></th>
+        <ng-container *ngFor="let col of drugstoreColumns">
+          <th *ngIf="col.width" nz-resizable nzBounds="window" nzPreview [nzWidth]="col.width"
+            (nzResizeEnd)="onResizeDrugstore($event, col.title)">
+            {{ col.title }}
+          </th>
+          <th *ngIf="!col.width">
+            {{ col.title }}
+          </th>
+        </ng-container>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of drugstoreList; let i = index">
+        <td nzLeft="0px" nzShowCheckbox [nzDisabled]="data.visit_status==1"
+          [(nzChecked)]="drugstoreCheckedId[data.delId]" (nzCheckedChange)="refreshStatus('drugstore')"></td>
+        <td *ngFor="let col of drugstoreColumns">
+          <!-- 文本框 -->
+          <ng-container *ngIf="col.widget === 'input'">
+            <input nz-input placeholder="{{col.title}}" [(ngModel)]="data[col.index]" />
+          </ng-container>
+          <!-- 日期 -->
+          <ng-container *ngIf="col.widget === 'date'">
+            <nz-date-picker nzShowTime [nzDisabledDate]="disabledVisitDate" nzFormat="yyyy-MM-dd HH:mm"
+              [nzShowTime]="{ nzFormat: 'HH:mm' }" [nzAllowClear]="false" nzPlaceHolder="{{col.title}}"
+              [ngModel]="data[col.index]"
+              (ngModelChange)="dateChange($event, data, col.index, 'drugstore')"></nz-date-picker>
+          </ng-container>
+          <!-- 弹框 -->
+          <ng-container *ngIf="col.widget === 'select-modal'">
+            <fs-select-table [searchSchema]="drugstoreSearchSchema" [(ngModel)]="data[col.index]"
+              [data]="data.drugstore"
+              url="/sales_behavior/drugstore_visit/pc/terminal?terminal_type={{data.terminal_type}}"
+              [tableColumn]="selectTableDrugstoreColumns" (selectChange)="drugstoreChange($event,i)"></fs-select-table>
+          </ng-container>
+          <!-- 下拉框 -->
+          <ng-container *ngIf="col.widget === 'select'">
+            <nz-select [ngStyle]="{width: col.width ? col.width : '100%'}" [ngModel]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="terminalTypeChange($event, data, col)">
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label"
+                *ngFor="let option of col.options"></nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 区域下拉框 -->
+          <ng-container *ngIf="col.widget === 'select_area'">
+            <nz-select *ngIf="col.index == 'departure_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.departureItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+            <nz-select *ngIf="col.index == 'destination_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.destinationItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 多行文本 -->
+          <ng-container *ngIf="col.widget === 'textarea'">
+            <textarea [ngStyle]="{width: col.width ? col.width : '100%'}" nzAutosize placeholder="{{col.title}}"
+              nz-input [(ngModel)]="data[col.index]"></textarea>
+          </ng-container>
+          <!-- 文本 -->
+          <ng-container *ngIf="!col.widget">
+            {{data[col.index]}}
+          </ng-container>
+          <!-- 操作 -->
+          <ng-container *ngIf="col.widget === 'operation'">
+            <button *ngIf="data.mainId && data.visit_status==0" nz-button nzType="primary" nzShape="circle"
+              nz-popconfirm nzPopconfirmTitle="确认复制此条终端拜访吗?" (nzOnConfirm)="copyConfirm(data,'drugstore')"
+              nzPopconfirmPlacement="top"><i nz-icon nzType="copy" nzTheme="outline"></i></button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<!-- 非拜访事项 -->
+<div class="visit mb100">
+  <div class="head">
+    <div>非拜访事项</div>
+    <div class="btn-group mb-sm">
+      <button class="mr-sm" nz-button nzType="primary" nzSize="small" (click)="importFile('notVisit')">导入</button>
+      <i class="mr-sm" nz-icon nzType="plus-square" nzTheme="outline" (click)="createNotVisit()"></i>
+      <i nz-icon nzType="minus-square" nzTheme="outline" (click)="removeNotVisit()"></i>
+    </div>
+  </div>
+  <nz-table [nzData]="notVisitList" [nzBordered]="true" nzSize="small" [nzScroll]="{x: 'max-content'}"
+    [nzShowPagination]="false" nzNoResult="暂无数据">
+    <thead>
+      <tr>
+        <th nzLeft="0px" nzShowCheckbox [(nzChecked)]="isNotVisitAllChecked" [nzIndeterminate]="isNotVisitIndeterminate"
+          (nzCheckedChange)="notVisitCheckAll($event)"></th>
+        <ng-container *ngFor="let col of notVisitColumns">
+          <th *ngIf="col.width" nz-resizable nzBounds="window" nzPreview [nzWidth]="col.width"
+            (nzResizeEnd)="onResizeNotVisit($event, col.title)">
+            {{ col.title }}
+          </th>
+          <th *ngIf="!col.width">
+            {{ col.title }}
+          </th>
+        </ng-container>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of notVisitList; let i = index">
+        <td nzLeft="0px" nzShowCheckbox [nzDisabled]="data.visit_status==1"
+          [(nzChecked)]="notVisitCheckedId[data.delId]" (nzCheckedChange)="refreshStatus('notVisit')"></td>
+        <td *ngFor="let col of notVisitColumns">
+          <!-- 文本框 -->
+          <ng-container *ngIf="col.widget === 'input'">
+            <input nz-input placeholder="{{col.title}}" [(ngModel)]="data[col.index]" />
+          </ng-container>
+          <!-- 日期 -->
+          <ng-container *ngIf="col.widget === 'date'">
+            <nz-date-picker nzShowTime [nzDisabledDate]="disabledVisitDate" nzFormat="yyyy-MM-dd HH:mm"
+              [nzShowTime]="{ nzFormat: 'HH:mm' }" [nzAllowClear]="false" nzPlaceHolder="{{col.title}}"
+              [ngModel]="data[col.index]"
+              (ngModelChange)="dateChange($event, data, col.index, 'notVisit')"></nz-date-picker>
+          </ng-container>
+          <!-- 弹框 -->
+          <ng-container *ngIf="col.widget === 'select-modal'">
+            <fs-select-table [(ngModel)]="data[col.index]" [data]="data.delivery_company"
+              url="/alias/delivery_company/select?is_my=1" [tableColumn]="selectTableDeliveryCompanyColumns"
+              (selectChange)="businessChange($event,i)"></fs-select-table>
+          </ng-container>
+          <!-- 下拉框 -->
+          <ng-container *ngIf="col.widget === 'select'">
+            <nz-select [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}">
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label"
+                *ngFor="let option of col.options"></nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 区域下拉框 -->
+          <ng-container *ngIf="col.widget === 'select_area'">
+            <nz-select *ngIf="col.index == 'departure_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.departureItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+            <nz-select *ngIf="col.index == 'destination_oa_city_id'" [nzDisabled]="data.is_cancel"
+              [ngStyle]="{width: col.width ? col.width : '100%'}" [(ngModel)]="data[col.index]" nzAllowClear
+              nzPlaceHolder="{{col.title}}" (ngModelChange)="onoaCityChange($event,col,data)" [nzShowSearch]="true"
+              [nzShowArrow]="false" nzServerSearch [nzFilterOption]="nzFilterOption"
+              [nzDropdownMatchSelectWidth]="false" (nzOnSearch)="areaSearch($event,col,data)">
+              <nz-option nzCustomContent [nzValue]="item.id" [nzLabel]="item.name"
+                *ngFor="let item of data.destinationItem">
+                <span>{{ item.pcd_name }}</span>
+              </nz-option>
+              <nz-option nzDisabled nzCustomContent>
+                请输入至少2个字符进行搜索
+              </nz-option>
+            </nz-select>
+          </ng-container>
+          <!-- 多行文本 -->
+          <ng-container *ngIf="col.widget === 'textarea'">
+            <textarea [ngStyle]="{width: col.width ? col.width : '100%'}" nzAutosize placeholder="{{col.title}}"
+              nz-input [(ngModel)]="data[col.index]"></textarea>
+          </ng-container>
+          <!-- 文本 -->
+          <ng-container *ngIf="!col.widget">
+            {{data[col.index]}}
+          </ng-container>
+          <!-- 操作 -->
+          <ng-container *ngIf="col.widget === 'operation'">
+            <button *ngIf="data.mainId && data.visit_status==0" nz-button nzType="primary" nzShape="circle"
+              nz-popconfirm nzPopconfirmTitle="确认复制此条商业拜访吗?" (nzOnConfirm)="copyConfirm(data,'notVisit')"
+              nzPopconfirmPlacement="top"><i nz-icon nzType="copy" nzTheme="outline"></i></button>
+          </ng-container>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>

@@ -1,0 +1,102 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card>
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'business_connection_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export acl [acl-ability]="'comp.purchase.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <button acl [acl-ability]="'flow_record.batch_verify_of_query'" class="ml-sm mr-sm" nz-button nzType="primary"
+        [disabled]="!selectedRows.length" (click)="batchVerify()">批量核实</button>
+      <nz-button-group acl [acl-ability]="'flow_record.batch_verify_of_query'">
+        <button nz-button nzType="primary" [disabled]="isDisabledVerifyOfQuery" (click)="queryAllVerify()">
+          按条件全部核实
+        </button>
+        <button nz-button nzType="primary" nz-tooltip nzTooltipTitle="没有选择高级查询条件，不允许操作按条件全部核实，并且单次核实不能超500条"
+          [disabled]="isDisabledVerifyOfQuery">
+          <i nz-icon nzType="question-circle" nzTheme="outline"></i>
+        </button>
+      </nz-button-group>
+      <span acl [acl-ability]="'flow_record.verify_of_query'" class="mr-sm ml-sm" nz-popconfirm nzTitle="确认取消核实选中项吗?"
+        (nzOnConfirm)="batchCancelVerify()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="danger">取消核实</button>
+      </span>
+      <nz-button-group acl [acl-ability]="'flow_record.verify_of_query'">
+        <span nz-popconfirm nzTitle="确认按条件取消核实吗?" (nzOnConfirm)="queryAllCancelVerify()">
+          <button [disabled]="isDisabledVerifyOfQuery" nz-button nzType="danger">按条件取消核实</button>
+        </span>
+        <button nz-button nzType="danger" nz-tooltip nzTooltipTitle="没有选择高级查询条件，不允许操作按条件取消核实，并且单次核实不能超500条"
+          [disabled]="isDisabledVerifyOfQuery">
+          <i nz-icon nzType="question-circle" nzTheme="outline"></i>
+        </button>
+      </nz-button-group>
+      <a acl [acl-ability]="'comp.flow.del'" nz-popconfirm class="pl-sm" [nzTitle]="'确定要批量删已选项？'"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>
+          删除
+        </button>
+      </a>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 商业负责人 -->
+      <ng-template st-row="person_name" let-item>
+        <span class="gray-400 mr-sm">{{item?.delivery_company_manager?.person_id}}</span>
+        <span>{{item?.delivery_company_manager?.person_name}}</span>
+      </ng-template>
+      <!-- 商业公司 -->
+      <ng-template st-row="delivery_company" let-item>
+        <span class="gray-400 mr-sm">{{item?.delivery_company_id}}</span>
+        <span>{{item?.delivery_company_name}}</span>
+      </ng-template>
+      <!-- 终端 -->
+      <ng-template st-row="terminal_name" let-item>
+        <span class="gray-400 mr-sm">{{item?.terminal_id}}</span>
+        <ellipsis length="20" tooltip>{{item?.terminal_name}}</ellipsis>
+      </ng-template>
+      <!-- 省市区县 -->
+      <ng-template st-row="region" let-item>
+        <span *ngIf="item.province_name">{{item?.province_name}}</span>
+        <span *ngIf="item.city_name">/{{item?.city_name}}</span>
+        <span *ngIf="item.district_name">/{{item?.district_name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="gray-400 mr-sm">{{item?.goods_id}}</span>
+        <span>{{item?.goods_name}}</span>
+      </ng-template>
+
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null"
+            *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

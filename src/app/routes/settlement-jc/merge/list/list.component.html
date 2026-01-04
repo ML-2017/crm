@@ -1,0 +1,138 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'merge_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'centralized_procurement_settlement.merge.pay'" nz-button class="ml-sm"
+        nzType="primary" [disabled]="!selectedRows.length" (click)="payment()">付款</button>
+      <nz-popconfirm acl [acl-ability]="'centralized_procurement_settlement.merge.pay'" [nzTitle]="'确定要[取消付款]已选项？'"
+        (nzOnConfirm)="cancelPayment()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="danger" class="ml-sm" nz-popconfirm>取消付款</button>
+      </nz-popconfirm>
+      <nz-popconfirm acl [acl-ability]="'centralized_procurement_settlement.merge.pay'" [nzTitle]="'确定要取消合并已选项？'"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" nz-popconfirm>取消合并</button>
+      </nz-popconfirm>
+      <button acl [acl-ability]="'centralized_procurement_settlement.merge.export'" nz-button down-file class="ml-sm"
+        nzType="primary" [http-data]="exportParams" file-name="付款汇总" [http-url]="exportUrl">导出</button>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="footerTpl"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 付款人 -->
+      <ng-template st-row="payer" let-item>
+        <fs-user-tooltip [data]="item.payer"></fs-user-tooltip>
+      </ng-template>
+      <!-- 排款单位 -->
+      <ng-template st-row="bill_office" let-item>
+        <div *ngIf="item.bill_office">
+          <div *ngFor="let name of item.bill_office.split(',')">{{name}}</div>
+        </div>
+      </ng-template>
+      <!-- 是否公司 -->
+      <ng-template st-row="is_company" let-item>
+        <span class="gray-400" *ngIf="item?.payees[0].payee?.is_company == 0">
+          <i nz-icon nzType="close" nzTheme="outline"></i>
+        </span>
+        <span class="blue" *ngIf="item?.payees[0].payee?.is_company == 1">
+          <i nz-icon nzType="check" nzTheme="outline"></i>
+        </span>
+      </ng-template>
+      <!-- 类型 -->
+      <ng-template st-row="type_name" let-item>
+        {{item?.payees[0]?.payee?.type_name}}
+      </ng-template>
+      <!-- 开户所在地 -->
+      <ng-template st-row="region" let-item>
+        {{item?.payees[0]?.payee?.province_name}}
+        <span *ngIf="item?.payees[0]?.payee?.city_name">/</span>
+        {{item?.payees[0]?.payee?.city_name}}
+        <span *ngIf="item?.payees[0]?.payee?.district_name">/</span>
+        {{item?.payees[0]?.payee?.district_name}}
+      </ng-template>
+      <!-- JS单/会计审核/排款日期 -->
+      <ng-template st-row="payees" let-item>
+        <div class="scroll-auto">
+          <div *ngFor="let payee of item.payees">
+            <a class="text-blue d-inline-block"
+              (click)="viewSettlement(payee.settlement.id)">{{payee?.settlement?.id}}/</a>
+            <span>{{payee?.settlement?.s3?.name}} {{payee?.settlement?.s3_at | date:'yyyy-MM-dd'}}/</span>
+            <span>{{payee?.pk_at | date:'yyyy-MM-dd'}}</span>
+          </div>
+        </div>
+      </ng-template>
+      <!-- OA流水单号 -->
+      <ng-template st-row="oa_no" let-item>
+        <div class="scroll-auto">
+          <div *ngFor="let payee of item.payees">
+            {{payee?.oa_no}}
+          </div>
+        </div>
+      </ng-template>
+      <!-- footer tpl-->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="i==0 ? '0px' : null" *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | _currency}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+      <!-- footer tpl -->
+      <ng-template #footerTpl>
+        <div class="table-footer">
+          <!-- 付款金额 -->
+          <div class="fkMoney">
+            <div class="title">付款金额(元)</div>
+            <div class="content">
+              <span>{{fkSums.amount | formatCash}}</span>/<span>{{st?._oldData?.sum_amount | formatCash}}</span>
+            </div>
+          </div>
+          <!-- 预估付款金额 -->
+          <div class="fkMoney">
+            <div class="title">预估付款金额(元)</div>
+            <div class="content">
+              <span>{{fkSums.estimate_amount | formatCash}}</span>/<span>{{st?._oldData?.sum_estimate_amount |
+                formatCash}}</span>
+            </div>
+          </div>
+          <!-- 实际付款金额 -->
+          <div class="fkMoney">
+            <div class="title">实际付款金额(元)</div>
+            <div class="content">
+              <span>{{fkSums.actual_amount | formatCash}}</span>/<span>{{st?._oldData?.sum_actual_amount |
+                formatCash}}</span>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

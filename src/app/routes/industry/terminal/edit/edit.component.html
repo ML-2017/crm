@@ -1,0 +1,298 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    转为目标终端
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <!-- 基础信息 -->
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    基础信息
+  </ng-template>
+  <div nz-row>
+    <input type="hidden" formControlName="industry_id" nz-input placeholder="主数据ID">
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>终端名称</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <input type="text" formControlName="name" nz-input placeholder="请填写终端名称">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>省市区县</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-cascader formControlName="region" [nzOptions]="district"
+            (ngModelChange)="cascaderChange($event)"></nz-cascader>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>一级分类</nz-form-label>
+        <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+          <nz-select formControlName="big_type" nzPlaceHolder="请选择一级分类">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of bigType"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>二级分类</nz-form-label>
+        <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+          <nz-select formControlName="type_id" nzPlaceHolder="请选择二级分类">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of types"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>三级分类</nz-form-label>
+        <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+          <nz-select [nzAllowClear]="true" formControlName="cate_id" nzPlaceHolder="请选择三级分类">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of catetroy"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>终端性质</nz-form-label>
+        <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+          <nz-select formControlName="property_id" nzPlaceHolder="请选择终端性质">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of property"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>终端等级</nz-form-label>
+        <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+          <nz-select formControlName="level_id" nzPlaceHolder="请选择终端等级" (ngModelChange)="getTerminalGrade()">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of level"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">人社等次</nz-form-label>
+        <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+          <nz-select formControlName="grade_id" nzPlaceHolder="请选择人社等次">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of gradeType"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>终端地址</nz-form-label>
+        <nz-form-control [nzSpan]="18" nzErrorTip="必填项">
+          <textarea rows="4" formControlName="address" nz-input placeholder="请填写终端地址"></textarea>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>是否标杆</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-radio-group formControlName="is_benchmark">
+            <label nz-radio [nzValue]="1">是</label>
+            <label nz-radio [nzValue]="0">否</label>
+          </nz-radio-group>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <!-- 详细信息 -->
+    <nz-divider nzOrientation="left" [nzText]="creditDivider"></nz-divider>
+    <ng-template #creditDivider>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      详细信息
+    </ng-template>
+    <ng-container *ngIf="i.type == 1">
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">医生人数</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="doctor_number" nz-input placeholder="请填写医生人数">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">日门诊量</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="clinic_number" nz-input placeholder="请填写日门诊量">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">床位数</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="bed_number" nz-input placeholder="请填写床位数">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">特色专科</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="specific_clinics" nz-input placeholder="请填写特色专科">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="i.type == 2">
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">店面面积</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="area" nz-input placeholder="请填写店面面积">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">月均客户数</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="avg_customer_number" nz-input placeholder="请填写月均客户数">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">月均销售额</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="sale_volume" nz-input placeholder="请填写月均销售额">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+      <div nz-col nzSpan="12">
+        <nz-form-item>
+          <nz-form-label [nzSpan]="6">特点描述</nz-form-label>
+          <nz-form-control [nzSpan]="18">
+            <input type="text" formControlName="desc" nz-input placeholder="请填写特点描述">
+          </nz-form-control>
+        </nz-form-item>
+      </div>
+    </ng-container>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6" nzRequired>主要联系人</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <input type="text" formControlName="liaison" nz-input placeholder="请填写主要联系人">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">联系电话</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <input type="text" formControlName="tel" nz-input placeholder="请填写联系电话">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">营业执照号码</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <input type="text" formControlName="licence_no" nz-input placeholder="请填写营业执照号码">
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">执照到期时间</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-date-picker formControlName="licence_expire_date" nzPlaceHolder="请选择执照到期时间"></nz-date-picker>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <!-- 终端分级 -->
+    <nz-divider nzOrientation="left" [nzText]="terminalDivider"></nz-divider>
+    <ng-template #terminalDivider>
+      <i nz-icon nzType="profile" theme="outline"></i>
+      终端分级
+    </ng-template>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">排名</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-select nzAllowClear formControlName="rank" nzPlaceHolder="请选择排名" (ngModelChange)="getTerminalGrade()">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of rankData"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">门店家数</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-select nzAllowClear formControlName="stores_num" nzPlaceHolder="请选择门店家数"
+            (ngModelChange)="getTerminalGrade()">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of storesNumData"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">年销售额</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-select nzAllowClear formControlName="annual_turnover" nzPlaceHolder="请选择年销售额"
+            (ngModelChange)="getTerminalGrade()">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label"
+              *ngFor="let item of annualTurnoverData"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">城市级别</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-select [nzDisabled]="true" nzAllowClear formControlName="city_level" nzPlaceHolder="请选择城市级别"
+            (ngModelChange)="getTerminalGrade()">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of cityLevelData"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">辖区人口数</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-select nzAllowClear formControlName="population" nzPlaceHolder="请选择辖区人口数"
+            (ngModelChange)="getTerminalGrade()">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of populationData"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+    <div nz-col nzSpan="12">
+      <nz-form-item>
+        <nz-form-label [nzSpan]="6">终端分级</nz-form-label>
+        <nz-form-control [nzSpan]="18">
+          <nz-select [nzDisabled]="true" nzAllowClear formControlName="grade" nzPlaceHolder="请选择终端分级">
+            <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of gradeData"></nz-option>
+          </nz-select>
+        </nz-form-control>
+      </nz-form-item>
+    </div>
+  </div>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_industryService.http.loading">转为目标终端</button>
+      <button nz-button (click)="close($event)">关闭</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

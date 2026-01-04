@@ -1,0 +1,79 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'customer_contact')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'saleagreement.create'" [disabled]="!auth.return" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">
+        归还
+      </button>
+      <span acl [acl-ability]="'loan_agreement.destroy'" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger">
+          删除
+        </button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{ selectedRows.length }}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 区域经理 -->
+      <ng-template st-row="creator" let-item>
+        <span class="pr-xs gray-400">{{item?.creator_id}}</span>
+        <span class="pr-xs">{{item?.creator?.name}}</span>
+      </ng-template>
+      <!-- 部门名称 -->
+      <ng-template st-row="dept" let-item>
+        <span class="pr-xs gray-400">{{item?.creator?.dept_id}}</span>
+        <span class="pr-xs">{{item?.creator?.dept_name}}</span>
+      </ng-template>
+      <!-- 客户名称 -->
+      <ng-template st-row="customer" let-item>
+        <span class="pr-xs gray-400">{{item?.customer_id}}</span>
+        <span class="pr-xs">{{item?.customer?.name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span class="pr-xs gray-400">{{item?.company_id}}</span>
+        <span class="pr-xs">{{item?.company?.name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+        <span class="pr-xs">{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- expect_return_date -->
+      <ng-template st-row="expect_return_date" let-item>
+        <span [class]="getDateClass(item?.expect_return_date)?'':'red'">{{item?.expect_return_date}}</span>
+      </ng-template>
+      <!-- agreement_id -->
+      <ng-template st-row="agreement_id" let-item>
+        <a *ngIf="item?.agreement_id&&item?.agreement_id!=0"
+          [routerLink]="['/marketing/saleagreement',item?.agreement_id]">#{{item?.agreement_id}}/</a>
+        <a *ngIf="item?.agreement_id&&item?.agreement_id!=0"
+          [routerLink]="['/marketing/saleagreement',item?.agreement_id]">#{{item?.agreement_dtl_id}}</a>
+      </ng-template>
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

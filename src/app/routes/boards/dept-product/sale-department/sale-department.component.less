@@ -1,0 +1,83 @@
+.percent-box {
+  position: relative;
+  padding: 5px 10px 20px;
+  user-select: none;
+
+  &::after {
+    content: ' ';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background-color: #545669;
+    transform: scaleY(0.7);
+  }
+
+  .subtitle {
+    color: #0099cc;
+  }
+
+  .p-num {
+    width: 28px;
+    height: 40px;
+    margin-left: 4px;
+    border: 2px solid rgba(22, 31, 108, 1);
+    // border-radius: 5px;
+    background: url(../../../../../assets/board/numbers.png) center no-repeat
+      rgba(22, 31, 108, 1);
+    background-size: 100% 1000%;
+    transition: 800ms all;
+    background-position: 0 90%;
+
+    &.p-1 {
+      background-position: center -0.07%;
+    }
+    &.p-2 {
+      background-position: center 9.7%;
+    }
+    &.p-3 {
+      background-position: center 19.8%;
+    }
+    &.p-4 {
+      background-position: center 30%;
+    }
+    &.p-5 {
+      background-position: center 40%;
+    }
+    &.p-6 {
+      background-position: center 50%;
+    }
+    &.p-7 {
+      background-position: center 60%;
+    }
+    &.p-8 {
+      background-position: center 70%;
+    }
+    &.p-9 {
+      background-position: center 80%;
+    }
+    &.p-0 {
+      background-position: center 90.5%;
+    }
+    &.p-dot {
+      background-position: center 100%;
+    }
+  }
+  .dot {
+    width: 12px;
+    height: 40px;
+    text-align: center;
+    line-height: 40px;
+    margin-left: 3px;
+    vertical-align: bottom;
+    font-size: 30px;
+  }
+  .score-text {
+    color: #64d1dd;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 40px;
+    vertical-align: middle;
+  }
+}

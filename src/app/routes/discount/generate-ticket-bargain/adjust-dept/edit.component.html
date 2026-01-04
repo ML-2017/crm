@@ -1,0 +1,34 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>调整票折业务归属部门</span>
+  </div>
+</div>
+<div class="mb-md">
+  <nz-table #basicTable [nzData]="items" nzShowPagination="false" nzSize="small" nzBordered="true" nzPageSize="99">
+    <thead>
+      <tr>
+        <th>商业公司</th>
+        <th>货品规格</th>
+        <th>终端</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of basicTable.data">
+        <td>{{ data?.delivery_company?.name }}</td>
+        <td>
+          <span class="mr-sm">{{data?.goods?.name}}</span>
+          <span>{{data?.goods?.type}}</span>
+        </td>
+        <td>{{ data?.terminal?.name }}</td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<sf *ngIf="i" #sf mode="edit" [schema]="schema" [ui]="ui" [formData]="i" button="none">
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button nz-button type="submit" [nzType]="'primary'" [disabled]="!sf.valid" (click)="save(sf.value)"
+      [nzLoading]="_discountService.http.loading">保存</button>
+  </div>
+</sf>

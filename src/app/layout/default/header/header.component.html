@@ -1,0 +1,216 @@
+<div class="alain-default__header-logo">
+  <a [routerLink]="['/']"
+    class="alain-default__header-logo-link alain-default__header-logo-link alain-default__header-logo-link">
+    <img class="alain-default__header-logo-expanded" src="./assets/logo.svg" alt="{{ settingService.app.name }}"
+      style="max-height:26px;" />
+    <img class="alain-default__header-logo-collapsed" src="./assets/logo.svg" alt="{{ settingService.app.name }}"
+      style="max-height:26px;" />
+    <span class="logo-text" *ngIf="!settingService.layout.collapsed">北极星CRM</span>
+  </a>
+</div>
+<div class="alain-default__nav-wrap">
+  <ul class="alain-default__nav left-btn">
+    <!--Menu-->
+    <li>
+      <div class="alain-default__nav-item" (click)="toggleCollapsedSidebar()">
+        <i nz-icon nzType="menu-{{
+            settingService.layout.collapsed ? 'unfold' : 'fold'
+          }}"></i>
+      </div>
+    </li>
+    <!--<li *ngIf="boardMenuList.length">
+      <a
+        class="alain-default__nav-item"
+        nz-dropdown
+        nzTrigger="click"
+        [nzDropdownMenu]="menu"
+      >
+        <i nz-icon nzType="appstore" nzTheme="outline"></i>
+      </a>
+      <nz-dropdown-menu #menu="nzDropdownMenu">
+        <ul nz-menu>
+          <a
+            nz-menu-item
+            class="d-block"
+            target="_blank"
+            *ngFor="let menu of boardMenuList"
+            [routerLink]="menu.actLink||menu.link"
+            [queryParams]="menu.params ? menu.params : {}"
+            >{{ menu.text }}</a
+          >
+        </ul>
+      </nz-dropdown-menu>
+    </li>-->
+  </ul>
+  <ul class="alain-default__nav">
+    <!-- 代办事项 -->
+    <li class="hidden-mobile mr-md commission">
+      <div class="alain-default__nav-item" (click)="commission()">
+        <i class="ft24" nz-icon nzType="bell" nzTheme="outline"></i>待办事项
+        <span *ngIf="commissionList.length > 0" class="commission_num">{{commissionList.length > 99 ? '99+' :
+          commissionList.length }}</span>
+      </div>
+    </li>
+    <!-- 导出中心 -->
+    <li class="hidden-mobile mr-md">
+      <div class="alain-default__nav-item" (click)="export()">
+        <i nz-icon nzType="download" nzTheme="outline"></i>导出中心
+      </div>
+    </li>
+    <!-- 数据看板 -->
+    <li class="hidden-mobile mr-md">
+      <div class="alain-default__nav-item" nz-dropdown [nzDropdownMenu]="market" nzPlacement="bottomRight">
+        <i nz-icon nzType="fund" nzTheme="outline"></i>数据看板
+      </div>
+      <nz-dropdown-menu #market="nzDropdownMenu">
+        <div nz-menu style="width:200px;">
+          <div nz-menu-item *ngIf="centreCockpitLimit.indexOf(currentRole.id)>-1">
+            <div class="d-block">
+              <a class="icon" [routerLink]="['/boards/kernel']" target="_blank">中心驾驶舱</a>
+            </div>
+          </div>
+          <div nz-menu-item>
+            <div class="d-block" *ngIf="productCockpitLimit.indexOf(currentRole.id)>-1">
+              <a class="icon" [routerLink]="['/boards/weight-product']" target="_blank">重点产品驾驶舱</a>
+            </div>
+          </div>
+          <div nz-menu-item *ngIf="pureCockpitLimit.indexOf(currentRole.id)>-1">
+            <div class="d-block">
+              <a class="icon" [routerLink]="['/boards/pure-market']" target="_blank">纯销看板</a>
+            </div>
+          </div>
+          <div nz-menu-item *ngIf="visitCockpitLimit.indexOf(currentRole.id)>-1">
+            <div class="d-block">
+              <a class="icon" [routerLink]="['/boards/visit-market']" target="_blank">销售行为看板</a>
+            </div>
+          </div>
+        </div>
+      </nz-dropdown-menu>
+    </li>
+    <!--Settings-->
+    <li class="hidden-mobile">
+      <div class="alain-default__nav-item" nz-dropdown [nzDropdownMenu]="mobile" nzTrigger="click"
+        nzPlacement="bottomRight">
+        <i nz-icon nzType="setting"></i> 设置
+      </div>
+      <nz-dropdown-menu #mobile="nzDropdownMenu">
+        <div nz-menu style="width:200px;">
+          <div nz-menu-item>
+            <header-fullscreen class="d-block"></header-fullscreen>
+          </div>
+          <div nz-menu-item>
+            <header-storage class="d-block"></header-storage>
+          </div>
+        </div>
+      </nz-dropdown-menu>
+    </li>
+    <li *ngIf="managers?.length > 0" class="change-user">
+      <a nz-dropdown [nzDropdownMenu]="role" [nzTrigger]="'click'" [nzPlacement]="'bottomRight'">
+        {{ currentChangeUser ? currentChangeUser?.name : '切换用户' }}
+        <i nz-icon nzType="swap" theme="outline"></i>
+      </a>
+      <nz-dropdown-menu #role="nzDropdownMenu">
+        <ul class="ant-dropdown-menu-role" nz-menu>
+          <li nz-menu-item *ngFor="let user of managers" (click)="changeUser(user)">
+            {{ user?.name }}
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </li>
+    <li class="roles">
+      <a nz-dropdown [nzDropdownMenu]="role" [nzTrigger]="'click'" [nzPlacement]="'bottomRight'">
+        {{ currentRole?.display_name }}
+        <i nz-icon nzType="contacts" theme="outline"></i>
+      </a>
+      <nz-dropdown-menu #role="nzDropdownMenu">
+        <ul class="ant-dropdown-menu-role" nz-menu>
+          <li nz-menu-item *ngFor="let role of settingService.user?.roles" (click)="changeRole(role)">
+            {{ role?.display_name }}
+          </li>
+        </ul>
+      </nz-dropdown-menu>
+    </li>
+    <li class="hidden-mobile">
+      <header-user></header-user>
+    </li>
+  </ul>
+</div>
+
+<ng-template #exportTpl>
+  <div [ngStyle]="{ 'padding-top': '16px' }">
+    <div style="display: flex;align-items: center;justify-content: space-between; margin: -20px 0 10px;">
+      <span></span>
+      <button [nzLoading]="exportLoading" nz-button class="ml-sm" nzType="default" (click)="getExportList()">刷新</button>
+    </div>
+    <div style="max-height: 500px;overflow-y: auto;">
+      <nz-table #basicTable [nzLoading]="exportLoading" nzSize="small" [nzData]="exportList" [(nzPageIndex)]="pi"
+        [(nzPageSize)]="ps" nzShowPagination="false">
+        <thead>
+          <tr>
+            <th>文件名</th>
+            <th>时间</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of basicTable.data">
+            <td>{{data?.attach_file?.file_name?data?.attach_file?.file_name:data.display_name}}</td>
+            <td>{{data.created_at}}</td>
+            <td>
+              <nz-tag *ngIf="data.status===0" [nzColor]="'#f50'">{{data.status_text}}</nz-tag>
+              <nz-tag *ngIf="data.status===1" [nzColor]="'#2db7f5'">{{data.status_text}}</nz-tag>
+              <nz-tag *ngIf="data.status===2" [nzColor]="'#108ee9'">{{data.status_text}}</nz-tag>
+              <nz-tag *ngIf="data.status===3" [nzColor]="'#87d068'">{{data.status_text}}</nz-tag>
+            </td>
+            <td *ngIf="data.status===3">
+              <a [href]="data?.attach_file?.download_path" target="_self">下载到本地</a>
+            </td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </div>
+  </div>
+</ng-template>
+
+
+<ng-template #commissionTpl>
+  <div [ngStyle]="{ 'padding-top': '16px' }">
+    <div style="display: flex;align-items: center;justify-content: space-between; margin: -10px 0 10px;">
+      <div>
+        <span>模块名称：</span>
+        <nz-select style="width: 180px;" [(ngModel)]="params.name" nzPlaceHolder="请选择模块名称" [nzAllowClear]="true"
+          nzShowSearch (ngModelChange)="getCommissionList()">
+          <nz-option [nzValue]="item.name" [nzLabel]="item.name" *ngFor="let item of flowList"></nz-option>
+        </nz-select>
+      </div>
+      <button [nzLoading]="exportLoading" nz-button class="ml-sm" nzType="default"
+        (click)="getCommissionList()">刷新</button>
+    </div>
+    <div style="max-height: 500px;overflow-y: auto;">
+      <nz-table #basicTable [nzLoading]="exportLoading" nzSize="small" [nzData]="commissionList" [(nzPageIndex)]="pi"
+        [(nzPageSize)]="ps" nzShowPagination="false">
+        <thead>
+          <tr>
+            <th>模块名称</th>
+            <th>单号</th>
+            <th>状态</th>
+            <th>接收时间</th>
+            <th>办理人</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of basicTable.data">
+            <td>{{data?.flow?.name}}</td>
+            <td>{{data.model_id}}</td>
+            <td>{{data?.process?.name}}</td>
+            <td>{{data?.created_at}}</td>
+            <td>{{data?.data?.checker?.name}}</td>
+            <td (click)="transaction(data)"><span class="blue point">办理</span></td>
+          </tr>
+        </tbody>
+      </nz-table>
+    </div>
+  </div>
+</ng-template>

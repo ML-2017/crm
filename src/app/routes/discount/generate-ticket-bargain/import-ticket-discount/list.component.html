@@ -1,0 +1,64 @@
+<div class="fun-bar">
+  <div class="upload-wrap">
+    <nz-upload class="mr-sm"
+      nzAccept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+      [nzShowUploadList]="false" [nzMultiple]="true" [nzLimit]="10" [nzSize]="1000" [nzBeforeUpload]="beforeUpload">
+      <button nz-button>
+        <i nz-icon nzType="upload"></i>
+        上传票折数据
+      </button>
+    </nz-upload>
+    <button nz-button down-file [http-url]="tempUrl" [file-name]="'票折数据导入模板'">下载导入模板</button>
+    <div class="upload-file-list">
+      <div class="item" *ngFor="let item of uploadFileList">
+        <span class="pr-sm">
+          <i nz-icon nzType="paper-clip" theme="outline"></i> {{item.name}}
+        </span>
+        <i class="remove-icon" nz-icon nzType="delete" nzTheme="outline" (click)="removeFile(item)"></i>
+      </div>
+    </div>
+  </div>
+  <div class="btn-group">
+    <button nz-button nzType="primary" [nzLoading]="uploadLoading" [disabled]="!uploadFileList.length"
+      (click)="importFlow()">导入数据</button>
+  </div>
+</div>
+<!-- 表格 -->
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)"
+  (change)="checkboxChange($event)">
+</st>
+<div class="match-fail-record">
+  <div class="title">主数据匹配失败记录： <button nz-button nzType="primary" [nzLoading]="reCleanLoading" [nzSize]="'small'"
+      (click)="reClean()" [disabled]="is_import_finished != 0">重新清洗</button>
+  </div>
+  <nz-descriptions [nzColumn]="3" [nzSize]="'small'" nzBordered>
+    <ng-container>
+      <nz-descriptions-item nzTitle="商业主数据">
+        <div class="match-fail-item" *ngFor="let item of deliveryList; let i = index">
+          <div class="match-fail-item-title">{{item}}</div>
+          <span class="match-fail-item-btn" (click)="createBusinessAlias(item,i)">创建别名</span>
+        </div>
+      </nz-descriptions-item>
+    </ng-container>
+    <ng-container>
+      <nz-descriptions-item nzTitle="货品主数据">
+        <div class="match-fail-item" *ngFor="let item of goodsList; let i = index">
+          <div class="match-fail-item-title"><span>{{item.goods_name}}</span><span>({{item.goods_type}})</span></div>
+          <span class="match-fail-item-btn" (click)="createGoodsAlias(item,i)">创建别名</span>
+        </div>
+      </nz-descriptions-item>
+    </ng-container>
+    <ng-container>
+      <nz-descriptions-item nzTitle="终端主数据">
+        <div class="match-fail-item" *ngFor="let item of terminalList; let i = index">
+          <div class="match-fail-item-title">{{item}}</div>
+          <span class="match-fail-item-btn" (click)="createTerminalAlias(item,i)">创建别名</span>
+        </div>
+      </nz-descriptions-item>
+    </ng-container>
+  </nz-descriptions>
+</div>

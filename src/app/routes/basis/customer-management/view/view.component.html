@@ -1,0 +1,155 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> {{i?.name}}
+  </div>
+</ng-template>
+
+<fs-view-container [styles]="{'overflow-y': 'auto'}" [title]="title" (prev)="prev()" (next)="next()" [loading]="!i"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout [isExpandRightCol]="false">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>
+            <b>基础数据</b>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="headerColumn" [data]="i">
+            <!-- ERP业务员 -->
+            <ng-template sv-row="operator" let-item>
+              <span class="pr-xs gray-400">{{item?.operator?.id}}</span>
+              <span>{{item?.operator?.name}}</span>
+            </ng-template>
+            <!-- 状态 -->
+            <ng-template sv-row="status" let-item>
+              <span [ngClass]="item.status ? 'green' : 'red'">{{item.status ? '正常' : '禁用'}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <!-- left con -->
+      <div class="left-con" [ngStyle]="{'display': i ? '' : 'none'}">
+        <nz-tabset [nzAnimated]="false" [(nzSelectedIndex)]='tabsIndex' [nzTabBarGutter]="6"
+          (nzSelectedIndexChange)="tabsChange($event)">
+          <nz-tab [nzTitle]="contactTitle">
+            <ng-template #contactTitle>
+              联系人
+              ({{relations?.count?.contact}})
+            </ng-template>
+            <ng-template #contactContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="pricereqTitle">
+            <ng-template #pricereqTitle>
+              价格申请
+              ({{relations?.count?.price_request}})
+            </ng-template>
+            <ng-template #pricereqContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="priceTitle">
+            <ng-template #priceTitle>
+              客户价格
+              ({{relations?.count?.price}})
+            </ng-template>
+            <ng-template #priceContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="visitTitle">
+            <ng-template #visitTitle>
+              商机
+              ({{relations?.count?.visit}})
+            </ng-template>
+            <ng-template #visitContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="saleRecordTitle">
+            <ng-template #saleRecordTitle>
+              备案
+              ({{relations?.count?.sale_record}})
+            </ng-template>
+            <ng-template #salerecordContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="saleRequestTitle">
+            <ng-template #saleRequestTitle>
+              销售申请
+              ({{relations?.count?.sale_request}})
+            </ng-template>
+            <ng-template #salereqContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="settlementTitle">
+            <ng-template #settlementTitle>
+              JS
+              ({{relations?.count?.settlement}})
+            </ng-template>
+            <ng-template #settlementApplyContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="agreementTitle">
+            <ng-template #agreementTitle>
+              销售协议
+              ({{relations?.count?.agreement}})
+            </ng-template>
+            <ng-template #saleagreementContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="paymentconfirmTitle">
+            <ng-template #paymentconfirmTitle>
+              电汇认款
+              ({{relations?.count?.dh_payment}})
+            </ng-template>
+            <ng-template #paymentconfirmContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="honorcheckitemTitle">
+            <ng-template #honorcheckitemTitle>
+              承兑认款
+              ({{relations?.count?.cd_payment}})
+            </ng-template>
+            <ng-template #honorcheckitemContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="transferPaymentTitle">
+            <ng-template #transferPaymentTitle>
+              转款明细
+              ({{relations?.count?.transfer_payment}})
+            </ng-template>
+            <ng-template #transferPaymentContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="beginbalanceTitle">
+            <ng-template #beginbalanceTitle>
+              期初余额
+              ({{relations?.count?.qc_payment}})
+            </ng-template>
+            <ng-template #beginbalanceContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="bondTitle">
+            <ng-template #bondTitle>
+              保证金
+              ({{relations?.count?.bond}})
+            </ng-template>
+            <ng-template #bondListconfirmContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="promoterManagementTitle">
+            <ng-template #promoterManagementTitle>
+              推广人
+              ({{relations?.count?.promoter}})
+            </ng-template>
+            <ng-template #promoterManagementContainer></ng-template>
+          </nz-tab>
+        </nz-tabset>
+      </div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

@@ -1,0 +1,62 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card class="main-list" [nzBordered]="isCardBordered">
+    <div class="fun-bar">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'searchPromoterManagement')"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button class="ml-sm" acl [acl-ability]="'promoter.create'" nz-button nzType="primary" (click)="add()">新增</button>
+      <button acl [acl-ability]="'promoter.merge'" [disabled]="selectedRows.length <= 1" class="ml-sm" nz-button
+        nzType="primary" (click)="merge()">推广人合并</button>
+      <span class="point ml-sm">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- id -->
+      <ng-template st-row="id" let-item>
+        <span *ngIf="item._auth.edit; else elseBlock" class="cursor blue" (click)="view(item.id)">{{item.id}}</span>
+        <ng-template #elseBlock>
+          <span>{{item.id}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 我的 -->
+      <ng-template st-row="favor" let-item>
+        <span class="cursor" (click)="favor(item)">
+          <i nz-popover [nzContent]="item.favor ? '已加入' : '未加入'" nz-icon nzType="heart"
+            [ngClass]="item.favor ? 'green' : ''" [theme]="item.favor ? 'fill' : 'outline'"></i>
+        </span>
+      </ng-template>
+      <!-- 客户 -->
+      <ng-template st-row="customers" let-item>
+        <div *ngFor="let customer of item.customers">
+          <span class="blue point mr-sm" (click)="viewCustomer(customer.id)">{{customer.id}}</span>
+          <span>{{customer.name}}</span>
+        </div>
+      </ng-template>
+      <!-- 创建人 -->
+      <ng-template st-row="creator" let-item>
+        <fs-user-tooltip [data]="item.creator"></fs-user-tooltip>
+      </ng-template>
+      <!-- 修改人 -->
+      <ng-template st-row="updater" let-item>
+        <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+      </ng-template>
+    </st>
+  </nz-card>
+  <ng-template #viewContainer></ng-template>
+</div>

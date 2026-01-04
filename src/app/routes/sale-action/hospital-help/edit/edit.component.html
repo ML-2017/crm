@@ -1,0 +1,205 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增医院协访</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-divider nzOrientation="left" [nzText]="baseDivider"></nz-divider>
+  <ng-template #baseDivider>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    基础信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>协访名称</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="collaborative_name" nz-input placeholder="请填写协访名称" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>协访类型</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="collaborative_type" nzPlaceHolder="请选择协访类型"
+        (ngModelChange)="collaborativeableChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of collaboraType"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>产品线</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="product_line" nzPlaceHolder="请选择产品线">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of branchingType"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>费用</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="number" formControlName="fee" nz-input placeholder="请填写费用" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>是否领料</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="is_apply_material" nzPlaceHolder="请选择是否领料"
+        (ngModelChange)="pickingChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of pickingTypes"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.is_apply_material==1">
+    <nz-form-label [nzSpan]="4" nzRequired>领用原由</nz-form-label>
+    <nz-form-control [nzSpan]="20" nzErrorTip="必填项">
+      <input type="text" formControlName="apply_material_reason" nz-input placeholder="请填写领用原由">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.collaborative_type===2">
+    <nz-form-label [nzSpan]="4" nzRequired>学术专员</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="academic_specialist_id" [data]="academic_specialist_data"
+        [params]="lecturerConfig.params" [url]="lecturerConfig.url" [modalSize]="lecturerConfig.modalSize"
+        [tableColumn]="lecturerConfig.columns" [showTable]="lecturerConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-divider nzOrientation="left" [nzText]="baseDivider1"></nz-divider>
+  <ng-template #baseDivider1>
+    <i nz-icon nzType="profile" theme="outline"></i>
+    申请信息
+  </ng-template>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>协访日期</nz-form-label>
+    <nz-form-control [nzSpan]="20" nzErrorTip="必填项">
+      <nz-date-picker formControlName="collaborative_date" nzPlaceHolder="请选择协访日期"></nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>省份</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="province_id" [data]="provinceData" [params]="provinceConfig.params"
+        [url]="provinceConfig.url" [modalSize]="provinceConfig.modalSize" [tableColumn]="provinceConfig.columns"
+        [showTable]="provinceConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>区域负责人</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="area_director_id" [data]="area_director_data"
+        [params]="collaborativeVisitConfig.params" [url]="collaborativeVisitConfig.url"
+        [modalSize]="collaborativeVisitConfig.modalSize" [tableColumn]="collaborativeVisitConfig.columns"
+        [showTable]="collaborativeVisitConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>协访目的</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="collaborative_target" placeholder="请填写协访目的"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>医院名称</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="hospital_id" [data]="hospital_data" [url]="hospitalListConfig.url"
+        [params]="hospitalListConfig.params" [scroll]="hospitalListConfig.scroll"
+        [rowClassName]="hospitalListConfig.rowClassName" [modalSize]="hospitalListConfig.modalSize"
+        [tableColumn]="hospitalListConfig.columns" [showTable]="hospitalListConfig.showTable"
+        (selectChange)="hospitalChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>医院等级</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzAllowClear]="true" formControlName="level_id" nzPlaceHolder="请选择医院等级">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of hospitalLevel"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>科室名称</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="hospital_department" [data]="dept" [url]="hospitalDeptListConfig.url"
+        [params]="hospitalDeptListConfig.params" [scroll]="hospitalDeptListConfig.scroll"
+        [rowClassName]="hospitalDeptListConfig.rowClassName" [modalSize]="hospitalDeptListConfig.modalSize"
+        [filter_name]="hospitalDeptListConfig.filterName" [tableColumn]="hospitalDeptListConfig.columns"
+        [showTable]="hospitalDeptListConfig.showTable" [resProcess]="departmentRes"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.collaborative_type==1">
+    <nz-form-label [nzSpan]="4" nzRequired>协访产品(部门)</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="goods_ids" [data]="goods" [url]="deptGoodsSelectConfig.url"
+        [params]="deptGoodsSelectConfig.params" [scroll]="deptGoodsSelectConfig.scroll"
+        [rowClassName]="deptGoodsSelectConfig.rowClassName" [modalSize]="deptGoodsSelectConfig.modalSize"
+        [tableColumn]="deptGoodsSelectConfig.columns" [showTable]="deptGoodsSelectConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.collaborative_type==2">
+    <nz-form-label [nzSpan]="4" nzRequired>协访产品(所有)</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="goods_ids" [data]="goods" [url]="goodsDataListConfig.url"
+        [params]="goodsDataListConfig.params" [scroll]="goodsDataListConfig.scroll"
+        [rowClassName]="goodsDataListConfig.rowClassName" [modalSize]="goodsDataListConfig.modalSize"
+        [tableColumn]="goodsDataListConfig.columns" [showTable]="goodsDataListConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">专家姓名</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="expert_name" nz-input placeholder="请填写专家姓名" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">专家等级</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="expert_level" nz-input placeholder="请填写专家等级" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">院内职务</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="inner_job" nz-input placeholder="请填写院内职务" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">社会职务</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="social_job" nz-input placeholder="请填写社会职务" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>现销量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-group>
+        <input type="text" formControlName="sale_number" nz-input placeholder="请填写现销量" />
+      </nz-input-group>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="loadingBtn" nz-popconfirm
+        nzPopconfirmTitle="保存草稿&提交OA审批?" (nzOnConfirm)="confirm('OA')" (nzOnCancel)="cancel('draft')"
+        nzPopconfirmPlacement="topLeft" nzCancelText="保存草稿" nzOkText='提交OA审批'>
+        保存
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

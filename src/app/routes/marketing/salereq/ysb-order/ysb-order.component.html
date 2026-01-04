@@ -1,0 +1,34 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+</div>
+<div class="terminal-manage set-divider-color">
+    <st #st [data]="url" [columns]="dtlColumns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+        [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+        [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+        [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+        [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+        (error)="error($event)">
+        <ng-template st-row="appName" let-item>
+            <div *ngFor="let item of item?.order_data?.drugInfo">
+                {{item.appName}}
+            </div>
+        </ng-template>
+        <ng-template st-row="newQty" let-item>
+            <div *ngFor="let item of item?.order_data?.drugInfo">
+                {{item.newQty}}
+            </div>
+        </ng-template>
+        <ng-template st-row="price" let-item>
+            <div *ngFor="let item of item?.order_data?.drugInfo">
+                {{item.price}}
+            </div>
+        </ng-template>
+        <ng-template st-row="newAmount" let-item>
+            <div *ngFor="let item of item?.order_data?.drugInfo">
+                {{item.newAmount}}
+            </div>
+        </ng-template>
+    </st>
+</div>
+<div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+</div>

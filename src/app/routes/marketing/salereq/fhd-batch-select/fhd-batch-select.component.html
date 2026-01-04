@@ -1,0 +1,29 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">发货数量：{{record.quantity}}</div>
+</div>
+<div class="fun-group">
+  销售日期从到：<nz-range-picker nzFormat="yyyy-MM-dd" [nzAllowClear]="false" [(ngModel)]="dateRange"
+    (ngModelChange)="onChangeDate($event)"></nz-range-picker>
+  <span class="ml-sm">货品批号：</span><input style="width: 140px;" nz-input placeholder="请输入货品批号"
+    [(ngModel)]="params.goods_batch" />
+  <button class="ml-sm" nz-button nzType="primary" (click)="searchFrom()">搜索</button>
+  <button class="ml-sm" nz-button (click)="reset()">重置</button>
+</div>
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: 'max-content' }" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+  (error)="STConfig.error($event)" (change)="checkboxChange($event)">
+  <!-- 数量 -->
+  <ng-template st-row="quantity" let-item>
+    <nz-input-number nzPlaceHolder="填写数量" [nzDisabled]="item.available_quantity==0" [(ngModel)]="item.quantity"
+      nzSize="small" [nzMin]="minNumber(item.available_quantity)"
+      [nzMax]="maxNumber(item.available_quantity)"></nz-input-number>
+  </ng-template>
+</st>
+<div class=" modal-footer">
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button type="submit" nzType="primary" [disabled]="countQuantityTotal !== record.quantity" (click)="save()"
+    [nzLoading]="salereqService?.http?.loading">保存</button>
+</div>

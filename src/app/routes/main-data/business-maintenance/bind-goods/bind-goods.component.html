@@ -1,0 +1,55 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    货品信息关联
+  </div>
+</div>
+<nz-spin *ngIf="!data.length" class="modal-spin"></nz-spin>
+<nz-transfer #transfer *ngIf="data.length"
+  [nzDataSource]="data"
+  [nzShowSearch]="showSearch"
+  [nzListStyle]="{width: '50%'}"
+  [nzRenderList]="[renderList, renderList]">
+  <ng-template
+    #renderList
+    let-items
+    let-direction="direction"
+    let-stat="stat"
+    let-disabled="disabled"
+    let-onItemSelectAll="onItemSelectAll"
+    let-onItemSelect="onItemSelect">
+    <nz-table
+      #tableTpl
+      [nzData]="convertItems(items)"
+      nzSize="small">
+      <thead>
+        <tr>
+          <th
+            nzShowCheckbox
+            [nzChecked]="stat.checkAll"
+            [nzIndeterminate]="stat.checkHalf"
+            (nzCheckedChange)="onItemSelectAll($event)"></th>
+          <th>货品ID</th>
+          <th>货品名称</th>
+          <th>货品规格</th>
+          <th>所属公司</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let data of tableTpl.data" (click)="onItemSelect(data)">
+          <td
+            nzShowCheckbox
+            [nzChecked]="data.checked"
+            (nzCheckedChange)="onItemSelect(data)"></td>
+          <td>{{data.key}}</td>
+          <td>{{data.title}}</td>
+          <td>{{data.type}}</td>
+          <td>{{data.sys_company_name}}</td>
+        </tr>
+      </tbody>
+    </nz-table>
+  </ng-template>
+</nz-transfer>
+<div class="modal-footer">
+  <button nz-button type="button" (click)="close()">取消</button>
+  <button nz-button type="submit" nzType="primary" (click)="save()">确定</button>
+</div>

@@ -1,0 +1,24 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <app-report-components-month-search [isAdvancedSearch]="false" format="YYYY=MM-DD" class="d-inline-block" placeholder="请选择计提月度"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)">
+      </app-report-components-month-search>
+      <button acl [acl-ability]="'report.salary_withdraw.export'" nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="工资统计报表"
+        [http-url]="exportUrl" http-method="POST">导出</button>
+      <button acl [acl-ability]="'report.salary_withdraw.generate'" nz-button class="ml-sm" nzType="default" (click)="showExport()">生成</button>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- ID -->
+      <ng-template st-row="id" let-item>
+        <a (click)="view(item)">{{item.id}}</a>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

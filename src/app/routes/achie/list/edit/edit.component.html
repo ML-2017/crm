@@ -1,0 +1,86 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>制定年度指标</span>
+  </div>
+</div>
+<form *ngIf="record" nz-form [formGroup]="validateForm" (ngSubmit)="sumbit(validateForm.value)">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>年份</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <nz-year-picker formControlName="year" nzPlaceHolder="年份"></nz-year-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item formGroupName="type1">
+    <nz-form-label [nzSpan]="6">任务-金额（万元）</nz-form-label>
+    <nz-form-control class="month_group" [nzSpan]="18">
+      <input type="number" formControlName="month_1" nz-input placeholder="1月份" />
+      <input type="number" formControlName="month_2" nz-input placeholder="2月份" />
+      <input type="number" formControlName="month_3" nz-input placeholder="3月份" />
+      <input type="number" formControlName="month_4" nz-input placeholder="4月份" />
+      <input type="number" formControlName="month_5" nz-input placeholder="5月份" />
+      <input type="number" formControlName="month_6" nz-input placeholder="6月份" />
+      <input type="number" formControlName="month_7" nz-input placeholder="7月份" />
+      <input type="number" formControlName="month_8" nz-input placeholder="8月份" />
+      <input type="number" formControlName="month_9" nz-input placeholder="9月份" />
+      <input type="number" formControlName="month_10" nz-input placeholder="10月份" />
+      <input type="number" formControlName="month_11" nz-input placeholder="11月份" />
+      <input type="number" formControlName="month_12" nz-input placeholder="12月份" />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item formGroupName="type2">
+    <nz-form-label [nzSpan]="6">任务-分数（万分）</nz-form-label>
+    <nz-form-control class="month_group" [nzSpan]="18">
+      <input type="number" formControlName="month_1" nz-input placeholder="1月份" />
+      <input type="number" formControlName="month_2" nz-input placeholder="2月份" />
+      <input type="number" formControlName="month_3" nz-input placeholder="3月份" />
+      <input type="number" formControlName="month_4" nz-input placeholder="4月份" />
+      <input type="number" formControlName="month_5" nz-input placeholder="5月份" />
+      <input type="number" formControlName="month_6" nz-input placeholder="6月份" />
+      <input type="number" formControlName="month_7" nz-input placeholder="7月份" />
+      <input type="number" formControlName="month_8" nz-input placeholder="8月份" />
+      <input type="number" formControlName="month_9" nz-input placeholder="9月份" />
+      <input type="number" formControlName="month_10" nz-input placeholder="10月份" />
+      <input type="number" formControlName="month_11" nz-input placeholder="11月份" />
+      <input type="number" formControlName="month_12" nz-input placeholder="12月份" />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item formGroupName="type3">
+    <nz-form-label [nzSpan]="6">基数-金额（万元）</nz-form-label>
+    <nz-form-control class="month_group" [nzSpan]="18">
+      <input type="number" formControlName="month_1" nz-input placeholder="1月份" />
+      <input type="number" formControlName="month_2" nz-input placeholder="2月份" />
+      <input type="number" formControlName="month_3" nz-input placeholder="3月份" />
+      <input type="number" formControlName="month_4" nz-input placeholder="4月份" />
+      <input type="number" formControlName="month_5" nz-input placeholder="5月份" />
+      <input type="number" formControlName="month_6" nz-input placeholder="6月份" />
+      <input type="number" formControlName="month_7" nz-input placeholder="7月份" />
+      <input type="number" formControlName="month_8" nz-input placeholder="8月份" />
+      <input type="number" formControlName="month_9" nz-input placeholder="9月份" />
+      <input type="number" formControlName="month_10" nz-input placeholder="10月份" />
+      <input type="number" formControlName="month_11" nz-input placeholder="11月份" />
+      <input type="number" formControlName="month_12" nz-input placeholder="12月份" />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item formGroupName="type4">
+    <nz-form-label [nzSpan]="6">基数-分数（万分）</nz-form-label>
+    <nz-form-control class="month_group" [nzSpan]="18">
+      <input type="number" formControlName="month_1" nz-input placeholder="1月份" />
+      <input type="number" formControlName="month_2" nz-input placeholder="2月份" />
+      <input type="number" formControlName="month_3" nz-input placeholder="3月份" />
+      <input type="number" formControlName="month_4" nz-input placeholder="4月份" />
+      <input type="number" formControlName="month_5" nz-input placeholder="5月份" />
+      <input type="number" formControlName="month_6" nz-input placeholder="6月份" />
+      <input type="number" formControlName="month_7" nz-input placeholder="7月份" />
+      <input type="number" formControlName="month_8" nz-input placeholder="8月份" />
+      <input type="number" formControlName="month_9" nz-input placeholder="9月份" />
+      <input type="number" formControlName="month_10" nz-input placeholder="10月份" />
+      <input type="number" formControlName="month_11" nz-input placeholder="11月份" />
+      <input type="number" formControlName="month_12" nz-input placeholder="12月份" />
+    </nz-form-control>
+  </nz-form-item>
+  <div class="submit-buttons">
+    <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+      [nzLoading]="_achieService.http.loading">保存</button>
+    <button nz-button (click)="resetForm($event)">重置</button>
+  </div>
+</form>

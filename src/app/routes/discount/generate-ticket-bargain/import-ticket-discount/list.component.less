@@ -1,0 +1,58 @@
+@import url('../../../../../styles/theme.less');
+
+::ng-deep {
+  .fun-bar {
+    display: flex;
+    min-height: 52px;
+    padding: 10px 20px;
+    background: @white;
+    align-items: flex-start;
+    justify-content: space-between;
+    .upload-file-list {
+      width: 100%;
+      margin-top: 10px;
+      &:empty {
+        display: none;
+      }
+      .item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 0;
+        margin: 0 10px;
+        color: darken(@gray-400, 16%);
+        .remove-icon {
+          cursor: pointer;
+          margin-left: 20px;
+        }
+        &:hover {
+          color: @blue;
+          .remove-icon {
+            color: @red;
+          }
+        }
+      }
+    }
+  }
+}
+
+.match-fail-record {
+  padding: 12px;
+  .title {
+    font-size: @font-size-base;
+    margin-bottom: 10px;
+  }
+
+  .match-fail-item {
+    display: flex;
+    align-items: center;
+    .match-fail-item-title {
+      font-size: @font-size-base;
+      margin-right: 30px;
+    }
+    .match-fail-item-btn {
+      color: @blue;
+      cursor: pointer;
+    }
+  }
+}

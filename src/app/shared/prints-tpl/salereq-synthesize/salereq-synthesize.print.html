@@ -1,0 +1,83 @@
+<div class="print-wraper">
+    <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+        <ng-template #message>
+            未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar"
+                target="_blank">Lodop插件</a>后刷新页面
+        </ng-template>
+    </nz-alert>
+    <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+        <ng-template #checkedLodop>
+            <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境, 请稍后...
+        </ng-template>
+    </nz-alert>
+
+    <!-- 打印区 -->
+    <div *ngIf="!error && isLoadLodop" class="print">{{papers}}
+        <div class="fun-bar" *ngIf="data; else elseBlock">
+            <nz-select class="paper-size" [(ngModel)]="paperSize" nzPlaceHolder="请选择纸张大小">
+                <nz-option nzValue="a4" nzLabel="A4纸"></nz-option>
+                <nz-option nzValue="a5" nzLabel="A5纸"></nz-option>
+            </nz-select>
+            <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)"
+                [nzLoading]="transfersService?.http?.loading">打印预览</button>
+            <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()"
+                [nzLoading]="transfersService?.http?.loading">直接打印</button>
+            <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+                <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+            </nz-select>
+        </div>
+        <ng-template #elseBlock>
+            <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+            <div class="text-center red" *ngIf="!loading">{{data.length === 0 ? '没有可打印的数据' : ''}}</div>
+        </ng-template>
+    </div>
+    <!-- 打印记录列表 -->
+    <div class="print-history">
+        <st #print_st [data]="printUrl" size="small" [req]="{params: printParams}"
+            [res]="{reName:{list: 'data',  total: 'count'}}" [columns]="printColumns"></st>
+    </div>
+</div>
+<style type="text/css">
+    .print-tpl {
+        display: none;
+    }
+</style>
+<!-- 打印模板 -->
+<div class="print-tpl" #printTplBody id="print-tpl-body">
+    <table width="100%" style="font-family: '黑体'; font-size: 14px; border: none; border-collapse:collapse;" border='1'
+        cellspacing="0" cellpadding="6">
+        <thead>
+            <tr>
+                <td colspan="9" align="center" style="border: none; font-size: 20px; padding-top: 40px;">
+                    <b>客户到款通知单1</b>
+                </td>
+            </tr>
+        </thead>
+    </table>
+</div>
+<!-- 打印模板1 -->
+<div class="print-tpl" #printTplBody1 id="print-tpl-body1">
+    <table width="100%" style="font-family: '黑体'; font-size: 14px; border: none; border-collapse:collapse;" border='1'
+        cellspacing="0" cellpadding="6">
+        <thead>
+            <tr>
+                <td colspan="9" align="center" style="border: none; font-size: 20px; padding-top: 40px;">
+                    <b>客户到款通知单2</b>
+                </td>
+            </tr>
+        </thead>
+    </table>
+</div>
+<!-- 打印模板2 -->
+<div class="print-tpl" #printTplBody2 id="print-tpl-body2">
+    <table width="100%" style="font-family: '黑体'; font-size: 14px; border: none; border-collapse:collapse;" border='1'
+        cellspacing="0" cellpadding="6">
+        <thead>
+            <tr>
+                <td colspan="9" align="center" style="border: none; font-size: 20px; padding-top: 40px;">
+                    <b>客户到款通知单3</b>
+                </td>
+            </tr>
+        </thead>
+    </table>
+</div>

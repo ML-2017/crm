@@ -1,0 +1,196 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title"># {{ record.id }}</div>
+</div>
+<!-- 标签页 -->
+<nz-tabset>
+  <nz-tab *ngFor="let tab of tabs" [nzTitle]="tabTitle">
+    <div *ngIf="tab == '电汇'">
+      <st size="small" [loading]="_salereqService.http.loading" [bordered]="true" [ps]="100" [page]="{ show: false }"
+        [data]="dh" [columns]="dh_columns" [body]="bodyTpl" (change)="dhChange($event)">
+        <!-- 区域经理 -->
+        <ng-template st-row="manager" let-item>
+          <span class="pr-xs gray-400">{{ item.manager_id }}</span>
+          <span>{{ item?.manager?.name }}</span>
+        </ng-template>
+        <!-- 部门 -->
+        <ng-template st-row="dept" let-item>
+          <span class="pr-xs gray-400">{{ item.dept_id }}</span>
+          <span>{{ item?.dept?.name }}</span>
+        </ng-template>
+        <!-- 审核状态 -->
+        <ng-template st-row="status" let-item>
+          <span *ngIf="item.cverifyer; else elseBlock">
+            <nz-tag nzColor="green">已审核</nz-tag>
+          </span>
+          <ng-template #elseBlock><nz-tag nzColor="">未审核</nz-tag></ng-template>
+        </ng-template>
+        <ng-template #bodyTpl let-s>
+          <ng-container>
+            <tr>
+              <td>合计</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td>{{listData?.dh_total?.iqrmoney_total}}</td>
+              <td>{{listData?.dh_total?.hx_money_total}}</td>
+              <td>{{listData?.dh_total?.available_hx_money}}</td>
+              <td></td>
+              <td></td>
+            </tr>
+          </ng-container>
+        </ng-template>
+      </st>
+    </div>
+    <div *ngIf="tab == '承兑'">
+      <st size="small" [loading]="_salereqService.http.loading" [bordered]="true" [ps]="100" [page]="{ show: false }"
+        [data]="cd" [columns]="cd_columns" [body]="bodyTpl" (change)="cdChange($event)">
+        <!-- 区域经理 -->
+        <ng-template st-row="manager" let-item>
+          <span class="pr-xs gray-400">{{ item.manager_id }}</span>
+          <span>{{ item?.manager?.name }}</span>
+        </ng-template>
+        <!-- 部门 -->
+        <ng-template st-row="dept" let-item>
+          <span class="pr-xs gray-400">{{ item.dept_id }}</span>
+          <span>{{ item?.dept?.name }}</span>
+        </ng-template>
+        <ng-template #bodyTpl let-s>
+          <ng-container>
+            <tr>
+              <td>合计</td>
+              <td></td>
+              <td></td>
+              <td>{{listData?.cd_total?.iqrmoney_total}}</td>
+              <td>{{listData?.cd_total?.hx_money_total}}</td>
+              <td>{{listData?.cd_total?.available_hx_money}}</td>
+              <td></td>
+              <td></td>
+            </tr>
+          </ng-container>
+        </ng-template>
+      </st>
+    </div>
+    <div *ngIf="tab == '期初'">
+      <st size="small" [loading]="_salereqService.http.loading" [bordered]="true" [ps]="100" [page]="{ show: false }"
+        [data]="qc" [columns]="qc_columns" [body]="bodyTpl" (change)="qcChange($event)">
+        <!-- 业务员 -->
+        <ng-template st-row="operator" let-item>
+          <span class="pr-xs gray-400">{{ item.operator_id }}</span>
+          <span>{{ item.operator.name }}</span>
+        </ng-template>
+        <!-- 客户 -->
+        <ng-template st-row="company" let-item>
+          <span class="pr-xs gray-400">{{ item.delivery_company_id }}</span>
+          <span>{{ item?.delivery_company?.name }}</span>
+        </ng-template>
+        <ng-template #bodyTpl let-s>
+          <ng-container>
+            <tr>
+              <td>合计</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td>{{listData?.qc_total?.zk_money_total}}</td>
+              <td>{{listData?.qc_total?.bzj_money_total}}</td>
+              <td></td>
+            </tr>
+          </ng-container>
+        </ng-template>
+      </st>
+    </div>
+    <div *ngIf="tab == '转款'">
+      <st size="small" [loading]="_salereqService.http.loading" [bordered]="true" [ps]="100" [page]="{ show: false }"
+        [data]="zk" [columns]="zk_columns" [body]="bodyTpl" (change)="zkChange($event)">
+        <!-- 区域经理 -->
+        <ng-template st-row="manager" let-item>
+          <span class="pr-xs gray-400">{{ item.manager_id }}</span>
+          <span>{{ item?.manager?.name }}</span>
+        </ng-template>
+        <!-- 部门 -->
+        <ng-template st-row="dept" let-item>
+          <span class="pr-xs gray-400">{{ item.dept_id }}</span>
+          <span>{{ item?.dept?.name }}</span>
+        </ng-template>
+        <ng-template st-row="delivery_company" let-item>
+          <span class="pr-xs gray-400">{{ item.delivery_company_id }}</span>
+          <span>{{ item?.delivery_company?.name }}</span>
+        </ng-template>
+        <ng-template #bodyTpl let-s>
+          <ng-container>
+            <tr>
+              <td>合计</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td>{{listData?.zk_total?.amount_total}}</td>
+              <td>{{listData?.zk_total?.hx_money_total}}</td>
+              <td>{{listData?.zk_total?.available_hx_money}}</td>
+            </tr>
+          </ng-container>
+        </ng-template>
+      </st>
+    </div>
+    <ng-template #tabTitle>
+      {{ tab }}
+      <span *ngIf="tab == '电汇'">({{ dh.length }})</span>
+      <span *ngIf="tab == '承兑'">({{ cd.length }})</span>
+      <span *ngIf="tab == '期初'">({{ qc.length }})</span>
+      <span *ngIf="tab == '转款'">({{ zk.length }})</span>
+    </ng-template>
+  </nz-tab>
+</nz-tabset>
+<!-- 脚 -->
+<div class="modal-footer">
+  <div style="float: left;">
+    核销金额：<input style="width: auto;" type="number" placeholder="请填写核销金额" nz-input [(ngModel)]="amount" />
+    <i class="p-sm" nz-icon nzType="exclamation-circle" nzTheme="outline"></i>不填写核销全部金额(默认值是[价税合计]-[已核销金额])
+  </div>
+  <button nz-button type="button" (click)="close()">关闭</button>
+  <button nz-button type="submit" nzType="primary" (click)="submit()" [nzLoading]="_salereqService.http.loading">
+    确定核销
+  </button>
+</div>
+<!-- 核销结果展示 -->
+<ng-template #hxDone>
+  <st *ngIf="hxDoneData.length > 0" size="small" [data]="hxDoneData" [columns]="columns" [page]="{ show: false }"
+    [bordered]="true">
+    <!-- 唯一编号 -->
+    <ng-template st-row="identifier" let-item>
+      <!-- 是否电汇 -->
+      <div *ngIf="item.dh_id">
+        <nz-tag nzColor="#87d068">电汇认款单</nz-tag>
+        <span>{{ item.dh_id }}</span>
+      </div>
+      <!-- 是否承兑 -->
+      <div *ngIf="item.cd_id">
+        <nz-tag nzColor="#f50">承兑认款单</nz-tag>
+        <span>{{ item.cd_id }}</span>
+      </div>
+      <!-- 是否期初 -->
+      <div *ngIf="item.qc_id">
+        <nz-tag nzColor="#2db7f5">期初数据</nz-tag>
+        <span *ngIf="item.type == 1; else elseBlock"><nz-tag nzColor="#87d068">电汇</nz-tag></span>
+        <ng-template #elseBlock><nz-tag nzColor="#f50">承兑</nz-tag></ng-template>
+        <span>{{ item.qc_id }}</span>
+      </div>
+    </ng-template>
+    <!-- ERP发货单行编码 -->
+    <ng-template st-row="fhd_auto_id" let-item>
+      {{ item.fhd_auto_id }}
+      <nz-tag nzColor="#2db7f5" *ngIf="item.has_js">已参与JS</nz-tag>
+    </ng-template>
+    <!-- 发货单同步ID -->
+    <ng-template st-row="fhd_id" let-item>
+      <span *ngIf="item.fhd_id; elseFhd">{{ item.fhd_id }}</span>
+      <ng-template #elseFhd>未同步</ng-template>
+    </ng-template>
+  </st>
+</ng-template>

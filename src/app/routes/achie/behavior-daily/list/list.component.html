@@ -1,0 +1,160 @@
+<div class="list-wrap page" *ngIf="personnel.length>0">
+  <div class="left">
+    <nz-tree [nzData]="personnel" nzBlockNode nzExpandAll [nzTreeTemplate]="TreeTpl">
+      <ng-template #TreeTpl let-node let-origin="origin">
+        <span class="ant-tree-node-content-wrapper" [ngClass]="{ 'ant-tree-node-selected': node.key == dept_id }"
+          (click)="changeDept(node)">{{node.title}}</span>
+      </ng-template>
+    </nz-tree>
+  </div>
+  <div class="right">
+    <nz-card [nzBordered]="isCardBordered">
+      <div class="fun-group">
+        <p class="title">关键字搜索：</p> <input style="width: 140px;" nz-input placeholder="请输入关键字搜索"
+          [(ngModel)]="params.keyword" />
+        <p class="title ml8">销售经理：</p> <input style="width: 120px" nz-input placeholder="请输入销售经理"
+          [(ngModel)]="params.user_name" />
+        <p class="title ml8">实际拜访时段：</p> <nz-range-picker style="width: 200px;" [nzAllowClear]="true"
+          [(ngModel)]="dateRange" (ngModelChange)="onChangeDate($event)"></nz-range-picker>
+        <p class="title ml8">是否有日报：</p>
+        <nz-select [(ngModel)]="params.have_report" nzPlaceHolder="请选择">
+          <nz-option [nzValue]="1" nzLabel="是"></nz-option>
+          <nz-option [nzValue]="0" nzLabel="否"></nz-option>
+        </nz-select>
+        <button class="ml-sm" nz-button nzType="primary" (click)="searchFrom()">搜索</button>
+        <button class="ml-sm" nz-button nzType="default" (click)="searchReset()">重置</button>
+        <button nz-button down-file class="ml-sm" http-method="POST" nzType="primary" [http-data]="params"
+          file-name="{{year}}-工作事项统计.xlsx" [http-url]="exportUrl">导出</button>
+      </div>
+      <!--table-->
+      <div class="pb-lg">
+        <nz-table #table #st nzBordered nzSize="small" [nzScroll]="tableData?.length?{ x: '1300px' }:{}"
+          [nzData]="tableData" [nzLoading]="isLoading" [nzFrontPagination]="false" [nzTotal]="total"
+          [(nzPageIndex)]="pi" [(nzPageSize)]="ps" [nzShowQuickJumper]="true" [nzShowSizeChanger]="true"
+          (nzPageIndexChange)="changePageIndex($event)" (nzPageSizeChange)="changePageSize($event)">
+          <thead>
+            <tr *ngIf="intraday">
+              <th *ngFor="let col of columns">
+                {{ col.title }}
+              </th>
+            </tr>
+            <tr *ngIf="!intraday">
+              <th *ngFor="let col of columnsList">
+                {{ col.title }}
+              </th>
+            </tr>
+          </thead>
+          <tbody *ngIf="intraday">
+            <tr *ngFor="let item of table.data; let i = index">
+              <ng-container *ngFor="let col of columns">
+                <td>
+                  <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                  <span *ngIf="col?.render == 'name'">
+                    <span class="gray-400 mr-sm">{{item?.id}}</span>
+                    <span>{{item?.name}}</span>
+                  </span>
+                  <span *ngIf="col?.render == 'date'">
+                    <span>{{item?.data[0]?.date}}</span>
+                  </span>
+                  <span *ngIf="col?.render == 'work_report'">
+                    <span *ngIf="item?.data[0]?.work_report; else elseBlock"><i class="green" nz-icon nzType="check"
+                        nzTheme="outline"></i></span>
+                    <ng-template #elseBlock>
+                      <span><i class="red" nz-icon nzType="close" nzTheme="outline"></i></span>
+                    </ng-template>
+                  </span>
+                  <span *ngIf="col?.render == 'evection'">
+                    <span *ngIf="item?.data[0]?.evection>0; else elseBlock">是</span>
+                    <ng-template #elseBlock>
+                      <span>否</span>
+                    </ng-template>
+                  </span>
+                  <span *ngIf="col?.render == 'visit_plan'">
+                    <span *ngIf="item?.data[0]?.visit_plan>0; else elseBlock">是</span>
+                    <ng-template #elseBlock>
+                      <span>否</span>
+                    </ng-template>
+                  </span>
+                  <span *ngIf="col?.render == 'unvisited_matters'">
+                    <span>{{item?.data[0]?.unvisited_matters}}</span>
+                  </span>
+                  <span *ngIf="col?.render == 'customer_visit'">
+                    <span>{{item?.data[0]?.customer_visit}}</span>
+                  </span>
+                  <span *ngIf="col?.render == 'delivery_company_visit'">
+                    <span>{{item?.data[0]?.delivery_company_visit}}</span>
+                  </span>
+                  <span *ngIf="col?.render == 'hospital_visit'">
+                    <span>{{item?.data[0]?.hospital_visit}}</span>
+                  </span>
+                  <span *ngIf="col?.render == 'terminal_visit'">
+                    <span>{{item?.data[0]?.terminal_visit}}</span>
+                  </span>
+                </td>
+              </ng-container>
+            </tr>
+          </tbody>
+          <tbody *ngIf="!intraday">
+            <tr *ngFor="let item of table.data; let i = index">
+              <ng-container *ngFor="let col of columnsList">
+                <td>
+                  <span *ngIf="!col?.render">{{ deepGet(item, col.index) }}</span>
+                  <span *ngIf="col?.render == 'name'">
+                    <span class="gray-400 mr-sm">{{item?.id}}</span>
+                    <span>{{item?.name}}</span>
+                  </span>
+                  <div *ngIf="col?.render == 'collect'">
+                    <nz-table [nzSize]="size" [nzPageSize]="100" #basicTable [nzData]="item.data">
+                      <thead>
+                        <tr>
+                          <th>日期</th>
+                          <th>工作日报</th>
+                          <th>出差</th>
+                          <th>外出</th>
+                          <th>非拜访事项</th>
+                          <th>客户拜访</th>
+                          <th>商业拜访</th>
+                          <th>医院拜访</th>
+                          <th>终端拜访</th>
+                        </tr>
+                      </thead>
+          <tbody>
+            <tr *ngFor="let data of basicTable.data">
+              <td>{{data.date}}</td>
+              <td>
+                <span *ngIf="data.work_report; else elseFalse"><i class="green" nz-icon nzType="check"
+                    nzTheme="outline"></i></span>
+                <ng-template #elseFalse>
+                  <span><i class="red" nz-icon nzType="close" nzTheme="outline"></i></span>
+                </ng-template>
+              </td>
+              <td>
+                <span *ngIf="data.evection>0; else elseEvection">是</span>
+                <ng-template #elseEvection>
+                  <span>否</span>
+                </ng-template>
+              </td>
+              <td>
+                <span *ngIf="data.visit_plan>0; else elseVisit_plan">是</span>
+                <ng-template #elseVisit_plan>
+                  <span>否</span>
+                </ng-template>
+              </td>
+              <td>{{data.unvisited_matters}}</td>
+              <td>{{data.customer_visit}}</td>
+              <td>{{data.delivery_company_visit}}</td>
+              <td>{{data.hospital_visit}}</td>
+              <td>{{data.terminal_visit}}</td>
+            </tr>
+          </tbody>
+        </nz-table>
+      </div>
+      </td>
+      </ng-container>
+      </tr>
+      </tbody>
+      </nz-table>
+  </div>
+  </nz-card>
+</div>
+</div>

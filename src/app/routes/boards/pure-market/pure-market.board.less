@@ -1,0 +1,142 @@
+@import url('../../../../styles/theme.less');
+@import url('./mixins.less');
+
+::ng-deep {
+  #scale-box {
+    padding: 20px !important;
+  }
+}
+
+.kernel-board-page {
+  position: relative;
+  height: 100vh;
+  color: #ffffff;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  background-color: #060819;
+  background-size: cover;
+  overflow: hidden;
+  background-image: url('../../../../assets/board/bg_.jpg');
+  /** 禁用选择文字 */
+  * {
+    user-select: none;
+  }
+
+  ::ng-deep {
+    .title {
+      font-family: DeliciousRoman;
+      font-size: 20px;
+      margin-left: 14px !important;
+      > span {
+        background-image: linear-gradient(to bottom, #f3fbfe, #79d9f6);
+        background-clip: text;
+        color: transparent;
+      }
+    }
+  }
+
+  .page-title {
+    height: 88px;
+    background-image: url('../../../../assets/board/top-title-bg_.png');
+    background-size: 100% 100%;
+    padding-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin: -20px 0 0;
+
+    .text {
+      text-align: center;
+      font-size: 30px;
+      background-image: linear-gradient(to bottom, #f3fbfe, #a2e6f9);
+      background-clip: text;
+      color: transparent;
+      font-family: DeliciousRoman;
+    }
+    .time {
+      position: absolute;
+      left: 0;
+      top: 10px;
+      color: #366bfb;
+      font-family: futuraBig;
+      font-size: 16px;
+    }
+
+    .main-btns {
+      position: absolute;
+      right: 49px;
+      top: 49px;
+      display: flex;
+      align-items: center;
+      font-family: DeliciousRoman;
+      font-size: @font-size-xlg;
+      .item {
+        width: 100px;
+        height: 35px;
+        cursor: pointer;
+        text-align: center;
+        line-height: 35px;
+        background-image: url('../../../../assets/board/menu-bg1.png');
+        background-repeat: no-repeat;
+        background-size: contain;
+        margin-right: 10px;
+        &:hover,
+        &.active {
+          color: #41d86d;
+        }
+      }
+    }
+  }
+
+  .page-left {
+    width: 480px;
+    height: 100%;
+    padding-top: 14px;
+    border-radius: 16px;
+    background: rgba(8, 11, 27, 0.8);
+    .time-text {
+      font-size: 36px;
+      font-weight: 400;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .day-text,
+    .week-text {
+      font-size: 22px;
+      color: #1ba2da;
+      line-height: 1;
+    }
+  }
+
+  .page-right {
+    width: 440px;
+    height: 100%;
+    padding-top: 14px;
+    border-radius: 16px;
+    background-color: #080b1b;
+    background: rgba(8, 11, 27, 0.8);
+  }
+
+  .page-center {
+    padding: 0 15px;
+    height: 100%;
+    background-image: url('../../../../assets/board/map-chart-bg.png');
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+    background-position: center 60px;
+  }
+}
+
+.title-content {
+  position: relative;
+  .title-link {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    font-size: 12px;
+    transform: translateY(-50%);
+    cursor: pointer;
+  }
+}

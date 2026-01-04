@@ -1,0 +1,170 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!isEdit; else elseBlock">新增会议总结</span>
+    <ng-template #elseBlock>
+      <span>编辑会议总结</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="set-divider-color" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <!-- 核算月份1 -->
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>核算月份</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项">
+      <nz-month-picker formControlName="accounting_month" nzPlaceHolder="请选择核算月份" [nzSize]="size"></nz-month-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="6" nzRequired>实际区域学术人员</nz-form-label>
+    <nz-form-control [nzSpan]="18">
+      <fs-select-table formControlName="lecturer_id" [data]="customer" [params]="lecturerConfig.params"
+        [url]="lecturerConfig.url" [modalSize]="lecturerConfig.modalSize" [tableColumn]="lecturerConfig.columns"
+        [showTable]="lecturerConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>实际参会人数</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="actual_participants" nz-input placeholder="请填写实际参会人数">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>实际会议费用</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="actual_cost" nz-input placeholder="请填写实际会议费用">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>实际专家费用</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="number" formControlName="actual_specialist_cost" nz-input placeholder="请填写实际专家费用">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>会议效果</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="meeting_effect" nz-input placeholder="请填写会议效果"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="record.type==1">
+    <nz-form-label [nzSpan]="5" nzRequired>代理商反馈</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="agent_feedback" nz-input placeholder="请填写代理商反馈"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="record.type==0">
+    <nz-form-label [nzSpan]="5" nzRequired>医生反馈</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="doctor_feedback" nz-input placeholder="请填写医生反馈"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>解决方法</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="solution" nz-input placeholder="请填写解决方法"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>经验总结</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="summarize_experience" nz-input placeholder="请填写经验总结"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>物料使用情况</nz-form-label>
+    <nz-form-control [nzSpan]="19" nzErrorTip="必填项(请输入数字)">
+      <input type="text" formControlName="material_usage" nz-input placeholder="请填写物料使用情况">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="record.type==1">
+    <nz-form-label [nzSpan]="5" nzRequired>后续计划</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <textarea rows="3" formControlName="follow_up_plan" nz-input placeholder="请填写后续计划"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>签到表</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <nz-upload nzAction="/attach/upload?op_id=67008" [nzAccept]="fileType" nzListType="picture-card"
+        [(nzFileList)]="signFileList" [nzShowButton]="signFileList.length < 1" [nzPreview]="handlePreview"
+        (nzChange)="signChange($event)">
+        <i nz-icon nzType="plus"></i>
+        <div class="ant-upload-text">Upload</div>
+      </nz-upload>
+      <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null"
+        (nzOnCancel)="previewVisible = false">
+        <ng-template #modalContent>
+          <img [src]="previewImage" [ngStyle]="{ width: '100%' }" />
+        </ng-template>
+      </nz-modal>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>授课人现场照片</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <div>
+        <nz-upload nzAction="/attach/upload?op_id=67007" [nzAccept]="fileType" nzListType="picture-card"
+          [(nzFileList)]="siteFileList" [nzShowButton]="siteFileList.length < 3" [nzPreview]="handlePreview"
+          (nzChange)="siteChange($event)">
+          <i nz-icon nzType="plus"></i>
+          <div class="ant-upload-text">Upload</div>
+        </nz-upload>
+      </div>
+      <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null"
+        (nzOnCancel)="previewVisible = false">
+        <ng-template #modalContent>
+          <img [src]="previewImage" [ngStyle]="{ width: '100%' }" />
+        </ng-template>
+      </nz-modal>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>现场PPT照片</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <div>
+        <nz-upload nzAction="/attach/upload?op_id=67011" [nzAccept]="fileType" nzListType="picture-card"
+          [(nzFileList)]="pptFileList" [nzShowButton]="pptFileList.length < 5" [nzPreview]="handlePreview"
+          (nzChange)="pptChange($event)">
+          <i nz-icon nzType="plus"></i>
+          <div class="ant-upload-text">Upload</div>
+        </nz-upload>
+      </div>
+      <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null"
+        (nzOnCancel)="previewVisible = false">
+        <ng-template #modalContent>
+          <img [src]="previewImage" [ngStyle]="{ width: '100%' }" />
+        </ng-template>
+      </nz-modal>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="5" nzRequired>现场全景照片</nz-form-label>
+    <nz-form-control [nzSpan]="19">
+      <div>
+        <nz-upload nzAction="/attach/upload?op_id=67012" [nzAccept]="fileType" nzListType="picture-card"
+          [(nzFileList)]="panoramaFileList" [nzShowButton]="panoramaFileList.length < 5" [nzPreview]="handlePreview"
+          (nzChange)="panoramaChange($event)">
+          <i nz-icon nzType="plus"></i>
+          <div class="ant-upload-text">Upload</div>
+        </nz-upload>
+      </div>
+      <nz-modal [nzVisible]="previewVisible" [nzContent]="modalContent" [nzFooter]="null"
+        (nzOnCancel)="previewVisible = false">
+        <ng-template #modalContent>
+          <img [src]="previewImage" [ngStyle]="{ width: '100%' }" />
+        </ng-template>
+      </nz-modal>
+    </nz-form-control>
+  </nz-form-item>
+  <!-- 结束 -->
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid" [nzLoading]="loadingBtn">
+        保存
+      </button>
+      <button nz-button (click)="close($event)">关闭</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

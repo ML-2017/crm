@@ -1,0 +1,21 @@
+<div [ngClass]="loading ? 'disabled' : ''" class="button">
+    <span (click)="download()">{{loading ? '导出中' : '导出'}}</span>
+    <i [class]="visible ? 'anticon anticon-setting selected' : 'anticon anticon-setting'" nz-icon [nzType]="loading ? 'loading' : 'setting'" (click)="deploy($event)"></i>
+</div>
+<div class="checkbox-wraper" (click)="$event.stopPropagation()" *ngIf="visible">
+    <div class="title"
+        nz-checkbox
+        [(nzChecked)]="allChecked"
+        [nzIndeterminate]="indeterminate"
+        (nzCheckedChange)="checkAll($event)">
+        选择导出列
+    </div>
+    <!-- 设置导出列 -->
+    <nz-checkbox-wrapper style="width: 100%;" (nzOnChange)="onChange($event)">
+        <div nz-row>
+            <div nz-col [nzSpan]="checkboxSpanNum" *ngFor="let item of columns">
+                <label nz-checkbox [nzValue]="item.index" [(ngModel)]="item.checked">{{item.title}}</label>
+            </div>
+        </div>
+    </nz-checkbox-wrapper>
+</div>

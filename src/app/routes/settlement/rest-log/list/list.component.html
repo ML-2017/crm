@@ -1,0 +1,61 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'restlog_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <!-- <fs-export-xlsx class="pl-sm" [url]="url" [params]="params" [columns]="columns" [fileName]="'尾款记录'"></fs-export-xlsx> -->
+      <button acl [acl-ability]="'settlement.rest_log.create'" nz-button nzType="primary" class="ml-sm"
+        (click)="add()">新增</button>
+      <button acl [acl-ability]="'settlement.rest_log.export'" nz-button down-file class="ml-sm" nzType="primary"
+        [http-data]="exportParams" file-name="尾款记录" [http-url]="exportUrl">导出</button>
+      <nz-popconfirm acl [acl-ability]="'settlement.rest_log.destroy'" [nzTitle]="'确定要批量删已选项？'"
+        (nzOnConfirm)="remove()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="danger" nz-popconfirm>删除</button>
+      </nz-popconfirm>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" (error)="error($event)"
+      (change)="checkboxChange($event)">
+      <!-- 费用形式 -->
+      <ng-template st-row="fy_type" let-item>
+        <span>{{ item?.settlement_fy_type_name }}</span>
+        <span class="ml-sm blue">{{ item?.settlement_fy_kd }}%</span>
+      </ng-template>
+      <!-- 部门表头 -->
+      <ng-template st-row="dept" type="title" let-t>
+        <fs-dept-filter [titleText]="t.title?.text" [data]="dept_data" (confirm)="filterConfirm($event)"
+          (reset)="filterReset($event)"></fs-dept-filter>
+      </ng-template>
+      <ng-template st-row="customer" let-item>
+        <span class="pr-xs gray-400">{{item.customer_id}}</span>
+        <span>{{item.customer_name}}</span>
+      </ng-template>
+      <ng-template st-row="promoter" let-item>
+        <span class="pr-xs gray-400">{{item.promoter_id}}</span>
+        <span>{{item.promoter_name}}</span>
+      </ng-template>
+      <ng-template st-row="creator" let-item>
+        <span class="pr-xs gray-400">{{item.creator_id}}</span>
+        <span>{{item.creator_name}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

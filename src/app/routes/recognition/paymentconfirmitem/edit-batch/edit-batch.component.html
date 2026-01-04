@@ -1,0 +1,67 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <span *ngIf="record.id; else add">编辑 {{ record.id }} 信息</span>
+  <ng-template #add>新增</ng-template>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form *ngIf="i" nz-form [formGroup]="validateForm" (ngSubmit)="submitForm($event, validateForm.value)">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>款项</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      {{dhPaymentIds}}
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>部门</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-tree-select [nzDisabled]="true" nzShowSearch formControlName="dept_id" nzPlaceHolder="请选择部门"
+        [nzDropdownStyle]="{height: '50vh'}" [nzDefaultExpandAll]="true" [nzNodes]="deptOptions"></nz-tree-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>区域经理</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table [disabled]="isCommon" formControlName="manager_id" [data]="userData" [url]="ufUserConfig.url"
+        [params]="ufUserConfig.params" [modalSize]="ufUserConfig.modalSize" [tableColumn]="ufUserConfig.columns"
+        [showTable]="ufUserConfig.showTable" (selectChange)="userChange($event)"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>业务员</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table [disabled]="isCommon" formControlName="operator_id" [data]="operatorData" [url]="operatorConfig.url"
+        [params]="operatorConfig.params" [modalSize]="operatorConfig.modalSize" [resProcess]="operatorConfig.resProcess"
+        [tableColumn]="operatorConfig.columns" [showTable]="operatorConfig.showTable"
+        (clearChange)="clear('operator')"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>款项类型</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select [nzDisabled]="true" nzAllowClear nzPlaceHolder="请选择款项类型" formControlName="ckxtype"
+        (ngModelChange)="ckxtypeChange($event)">
+        <nz-option [nzLabel]="item.label" [nzValue]="item.value" *ngFor="let item of ckxtypeData"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="isCjztype">
+    <nz-form-label [nzSpan]="4" nzRequired>借支类别</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select nzAllowClear nzPlaceHolder="请选择借支类别" formControlName="cjztype">
+        <nz-option [nzLabel]="item.label" [nzValue]="item.value" *ngFor="let item of cjztypeData"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.ckxtype == 2">
+    <nz-form-label [nzSpan]="4" nzRequired>推广保证金</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <input type="number" nz-input formControlName="tg_bond_money" placeholder="请填写推广保证金金额" />
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid || disabled"
+        [nzLoading]="_paymentConfirmService.http.loading">提交</button>
+      <button nz-button (click)="resetForm($event)">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

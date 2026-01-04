@@ -1,0 +1,161 @@
+@import url('../../../../../styles/theme.less');
+
+.title {
+  width: calc(100% - 15px);
+  height: 34px;
+  margin: 0 auto;
+  background: url('../../../../../assets/board/title_bg.png');
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  padding-left: 36px;
+  box-sizing: border-box;
+  & > span {
+    display: block;
+    width: calc(100% / 3);
+    line-height: 36px;
+    text-align: center;
+    font-size: 16px;
+    margin-right: 7px;
+    background-image: linear-gradient(to bottom, #f3fbfe, #a2e6f9);
+    background-clip: text;
+    color: transparent;
+  }
+}
+.content {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  .left-title {
+    width: 36px;
+    height: 100%;
+    background: rgba(0, 72, 255, 0.1);
+    font-size: 15px;
+    color: #24bbfd !important;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    margin-right: 7px;
+    & > span {
+      display: block;
+      height: 50%;
+      width: 20px;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+  .right-data {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .right-data-content {
+      width: 32%;
+      height: 100%;
+      background: rgba(0, 72, 255, 0.1);
+      border-radius: 10px;
+      position: relative;
+      &::after {
+        display: none;
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        content: ' ';
+        width: 100%;
+        height: 10px;
+        background: url('../../../../../assets/board/subtitle-bg.png') center
+          top no-repeat;
+        background-size: 100% auto;
+      }
+
+      .amount,
+      .point {
+        height: 50%;
+        padding: 2% 10px;
+        .percent {
+          font-family: futuraBig;
+          height: 58px;
+          text-align: center;
+          color: #40da6c;
+          font-size: @font-size-xlg * 1.5;
+          background-image: url('../../../../../assets/board/amount-score-bg.png');
+          background-repeat: no-repeat;
+          background-size: contain;
+          background-position: center bottom;
+        }
+        .data {
+          position: relative;
+          margin: 6px 0;
+          background-image: linear-gradient(to bottom, #123f5c, transparent, #123f5c);
+          >div {
+            position: relative;
+            z-index: 10;
+            white-space: nowrap;
+            span {
+              font-family: futuraMedium;
+              font-weight: bold;
+            }
+          }
+
+          &:before {
+            position: absolute;
+            content: '';
+            display: inline-block;
+            width: 34px;
+            height: 100%;
+            left: 0;
+            top: 0;
+            background-image: linear-gradient(to right, #061234, transparent);
+          }
+          &:after {
+            position: absolute;
+            content: '';
+            display: inline-block;
+            width: 34px;
+            height: 100%;
+            right: 0;
+            top: 0;
+            background-image: linear-gradient(to left, #061234, transparent);
+          }
+        }
+        .basic {
+          white-space: nowrap;
+          .tag {
+            background: #1d3c8f;
+            border-radius: 10px;
+            padding: 2px 8px;
+            line-height: 12px;
+            font-size: @font-size-base - 1;
+            margin-right: 4px;
+          }
+          .rate {
+            font-family: futuraMedium;
+            font-weight: bold;
+          }
+        }
+        .icon {
+          color: #fe6663;
+          margin-left: 6px;
+        }
+      }
+
+      .amount {
+
+      }
+      .point {
+        background: url('../../../../../assets/board/subtitle-bg.png');
+        background-repeat: no-repeat;
+        background-size: contain;
+        background-position: center top;
+      }
+    }
+  }
+}

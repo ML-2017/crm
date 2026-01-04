@@ -1,0 +1,102 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" style="left: 244px"
+    [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'jzblb_search', null,{},searchCallback)"
+        class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto"
+        [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'fleeing.handle.dtl.register.export'" nz-button down-file class="ml-sm"
+        nzType="primary" [http-data]="exportParams" file-name="窜货登记表" [http-url]="exportUrl">导出</button>
+    </div>
+    <nz-spin [nzSpinning]="loading">
+      <!--table-->
+      <nz-table #st nzBordered nzSize="small" [nzData]="data"
+        [nzWidthConfig]="['50px','50px','50px','60px','90px','90px','100px','80px','130px','90px','90px','100px','110px','100px','150px','150px',
+        '80px','80px','80px','80px','110px','170px','90px','140px','90px','90px','90px','90px','90px','90px','110px','100px','90px','70px','70px',
+        '220px','80px','80px','80px','80px','80px','80px','80px','160px','100px','100px','100px','100px','100px','100px','80px','130px','300px','300px','250px']"
+        [nzFrontPagination]="false" [nzTotal]="total" [(nzPageIndex)]="pi" [(nzPageSize)]="ps"
+        [nzShowQuickJumper]="true" [nzShowSizeChanger]="true" (nzPageIndexChange)="changePageIndex($event)"
+        (nzPageSizeChange)="changePageSize($event)" [nzShowTotal]="totalTemplate">
+        <thead>
+          <tr>
+            <th rowspan="2">编号</th>
+            <th rowspan="2">年度</th>
+            <th rowspan="2">季度</th>
+            <th rowspan="2">来源</th>
+            <th rowspan="2">登记日期</th>
+            <th rowspan="2">发货日期</th>
+            <th colspan="14">窜货方（-）</th>
+            <th colspan="15">被窜货方（+）</th>
+            <th colspan="4">处理结果</th>
+            <th colspan="2">分值调整（分）</th>
+            <th colspan="2">金额调整（元）</th>
+            <th rowspan="2">是否计被窜方管理层业绩</th>
+            <th rowspan="2">窜货完结日期</th>
+            <th rowspan="2">被窜完结日期</th>
+            <th rowspan="2">是否交保证金</th>
+            <th rowspan="2">窜货超出时间</th>
+            <th rowspan="2">被窜超出时间</th>
+            <th rowspan="2">窜货扣款制度</th>
+            <th rowspan="2">窜货件数</th>
+            <th rowspan="2">窜货分类</th>
+            <th rowspan="2">备注</th>
+            <th rowspan="2">窜货原因分析及杜绝措施</th>
+            <th rowspan="2">窜货公司</th>
+          </tr>
+          <tr>
+            <th>窜货业务员</th>
+            <th>窜货省份</th>
+            <th>区域经理</th>
+            <th>产品线经理</th>
+            <th>办事处主任</th>
+            <th>片区经理</th>
+            <th>协议区域</th>
+            <th>办事处</th>
+            <th>产品</th>
+            <th>规格</th>
+            <th>批号</th>
+            <th>箱码</th>
+            <th>盒码</th>
+            <th>价格</th>
+            <th>被窜省份/地区</th>
+            <th>购买窜货的终端(商业名称)</th>
+            <th>购货售价</th>
+            <th>影响到的终端或医院</th>
+            <th>发货单号</th>
+            <th>被窜业务员</th>
+            <th>区域经理</th>
+            <th>产品线经理</th>
+            <th>办事处主任</th>
+            <th>片区经理</th>
+            <th>协议区域</th>
+            <th>办事处</th>
+            <th>发现日期</th>
+            <th>是否处理</th>
+            <th>曾经处理</th>
+            <th>处理结果</th>
+            <th>处罚金额</th>
+            <th>凭证费用</th>
+            <th>合计</th>
+            <th>窜货方(-)</th>
+            <th>被窜方(+)</th>
+            <th>窜货方(-)</th>
+            <th>被窜方(+)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of st.data">
+            <td *ngFor="let col of tableColumn">{{deepGet(item, col.index)}}</td>
+          </tr>
+        </tbody>
+      </nz-table>
+      <ng-template #totalTemplate let-total> 共 {{ total }} 条</ng-template>
+    </nz-spin>
+  </nz-card>
+</div>

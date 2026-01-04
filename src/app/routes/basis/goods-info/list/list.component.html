@@ -1,0 +1,67 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'searchGoodsInfo')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'goodsdept.create'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <span acl [acl-ability]="'goodsdept.destroy'" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger" class="ml-sm">删除</button>
+      </span>
+      <button nz-button class="ml-sm" nzType="primary" (click)="batchBusinessWhite()">批量设置商业公司黑/白名单</button>
+      <span nz-popconfirm nzTitle="确认启用选中项吗?" (nzOnConfirm)="enable()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="primary" class="ml-sm">启用</button>
+      </span>
+      <span nz-popconfirm nzTitle="确认禁用选中项吗?" (nzOnConfirm)="disable()">
+        <button [disabled]="!selectedRows.length" nz-button nzType="primary" class="ml-sm">禁用</button>
+      </span>
+      <button nz-button class="ml-sm" (click)="import()">导入</button>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+      <span class="red ml-lg">*注意：价格变更后，会导致客户价格失效，请先到【客户价格】模块进行调价后再做价格变更。</span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <ng-template st-row="goods_dept" let-dept>
+        <span class="gray-400 pr-sm">{{dept?.goods_dept_id}}</span>
+        <span>{{dept?.goods_dept?.name}}</span>
+        <span class="blue point" *ngIf="dept?.goods_dept?.depts.length>0" nz-popover nzPopoverTitle="部门"
+          [nzPopoverContent]="contentTemplate" nzPopoverPlacement="leftBottom">
+          [更多]
+        </span>
+        <ng-template #contentTemplate>
+          <div style="max-height:420px;overflow-y: auto">
+            <p *ngFor="let role of dept?.goods_dept?.depts">{{role.name}}</p>
+          </div>
+        </ng-template>
+      </ng-template>
+      <ng-template st-row="factory" let-factory>
+        {{factory?.goods?.factory_name}}
+      </ng-template>
+      <ng-template st-row="point" let-point>
+        {{point?.point_type_name}}
+      </ng-template>
+      <!-- 状态 -->
+      <ng-template st-row="status" let-item>
+        <nz-switch [nzDisabled]="!item._auth.edit" [ngModel]="!!item.status" nzCheckedChildren="正常"
+          nzUnCheckedChildren="禁用" [nzLoading]="item.loading" (ngModelChange)="changeStatus($event,item)"></nz-switch>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

@@ -1,0 +1,270 @@
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [expand]="expandTpl"
+  [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+  [bordered]="STConfig.bordered" [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{ x: '1000px' }" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" [expandAccordion]="false"
+  (error)="error($event)" (change)="checkboxChange($event)">
+  <!-- 配送公司 -->
+  <ng-template st-row="ccusname" let-item>
+    <span class="pr-xs gray-400">{{ item?.fhd?.delivery_company_id }}</span>
+    <span>{{ item?.fhd?.ccusname }}</span>
+  </ng-template>
+  <!-- 货品 -->
+  <ng-template st-row="goods" let-item>
+    <span class="pr-xs gray-400">{{ item?.goods?.id }}</span>
+    <span class="pr-xs">{{ item?.goods?.name }}</span>
+  </ng-template>
+  <!-- js数量/js金额 -->
+  <ng-template st-row="fh+js" let-item>
+    {{ item.js_quantity }}/{{ item.js_amount }}
+  </ng-template>
+  <ng-template #expandTpl let-item let-index="index" let-column="column">
+    <table class="expandTpl" *ngIf="item">
+      <thead>
+        <th width="246px">单号</th>
+        <th width="240px">货品信息</th>
+        <th width="200px">结算</th>
+        <th width="230px">发货单信息</th>
+        <th *ngIf="item?.has_cd != 0" width="200px">承兑</th>
+        <th *ngIf="item?.has_dh != 0" width="180px">电汇</th>
+        <th *ngIf="item?.has_discount != 0" width="180px">票折</th>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            <sv-container [col]="1">
+              <fs-sv [columns]="numColumns" [data]="item">
+                <!-- 销售申请单号 -->
+                <ng-template sv-row="sale_request_id" let-item>
+                  <a [routerLink]="['/marketing/salereq', item?.sale_request_id]">{{ item?.sale_request_id }}</a>
+                </ng-template>
+                <!-- ERP发货单号 -->
+                <ng-template sv-row="uf_dl_code" let-item>
+                  <span class="pr-xs">{{ item.uf_dl_code }}</span>
+                  <span>[{{ item?.fhd?.ddate }}]</span>
+                </ng-template>
+                <!-- 备案表编号 -->
+                <ng-template sv-row="saleRecordDtl" let-item>
+                  <a title="备案表ID" [routerLink]="[
+                      '/marketing/salerecord',
+                      item?.sale_record?.id
+                    ]">#{{ item?.sale_record?.id }}</a>
+                  <span title="备案表细单ID" *ngIf="item?.sale_record_dtl">/{{ item?.sale_record_dtl?.id }}</span>
+                  <span class="pl-xs" nz-tooltip nzTooltipTitle="级别">[{{ item.sale_record?.sale_level }}]</span>
+                </ng-template>
+                <!-- 协议表编号 -->
+                <ng-template sv-row="agreement" let-item>
+                  <a [routerLink]="[
+                      '/marketing/saleagreement',
+                      item?.agreement_id
+                    ]" *ngIf="item?.agreement_id">#{{ item?.agreement_id }}</a>
+                </ng-template>
+              </fs-sv>
+            </sv-container>
+            <div *ngIf="item?._verify">
+              <div class="red" *ngFor="let error of item._verify">
+                <i nz-icon nzType="exclamation-circle" nzTheme="outline"></i>
+                <span class="pl-xs">{{ error }}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <sv-container [col]="1">
+              <fs-sv [columns]="goodsColumns" [data]="item"></fs-sv>
+            </sv-container>
+          </td>
+          <td>
+            <sv-container [col]="1">
+              <fs-sv [columns]="JSColumns" [data]="item">
+                <!-- 推广供价 -->
+                <ng-template sv-row="tgPrice" let-item>
+                  <span class="pr-xs">{{ item?.tg_price }}</span>
+                  <i class="red" *ngIf="item.tg_price != item?.sale_request_dtl?.deal_price" nz-tooltip
+                    nzTooltipTitle="结算价和推广供价不一致" nz-icon nzType="exclamation-circle" nzTheme="outline"></i>
+                </ng-template>
+                <!-- 发货方式 -->
+                <ng-template sv-row="fh_type" let-item>
+                  <span>{{ item?.fh_type_name }}</span>
+                  <span class="pl-sm blue">{{ item.fh_kd }}%</span>
+                </ng-template>
+
+                <!-- 一级结算 -->
+                <ng-template sv-row="jsTotal1" let-item>
+                  <span class="pr-xs">{{ item?.fhd.js_total_1 }}</span>
+                  <span>(预占{{ item?.fhd?.js_yz_total_1 }})</span>
+                </ng-template>
+                <!-- 二级结算 -->
+                <ng-template sv-row="jsTotal2" let-item>
+                  <span class="pr-xs">{{ item?.fhd.js_total_2 }}</span>
+                  <span>(预占{{ item?.fhd?.js_yz_total_2 }})</span>
+                </ng-template>
+                <!-- 结算分值 -->
+                <ng-template sv-row="score" let-item>
+                  <span class="pr-xs">{{ item?.fhd?.settled_score_all }}</span>
+                  <span>(预占{{ item?.fhd?.occupied_score }})</span>
+                </ng-template>
+              </fs-sv>
+            </sv-container>
+          </td>
+          <td>
+            <sv-container [col]="1">
+              <fs-sv [columns]="invoiceColumns" [data]="item">
+                <ng-template sv-row="fhd" let-item>
+                  <span class="pr-xs gray-400">{{ item?.fhd?.ccuscode }}</span>
+                  <span>{{ item?.fhd?.ccusname }}</span>
+                </ng-template>
+              </fs-sv>
+            </sv-container>
+          </td>
+          <td [attr.colspan]="item?.has_cd != 0 ? 1 : 2" *ngIf="item?.has_cd != 0">
+            <sv-container [col]="1">
+              <fs-sv [columns]="honorColumns" [data]="item"></fs-sv>
+            </sv-container>
+          </td>
+          <td [attr.colspan]="item?.has_dh != 0 ? 1 : 2">
+            <sv-container [col]="1">
+              <fs-sv [columns]="telegraphicColumns" [data]="item"></fs-sv>
+            </sv-container>
+          </td>
+          <td *ngIf="item?.has_discount != 0">
+            <sv-container [col]="1">
+              <fs-sv [columns]="discountColumns" [data]="item"></fs-sv>
+            </sv-container>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="4">
+            <!-- 是否承兑 -->
+            <div *ngIf="item?.has_cd">
+              承兑：({{ item?.cg_price | parsefloat }}-{{
+              item?.tg_price | parsefloat
+              }})*{{ item?.cd_quantity }}*<span *ngIf="record.fy_type != 7 && record.fy_type != 8">(1 - {{
+                item?.fhd_itaxrate }}%)*</span>[1-({{ item?.cd_kd }}%+{{ record?.fh_kd }}%+{{
+              record?.jz_kd
+              }}%)]*(1-{{ record?.fy_kd }}%)<span *ngIf="item?.js_type == 5">
+                - [({{ item?.tg_price | parsefloat }}+({{
+                item?.cg_price | parsefloat
+                }}-{{ item?.tg_price | parsefloat }})*{{
+                item?.fhd_itaxrate
+                }}%)*10%/360*100]*{{ item?.cd_quantity }}</span>
+              = <span class="text-blue">{{ item?.js_cd_amount }}</span>
+            </div>
+            <!-- 是否电汇 -->
+            <div *ngIf="item?.has_dh">
+              电汇：({{ item?.cg_price | parsefloat }}-{{
+              item?.tg_price | parsefloat
+              }})*{{ item?.dh_quantity }}*<span *ngIf="record.fy_type != 7 && record.fy_type != 8">(1-{{
+                item?.fhd_itaxrate }}%)*</span>[1-({{ item?.dh_kd }}%+{{ item?.fh_kd }}%+{{
+              record?.jz_kd
+              }}%)]*(1-{{ record?.fy_kd }}%)<span *ngIf="item?.js_type == 5">
+                - [({{ item?.tg_price | parsefloat }}+({{
+                item?.cg_price | parsefloat
+                }}
+                - {{ item?.tg_price | parsefloat }})*{{
+                item?.fhd_itaxrate
+                }}%)*10%/360*100]*{{ item?.dh_quantity }}</span>
+              =
+              <span class="text-blue">{{
+                item?.js_dh_amount | parsefloat
+                }}</span>
+            </div>
+            <!-- 杂费 -->
+            <div *ngIf="item?.fee_amount > 0">
+              杂费：{{ item?.fee_amount }}*(1-{{ record.zdzf_kd }}%) =
+              <span class="text-blue">{{
+                item.fee_kd_amount | parsefloat
+                }}</span>
+            </div>
+          </td>
+          <td colspan="2">
+            <span>总计: </span>
+            <div class="d-inline-block" *ngIf="item.js_type">
+              {{ item.js_cd_amount | parsefloat }}+{{
+              item.js_dh_amount | parsefloat
+              }}<span *ngIf="record?.zdzf_type == 2; else elseTotal">-{{ item.fee_kd_amount | parsefloat
+                }}</span>-{{item?.ticket_discount_deduct_amount | parsefloat}}=
+              <span class="text-blue">{{ item.js_amount | parsefloat }}</span>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="item.has_discount">
+          <td colspan="6">
+            票折：({{ item.price_from | parsefloat }}-{{
+            item.price_to | parsefloat
+            }}) * {{ item.dh_quantity + item.cd_quantity }} =
+            <span class="text-blue">{{ item.jsl_discount | parsefloat }}</span>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="6">
+            <div class="d-flex">
+              票折抵扣：{{item?.settlement_ticket_discount_ledger_amount_total | parsefloat}}*<span
+                *ngIf="record.fy_type != 7 && record.fy_type != 8">(1-{{
+                item?.fhd_itaxrate }}%)*</span>[1-({{ item?.dh_kd }}%+{{ item?.fh_kd }}%+{{
+              record?.jz_kd
+              }}%)]*(1-{{ record?.fy_kd }}%)<span *ngIf="item?.js_type == 5">
+                - [({{ item?.tg_price | parsefloat }}+({{
+                item?.cg_price | parsefloat
+                }}
+                - {{ item?.tg_price | parsefloat }})*{{
+                item?.fhd_itaxrate
+                }}%)*10%/360*100]*{{ item?.dh_quantity }}</span>
+              =
+              <span class="text-blue">{{
+                item?.ticket_discount_deduct_amount | parsefloat
+                }}</span>
+              <button nz-button nzType="default" nzSize="small" class="ml-md"
+                (click)="viewDeductionDiscount(item)">查看抵扣票折明细</button>
+              <fs-async-export #asyncExport [url]="exportTicketDiscountUrl" [params]="{settlement_dtl_id: item.id}"
+                nz_size="small" btn_text="导出票折"></fs-async-export>
+              <span class="pl-sm orange" *ngIf="item.has_ticket_discount_ledger">
+                <i nz-icon nzType="exclamation-circle" nzTheme="outline"></i>
+                结算的流向中，存在未抵扣完的票折，请继续
+                <span class="blue point" (click)="addDeductionDiscount(item)">关联票折抵扣</span>
+              </span>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="item.js_quantity >= 0">
+          <td colspan="6">
+            <div class="d-inline-block" *ngIf="item?.sale_record?.need_flow != 0">
+              <div class="d-inline-block" *ngIf="item.drug_flow_quantity < item.js_quantity">
+                请继续关联流向，剩余流向数量：{{
+                item.js_quantity - item.drug_flow_quantity
+                }}
+              </div>
+              <div class="d-inline-block" *ngIf="item.drug_flow_quantity > item.js_quantity">
+                关联流向多出了：{{ item.drug_flow_quantity - item.js_quantity }}
+              </div>
+            </div>
+            <div class="d-inline-block" *ngIf="item.drug_flow_count > 0">
+              流向关联完成！ 一共有<span class="red">[{{ item.drug_flow_count }}]</span>条关联流向数据，累计数量 {{ item.drug_flow_quantity }}
+              /
+              {{ item.js_quantity }}
+              <button class="ml-sm" (click)="viewAllFlow(item)" nz-button nzSize="small" nzType="default">
+                查看所有流向
+              </button>
+              <button nz-button down-file nzSize="small" class="ml-sm" nzType="primary"
+                [http-data]="{ settlement_dtl_id: item.id }" file-name="结算细单流向数据" [http-url]="exportUrl">
+                导出流向
+              </button>
+              <span class="pl-sm orange">
+                (温馨提示：【关联备案】之后，流向数据会被自动更新)
+              </span>
+            </div>
+            <div class="d-inline-block" *ngIf="
+                item?.sale_record?.need_flow == 0 && item.drug_flow_count <= 0
+              ">
+              备案表显示不需要流向
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="6">
+            销售申请单备注: {{ item.sale_request?.memo | empty: '无' }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </ng-template>
+</st>

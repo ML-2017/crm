@@ -1,0 +1,39 @@
+@import url('../../../../styles/theme.less');
+
+.visit-view-wrap {
+    position: relative;
+    padding-top: 54px;
+    .title-icon(@color: #00bcd4, @size: @font-size-lg + 4, @padding: 6px 8px) {
+        background: @color;
+        padding: @padding;
+        border-radius: @radiusSmall;
+        color: @white;
+        margin-right: 12px;
+        font-size: @size;
+    }
+
+    .header {
+        border-bottom: solid 1px @gray-200;
+        padding: 10px 18px;
+        position: absolute;
+        background: lighten(@gray-200, 10%);
+        width: 100%;
+        top: 0;
+        .name {
+            font-size: @font-size-md;
+            font-weight: bold;
+            i {
+                .title-icon();
+            }
+        }
+    }
+    .info {
+        padding: 24px 18px 18px;
+        background: @white;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 2px rgba(0, 0, 0, 0.2);
+        * {
+            color: rgba(0,0,0, 0.85);
+        }
+    }
+}

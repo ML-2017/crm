@@ -1,0 +1,130 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (click)="testt($event)" (formReset)="searchReset()"
+        [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div *ngIf="isHideTopTool" class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'invoice_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <fs-async-export acl [acl-ability]="'report.xsmxb.export'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <span acl [acl-ability]="'fhd.hkhx_batch'" class="ml-sm" nz-popconfirm nzTitle="确认自动核销选中项吗?"
+        (nzOnConfirm)="autoHX()">
+        <button [disabled]="!auth.hx" nz-button nzType="default">自动核销</button>
+      </span>
+      <button acl [acl-ability]="'fhd.sbatch'" [disabled]="!auth.sbatch" (nzOnConfirm)="fhdSync('batch')" class="ml-sm"
+        nz-popconfirm nzTitle="确认同步选中项吗?" nz-button nzType="default">同步批号小号</button>
+      <button acl [acl-ability]="'fhd.invoice'" [disabled]="!auth.invoice" (nzOnConfirm)="fhdSync('invoice')"
+        nz-popconfirm nzTitle="确认同步选中项吗?" nz-button nzType="default">同步发票号</button>
+      <span acl [acl-ability]="'fhd.delete'" class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger">删除</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span class="gray-400 pr-xs">{{item.operator_id}}</span>
+        <span>{{item?.operator?.name}}</span>
+      </ng-template>
+      <!-- 销售部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="gray-400 pr-xs">{{item?.dept?.id}}</span>
+        <span>{{item?.dept?.name}}</span>
+      </ng-template>
+      <!-- 协议 -->
+      <ng-template st-row="agreement" let-item>
+        <div *ngIf="item?.sale_request_dtl">
+          <span *ngIf="item?.sale_request_dtl?.agreement_dtl">正</span>
+          <span class="red"
+            *ngIf="!item?.sale_request_dtl?.agreement_dtl&&item?.sale_request_dtl?.loan_agreement">借</span>
+        </div>
+      </ng-template>
+      <!-- 单位名称 -->
+      <ng-template st-row="company" let-item>
+        <span class="pr-xs gray-400">{{item?.company?.id}}</span>
+        <span class="pr-xs">{{item?.company?.name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <div class="goods-name">
+          <span>{{item.goods?.name}}</span>
+          <span>{{item.goods?.type}}</span>
+        </div>
+      </ng-template>
+      <!-- 医院 -->
+      <ng-template st-row="hospital" let-item>
+        <div class="hospital-name">
+          <span>{{item?.hospital?.name}}</span>
+          <span>
+            {{item?.hospital?.province_name}}
+            <span *ngIf="item?.hospital?.province_name">/</span>
+            {{item?.hospital?.city_name}}
+            <span *ngIf="item?.hospital?.city_name">/</span>
+            {{item?.hospital?.district_name}}
+          </span>
+        </div>
+      </ng-template>
+      <!-- 小号 -->
+      <ng-template st-row="s_batch" let-item>
+        <ellipsis length="14" tooltip>{{item?.s_batch}}</ellipsis>
+      </ng-template>
+      <!-- 一级结算 -->
+      <ng-template st-row="js_total_1" let-item>
+        <span class="pr-xs">{{item.js_total_1}}</span>
+        <nz-tag class="d-inline-block" *ngIf="item.jsw_1 == 1" nzColor="#87d068">完</nz-tag>
+      </ng-template>
+      <!-- 二级结算 -->
+      <ng-template st-row="js_total_2" let-item>
+        <span class="pr-xs">{{item.js_total_2}}</span>
+        <nz-tag class="d-inline-block" *ngIf="item.jsw_2 == 1" nzColor="#87d068">完</nz-tag>
+      </ng-template>
+      <!-- 发票号 -->
+      <ng-template st-row="invoice_no" let-item>
+        <span *ngFor="let invoice_dtl of item.invoice_dtls;let i = index">
+          <span *ngIf="i != 0">| </span><a href="javascript:;" class="pr-xs"
+            (click)="showDtlModal(invoice_dtl)">{{invoice_dtl?.invoice?.cinfotypecode}}</a>
+        </span>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <ng-container *ngFor="let c of columns; let i=index">
+            <td *ngIf="!c.acl" [ngClass]="i==0 ? null : c?.className" [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null"
+              [nzRight]="c.fixed == 'right' ? c?.fixedSum : null">
+              <span *ngIf="i==0">
+                合计
+              </span>
+              <span *ngIf="c.statistical">
+                {{s[c.key]?.text | formatCash}}
+              </span>
+            </td>
+            <td *ngIf="c.acl" acl [acl-ability]="c.acl.ability" [ngClass]="i==0 ? null : c?.className"
+              [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null" [nzRight]="c.fixed == 'right' ? c?.fixedSum : null">
+              <span *ngIf="c.statistical">
+                {{s[c.key]?.text | formatCash}}
+              </span>
+            </td>
+          </ng-container>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

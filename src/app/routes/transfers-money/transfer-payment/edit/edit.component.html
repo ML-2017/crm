@@ -1,0 +1,14 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="record.id; else add">编辑 {{ record.id }} 信息</span>
+    <ng-template #add>新增信息</ng-template>
+  </div>
+</div>
+<nz-alert nzType="error" *ngIf="equalFieldAlike" nzBanner nzMessage="转出，转入【单位，业务员，区域经理】字段不能相同"></nz-alert>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<sf *ngIf="i" #sf mode="edit" [schema]="schema" [ui]="ui" [formData]="i" button="none">
+  <div class="modal-footer">
+    <button nz-button type="button" (click)="close()">关闭</button>
+    <button nz-button type="submit" nzType="primary" (click)="save(sf.value)" [disabled]="!sf.valid || equalFieldAlike" [nzLoading]="_transfersService?.http?.loading">保存</button>
+  </div>
+</sf>

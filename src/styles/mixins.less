@@ -1,0 +1,24 @@
+.title-icon(@color: #00bcd4, @size: @font-size-lg + 4, @padding: 6px 8px) {
+    background: @color;
+    padding: @padding;
+    border-radius: @radiusSmall;
+    color: @white;
+    margin-right: 8px;
+    font-size: @size;
+}
+
+.scrollbar-style-mixin(@element-name) {
+  @{element-name} {
+    &::-webkit-scrollbar {
+      height: @scrollbar-width;
+      width: @scrollbar-height;
+    }
+    &::-webkit-scrollbar-track {
+      -webkit-box-shadow: inset 0 0 @scrollbar-width @scrollbar-track-color;
+    }
+    &::-webkit-scrollbar-thumb {
+      background-color: @scrollbar-thumb-color;
+      outline: 1px solid #333;
+    }
+  }
+}

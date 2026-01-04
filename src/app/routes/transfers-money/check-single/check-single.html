@@ -1,0 +1,43 @@
+<!-- 头 -->
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+    <div class="modal-title">
+        <span>批量打印-{{title}}-审单页</span>
+    </div>
+</div>
+<!-- 主体 -->
+<div class="main-body">
+    <div class="card">
+        <div class="header"></div>
+        <div class="body">
+            <table border='1' cellspacing="0" cellpadding="6">
+                <thead>
+                  <tr>
+                    <th bgcolor="#eeeeee" *ngFor="let col of columns">{{col?.title}}</th>
+                    <th width="100px" bgcolor="#eeeeee">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let item of cloneData;let i=index">
+                    <td *ngFor="let col of columns">{{deepGet(item, col.index)}}</td>
+                    <td>
+                        <span class="red point" (click)="clear(item, i)" nz-tooltip [nzTooltipTitle]="tooltip">清除</span>
+                        <span class="pl-xs point blue" (click)="printView(item, i)">打印预览</span>
+                    </td>
+                  </tr>
+                </tbody>
+            </table>
+            <ng-template #tooltip>
+                此操作不会改变真实数据,请放心使用;<br/>
+                可以使用底部[重置数据按钮]来恢复移除项
+            </ng-template>
+        </div>
+    </div>
+</div>
+<!-- 脚 -->
+<div class="modal-footer">
+    <button nz-button (click)="resetData()">重置数据</button>
+    <button nz-button nzType="primary" (click)="batchPrint()">打印全部</button>
+</div>
+<div style="display: none!important;">
+    <ng-template #printTplContainer></ng-template>
+</div>

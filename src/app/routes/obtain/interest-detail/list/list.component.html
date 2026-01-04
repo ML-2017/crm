@@ -1,0 +1,73 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" style="left: 244px"
+    [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'interest_detail_search', null)" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button down-file class="ml-sm" nzType="primary" [http-data]="exportParams" file-name="利息明细表"
+        [http-url]="exportUrl">导出</button>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [multiSort]="STConfig.multiSort" [scroll]="STConfig.scroll"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span
+          class="gray-400 mr-sm">{{item?.record?.dept_id&&item?.record?.dept_id>0?item?.record?.dept_id:null}}</span>
+        <span>{{item?.record?.dept?.name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="creator" let-item>
+        <span class="gray-400 mr-sm">{{item?.creator_id}}</span>
+        <span>{{item?.creator?.name}}</span>
+      </ng-template>
+      <!-- 业务员 -->
+      <ng-template st-row="operator" let-item>
+        <span
+          class="gray-400 mr-sm">{{item?.record?.operator_id&&item?.record?.operator_id>0?item?.record?.operator_id:null}}</span>
+        <span>{{item?.record?.operator?.name}}</span>
+      </ng-template>
+      <!-- 配送公司 -->
+      <ng-template st-row="company" let-item>
+        <span
+          class="gray-400 mr-sm">{{item?.record?.delivery_company_id&&item?.record?.delivery_company_id>0?item?.record?.delivery_company_id:null}}</span>
+        <span>{{item?.record?.company.name}}</span>
+      </ng-template>
+      <!-- 计息类别 -->
+      <ng-template st-row="interest_way_type_name" let-item>
+        <span [class]="item?.interest_way_type==1?'red':''">{{item?.interest_way_type_name}}</span>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <tr class="sum">
+          <td [ngClass]="i==0 ? null : ''" [nzLeft]="c.fixed == 'left' ? c?.fixedSum : null"
+            *ngFor="let c of columns; let i=index">
+            <span *ngIf="i==0">
+              合计
+            </span>
+            <span *ngIf="c.statistical">
+              {{s[c.key]?.text | formatCash}}
+            </span>
+          </td>
+        </tr>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>

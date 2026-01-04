@@ -1,0 +1,124 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span>窜货方</span>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>货品名称</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <fs-select-table formControlName="goods_id" [data]="goodsData" [url]="goodsDataConfig.url"
+        [checkboxTagPath]="goodsDataConfig.checkboxTagPath" [params]="goodsDataConfig.params"
+        [scroll]="goodsDataConfig.scroll" [rowClassName]="goodsDataConfig.rowClassName"
+        [modalSize]="goodsDataConfig.modalSize" [tableColumn]="goodsDataConfig.columns"
+        [showTable]="goodsDataConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>批号</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="batch_no" nz-input placeholder="请填写批号">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>箱码</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="s_batch_no" nz-input placeholder="请填写箱码">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>盒码</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="box_code" nz-input placeholder="请填写盒码">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>发货单号</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="text" formControlName="sale_request_id" nz-input placeholder="请填写发货单号">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">发货日期</nz-form-label>
+    <nz-form-control [nzSpan]="17" nzErrorTip="必填项">
+      <nz-date-picker formControlName="ddate" nzPlaceHolder="请选择发货日期">
+      </nz-date-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">JS价</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="deal_price" nz-input placeholder="请填写JS价">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">发货件数</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="iquantity" nz-input placeholder="请填写发货件数">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">分值</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="score" nz-input placeholder="请填写分值">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货件数</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="ch_iquantity" nz-input placeholder="请填写窜货件数">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货方分值/金额（-）</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <div style="display: flex;align-items: center;">
+        <input type="number" formControlName="score_divide_amount" nz-input placeholder="请填写窜货方分值/金额">
+        <span class="ml-sm red">{{i.red_score_divide_amount}}</span>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>被窜货方分值/金额（+）</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <div style="display: flex;align-items: center;">
+        <input type="number" formControlName="unactive_score_divide_amount" nz-input placeholder="请填写被窜货方分值/金额">
+        <span class="ml-sm red">{{i.red_unactive_score_divide_amount}}</span>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7" nzRequired>窜货扣款制度</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <div style="display: flex;align-items: center;">
+        <input type="number" formControlName="deduction_rule" nz-input placeholder="请填写窜货扣款制度">
+        <span class="ml-sm red">{{i.red_deduction_rule}}</span>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">处罚金额</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="penalty_amount" nz-input placeholder="请填写处罚金额">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="7">凭证费用</nz-form-label>
+    <nz-form-control [nzSpan]="17">
+      <input type="number" formControlName="voucher_fee" nz-input placeholder="请填写凭证费用">
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="_fleeingGoodsService.http.loading">
+        提交
+      </button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length > 0">
+        重置
+      </button>
+    </nz-form-control>
+  </nz-form-item>
+</form>

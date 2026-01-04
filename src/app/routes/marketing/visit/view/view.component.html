@@ -1,0 +1,13 @@
+<div class="visit-view-wrap">
+  <div class="header">
+      <div class="name">
+          <i nz-icon nzType="idcard" theme="fill"></i> {{data?.customer_name}}
+      </div>
+  </div>
+  <nz-spin *ngIf="!data" class="modal-spin"></nz-spin>
+  <div class="info">
+      <div sv-container *ngIf="data">
+        <fs-sv [columns]="headerColumn" [data]="data"></fs-sv>
+      </div>
+  </div>
+</div>

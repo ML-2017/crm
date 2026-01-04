@@ -1,0 +1,12 @@
+<div class="m-relative m-full m-flex-center">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <div class="m-absolute m-flex m-align-items-center tab-navs">
+    <div class="li point act" [ngClass]="{act: type=='money'}" (click)="changeType('money')"><i nz-icon nzType="swap" theme="outline"></i> 金额</div>
+    <div class="li point" [ngClass]="{act: type=='score'}" (click)="changeType('score')"><i nz-icon nzType="swap" theme="outline"></i> 分数</div>
+  </div>
+  <mai-line-chart
+    #chart
+    style="width: 100%;height: 100%;"
+    [colors]="['#00b4ff', '#ffa800']"
+  ></mai-line-chart>
+</div>

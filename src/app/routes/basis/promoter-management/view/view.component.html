@@ -1,0 +1,89 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> {{i?.name}}
+  </div>
+</ng-template>
+
+<fs-view-container [styles]="{'overflow-y': 'auto'}" [title]="title" (prev)="prev()" (next)="next()" [loading]="!i"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout [isExpandRightCol]="false">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>
+            <b>基础数据</b>
+            <span *ngIf="i._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="headerColumn" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!-- left con -->
+      <div class="left-con" [ngStyle]="{'display': i ? '' : 'none'}">
+        <nz-tabset [nzAnimated]="false" [(nzSelectedIndex)]='tabsIndex' [nzTabBarGutter]="5"
+          (nzSelectedIndexChange)="tabsChange($event)">
+          <nz-tab [nzTitle]="customerTitle">
+            <ng-template #customerTitle>
+              客户
+              ({{relations?.count?.customer}})
+            </ng-template>
+            <ng-template #customerContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="salerecordTitle">
+            <ng-template #salerecordTitle>
+              备案
+              ({{relations?.count?.sale_record}})
+            </ng-template>
+            <ng-template #salerecordContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="settlementTitle">
+            <ng-template #settlementTitle>
+              JS（两票制）
+              ({{relations?.count?.settlement}})
+            </ng-template>
+            <ng-template #settlementContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="restLogTitle">
+            <ng-template #restLogTitle>
+              尾款记录（两票制）
+              ({{relations?.count?.settlement_rest_log}})
+            </ng-template>
+            <ng-template #restLogContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="settlementJcTitle">
+            <ng-template #settlementJcTitle>
+              JS（集采）
+              ({{relations?.count?.centralized_procurement_settlement}})
+            </ng-template>
+            <ng-template #settlementJcContainer></ng-template>
+          </nz-tab>
+          <nz-tab [nzTitle]="settlementJcFinalPaymentTitle">
+            <ng-template #settlementJcFinalPaymentTitle>
+              尾款记录（集采）
+              ({{relations?.count?.centralized_procurement_settlement_rest_log}})
+            </ng-template>
+            <ng-template #settlementJcFinalPaymentContainer></ng-template>
+          </nz-tab>
+        </nz-tabset>
+      </div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

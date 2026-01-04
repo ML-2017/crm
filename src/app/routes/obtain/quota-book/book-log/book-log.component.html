@@ -1,0 +1,63 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">更名记录({{st.count}})</div>
+</div>
+<st #st
+  [data]="url"
+  [columns]="columns"
+  [pi]="STConfig.pi"
+  [ps]="STConfig.ps"
+  [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName"
+  [res]="STConfig.res"
+  [req]="STConfig.req"
+  [bordered]="STConfig.bordered"
+  [page]="STConfig.page"
+  [noResult]="STConfig.noResult"
+  [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay"
+  [scroll]="{x: 'max-content'}"
+  [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime"
+  [header]="STConfig.header"
+  [footer]="STConfig.footer"
+  (error)="error($event)"
+  (change)="checkboxChange($event)">
+  <!-- 原部门 -->
+  <ng-template st-row="oldDept" let-item>
+    <span class="gray-400 mr-sm">{{item.old_dept?.id}}</span>
+    <span>{{item.old_dept?.name}}</span>
+  </ng-template>
+  <!-- 现部门 -->
+  <ng-template st-row="newDept" let-item>
+    <span class="gray-400 mr-sm">{{item.new_dept?.id}}</span>
+    <span>{{item.new_dept?.name}}</span>
+  </ng-template>
+  <!-- 原配送公司 -->
+  <ng-template st-row="oldCompany" let-item>
+    <span class="gray-400 mr-sm">{{item.old_company?.id}}</span>
+    <span>{{item.old_company?.name}}</span>
+  </ng-template>
+  <!-- 现配送公司 -->
+  <ng-template st-row="newCompany" let-item>
+    <span class="gray-400 mr-sm">{{item.new_company?.id}}</span>
+    <span>{{item.new_company?.name}}</span>
+  </ng-template>
+  <!-- 原业务员 -->
+  <ng-template st-row="oldOperator" let-item>
+    <span class="gray-400 mr-sm">{{item.old_operator?.id}}</span>
+    <span>{{item.old_operator?.name}}</span>
+  </ng-template>
+  <!-- 现业务员 -->
+  <ng-template st-row="newOperator" let-item>
+    <span class="gray-400 mr-sm">{{item.new_operator?.id}}</span>
+    <span>{{item.new_operator?.name}}</span>
+  </ng-template>
+  <!-- 更新人 -->
+  <ng-template st-row="updater" let-item>
+    <fs-user-tooltip [data]="item.updater"></fs-user-tooltip>
+  </ng-template>
+  <!-- 备注 -->
+  <ng-template st-row="remark" let-item>
+    <ellipsis *ngIf="item.remark" tooltip length="14">{{item.remark}}</ellipsis>
+  </ng-template>
+</st>

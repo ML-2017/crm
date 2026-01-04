@@ -1,0 +1,124 @@
+<div class="flow-content" *ngIf="flowModel.start_user">
+    <div class="title">
+        发起:
+        <div class="user">
+            <i nz-icon nzType="user" theme="outline"></i>
+            <ellipsis length="4" tooltip>{{flowModel?.start_user?.name}}</ellipsis>
+        </div>
+        <div class="det">
+            <i nz-icon nzType="cluster" theme="outline"></i>
+            <ellipsis length="5" tooltip>{{flowModel?.start_user?.dept_name}}</ellipsis>
+        </div>
+    </div>
+    <!-- steps -->
+    <div class="steps" *ngIf="flowModel?.flow?.length">
+        <div [ngClass]="setStepClass(item, item.status, i)" class="step"
+            *ngFor="let item of flowModel.flow; let i=index">
+            <div *ngIf="flowModel.flow.length>(i+1) || flowModel?.record?.status == 1" class="line"></div>
+            <div class="step-item">
+                <span [ngClass]="setStepClass(item, item.status, i)" class="circle">
+                    <span *ngIf="item.status == 0 && this.flowModel.getFlowNodeSize() === index; else elseStatus">
+                        <i nz-icon nzType="loading" theme="outline"></i>
+                    </span>
+                    <ng-template #elseStatus>
+                        {{i+1}}
+                    </ng-template>
+                </span>
+            </div>
+            <div class="step-content">
+                <div [ngClass]="current == i+1 ? status : ''" class="approver-name">
+                    <span>{{item?.process?.title || '未知'}}</span>
+                    <span *ngIf="item?.checker?.name">--</span>
+                    <a nz-tooltip [nzTitle]="titleTpl" nzPlacement="bottom">{{item?.checker?.name}}</a>
+                    <ng-template #titleTpl>
+                        <div>ID: {{item?.checker?.id}}</div>
+                        <div>姓名: {{item?.checker?.name}}</div>
+                        <div>职位: {{item?.checker?.position}}</div>
+                        <div>所属部门: {{item?.checker?.dept_name}}</div>
+                    </ng-template>
+                </div>
+                <div class="extra" *ngIf="item.memo"><i class="icon mr-sm" nz-tooltip nzTitle="审批意见" nz-icon
+                        nzType="message" nzTheme="outline"></i>{{item.memo}}</div>
+                <div class="date">
+                    <div class="start-date">
+                        <i nz-tooltip nzTitle="开始时间" class="icon mr-sm" nz-icon nzIconfont="icon-shijian"></i>
+                        <span>{{item.created_at}}</span>
+                    </div>
+                    <div class="end-date">
+                        <i nz-tooltip nzTitle="结束时间" class="icon mr-sm" nz-icon nzIconfont="icon-59"></i>
+                        <span>{{item.updated_at}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="step finish" *ngIf="flowModel?.record?.status == 1">
+            <div class="step-item">
+                <span class="circle">完</span>
+            </div>
+            <div class="step-content">已办结</div>
+        </div>
+    </div>
+    <!-- message -->
+    <textarea *ngIf="isAclAuth" nz-input placeholder="审批意见" [(ngModel)]="message"
+        [nzAutosize]="{ minRows: 2, maxRows: 6 }"></textarea>
+    <!-- btn group -->
+    <div class="btn-group">
+        <div class="group-one" *ngIf="isAclAuth">
+            <a class="retreat" nz-dropdown nzTrigger="hover" [nzDisabled]="flowModel?.reject_prev?.length === 0"
+                [nzDropdownMenu]="retreat1">
+                回退至 <i nz-icon nzType="down"></i>
+            </a>
+            <nz-dropdown-menu #retreat1="nzDropdownMenu">
+                <ul nz-menu>
+                    <li nz-submenu *ngFor="let item of flowModel?.reject_prev">
+                        <span title>{{item.title}}</span>
+                        <div *ngIf="item?.checkers">
+                            <div nz-menu-item *ngFor="let checker of item?.checkers" (click)="retreat(item, checker)">
+                                {{checker.name}}</div>
+                        </div>
+                    </li>
+                </ul>
+            </nz-dropdown-menu>
+            <span *ngIf="flowModel?.record?.status != 1">
+                <a nz-dropdown class="retreat" nzTrigger="hover" [nzDropdownMenu]="retreat2"
+                    [nzDisabled]="flowModel?.approve_next?.length === 0"
+                    *ngIf="flowModel?.approve_next?.length > 0; else elseblock">
+                    转交至 <i nz-icon nzType="down"></i>
+                </a>
+                <nz-dropdown-menu #retreat2="nzDropdownMenu">
+                    <ul nz-menu>
+                        <ng-container *ngFor="let item of flowModel?.approve_next">
+                            <li nz-menu-item *ngIf="item?.checkers.length < 1" (click)="nextCheck(item)">
+                                {{item.title}}
+                            </li>
+                            <li nz-menu-item *ngIf="item?.checkers.length == 1"
+                                (click)="nextCheck(item,item.checkers[0])">
+                                {{item.title}}：{{item.checkers[0].name}}
+                            </li>
+                            <li nz-submenu *ngIf="item?.checkers?.length > 1">
+                                <span title>{{item.title}}</span>
+                                <div *ngIf="item?.checkers">
+                                    <div nz-menu-item *ngFor="let checker of item?.checkers"
+                                        (click)="nextCheck(item, checker)">{{checker.name}}</div>
+                                </div>
+                            </li>
+                        </ng-container>
+
+                    </ul>
+                </nz-dropdown-menu>
+                <ng-template #elseblock>
+                    <a class="next-btn" *ngIf="flowModel?.approve_next.length; else elseCheck"
+                        (click)="nextCheck(flowModel?.approve_next)">转交下一步</a>
+                    <ng-template #elseCheck>
+                        <button nz-button nzType="link" nzSize="small" [disabled]="flowService.http.loading"
+                            class="next-btn" (click)="check()">审批</button>
+                    </ng-template>
+                </ng-template>
+            </span>
+        </div>
+        <!-- 撤回: 当流程提交到ERP且没有被查看, 则可以撤回 -->
+        <button class="retract-btn ml-sm" (click)="ufRetract($event)"
+            [acl]="{role: ['admin'], ability: ['salerequest.uf_back']}" *ngIf="flowModel?.isRetract()"
+            [nzLoading]="flowService.http.loading" nz-button nzType="default" nzSize="small">撤回</button>
+    </div>
+</div>

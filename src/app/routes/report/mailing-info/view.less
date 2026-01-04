@@ -1,0 +1,34 @@
+@import url("../../../../styles/view.less");
+
+.basic-info {
+    .check-btn {
+        margin-top: 30px;
+        text-align: right;
+        border-top: solid 1px @gray-100;
+        padding-top: 15px;
+    }
+    ::ng-deep {
+        .check-signet {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+        }
+    }
+}
+.customer,
+.creator,
+.updater {
+    padding: 15px;
+    border-bottom: solid 1px @gray-100;
+    .title {
+        font-weight: bold;
+        margin-bottom: 15px;
+    } 
+}
+.chart {
+    .title {
+        padding: 15px 0;
+        display: flex;
+        justify-content: space-between;
+    }
+}

@@ -1,0 +1,45 @@
+<ng-template #title>
+    <div class="title">
+        <i nz-icon nzType="idcard" theme="fill"></i># {{i?.id}}
+    </div>
+</ng-template>
+
+<fs-view-container [styles]="{'overflow-y': 'auto'}" [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout [isExpandRightCol]="false" *ngIf="!isEmpty(i)">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div class="basic-info">
+        <sv-container>
+          <sv-title>
+            <b>基础数据</b>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 客户 -->
+            <ng-template sv-row="customer" let-item>
+              <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+            </ng-template>
+            <!-- 部门 -->
+            <ng-template sv-row="dept" let-item>
+              <span class="gray-400 pr-sm">{{item?.dept?.id}}</span>
+              <span>{{item?.dept?.name}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <nz-tabset [nzTabBarExtraContent]="extraTpl" [nzAnimated]="false" [nzTabBarGutter]="6">
+        <nz-tab nzTitle="明细表">
+          <ng-template #st></ng-template>
+        </nz-tab>
+      </nz-tabset>
+      <ng-template #extraTpl>
+        <div class="btn-group mr-sm">
+          <button acl [acl-ability]="'ticket_discount.dtl.edit'" (click)="detail?.instance?.add()" nz-button nzSize="small" nzType="default">新增细单</button>
+          <nz-popconfirm acl [acl-ability]="'ticket_discount.dtl.create'" [nzTitle]="'确定要批量删已选项？'" (nzOnConfirm)="detail?.instance?.remove()">
+            <button [disabled]="!detail?.instance?.auth.delete" nzSize="small" nz-button nzType="danger" nz-popconfirm>删除</button>
+          </nz-popconfirm>
+        </div>
+      </ng-template>
+    </fs-left-layout>
+    <fs-right-layout></fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

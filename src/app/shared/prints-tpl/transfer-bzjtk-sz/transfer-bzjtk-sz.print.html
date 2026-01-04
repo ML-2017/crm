@@ -1,0 +1,150 @@
+<div class="print-wraper">
+  <nz-alert nzBanner *ngIf="error" [nzType]="'error'" [nzMessage]="message">
+    <ng-template #message>
+      未安装Lodop插件, 请先下载<a href="./assets/lodop/CLodop_Setup_for_Win32NT_https_3.083Extend.rar"
+        target="_blank">Lodop插件</a>后刷新页面
+    </ng-template>
+  </nz-alert>
+  <nz-alert *ngIf="!error && !isLoadLodop" nzBanner [nzType]="'info'" [nzMessage]="checkedLodop">
+    <ng-template #checkedLodop>
+      <i nz-icon nzType="loading" nzTheme="outline"></i> 正在检测打印环境, 请稍后...
+    </ng-template>
+  </nz-alert>
+
+  <!-- 打印区 -->
+  <div *ngIf="!error && isLoadLodop" class="print">{{papers}}
+    <div class="fun-bar" *ngIf="data.length > 0; else elseBlock">
+      <button [nzLoading]="loading" nz-button nzType="default" (click)="print(true)">打印预览</button>
+      <button [nzLoading]="loading" nz-button nzType="primary" (click)="print()">直接打印</button>
+      <nz-select nzAllowClear nzPlaceHolder="请选择打印机" (ngModelChange)="changePinter($event)">
+        <nz-option [nzValue]="name" [nzLabel]="name" *ngFor="let name of pinters"></nz-option>
+      </nz-select>
+    </div>
+    <ng-template #elseBlock>
+      <div class="text-center" *ngIf="loading">正在加载打印数据, 请稍后...</div>
+      <div class="text-center red" *ngIf="!loading">{{data.length === 0 ? '没有可打印的数据' : ''}}</div>
+    </ng-template>
+  </div>
+  <!-- 打印记录列表 -->
+  <div class="print-history">
+    <st #print_st [data]="printUrl" size="small" [req]="{params: printParams}"
+      [res]="{reName:{list: 'data',  total: 'count'}}" [columns]="printColumns"></st>
+  </div>
+</div>
+<style type="text/css">
+  .print-tpl {
+    display: none;
+  }
+</style>
+<div class="print-tpl" #printTplHead id="print-tpl-head">
+  <table width="100%" align="center" style="font-family: '黑体'; border: none; border-collapse:collapse;" border='1'
+    cellspacing="0" cellpadding="3">
+    <tbody>
+      <tr>
+        <td colspan="3" align="center" style="border: none; line-height: 56px; font-size: 20px;">
+          <b>推广保证金退款申请单</b>
+          <span *ngIf="extraData?.sys_company?.name">({{extraData?.sys_company?.name}})</span>
+        </td>
+      </tr>
+      <tr>
+        <td align="left" style="border: none; padding: 8px 0; font-size: 16px;">
+          用款部门：{{extraData?.dept?.name}}
+        </td>
+        <td align="left" style="border: none; padding: 8px 0; font-size: 16px;">
+          单位：元
+        </td>
+        <td align="right" style="border: none; padding: 8px 28px 8px 0; font-size: 16px;">
+          编号：{{extraData.id}}
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<!-- 打印模板 -->
+<div class="print-tpl" #printTplBody id="print-tpl-body">
+  <table width="99%"
+    style="font-family: '黑体'; font-size: 14px; border: none; line-height: 32px; border-collapse:collapse;" border='1'
+    cellspacing="0" cellpadding="6">
+    <tbody style="font-size: 14px;">
+      <tr>
+        <td width="100">区域经理 </td>
+        <td>{{extraData?.manager?.name}}</td>
+        <td width="100">业务员</td>
+        <td>{{extraData?.operator?.name}}</td>
+      </tr>
+      <tr>
+        <td width="100">收款人 </td>
+        <td>{{extraData?.bank_account}}</td>
+        <td width="100">账（卡）号</td>
+        <td>{{extraData?.bank_no}}</td>
+      </tr>
+      <tr>
+        <td width="100">开户银行 </td>
+        <td>{{extraData?.bank_deposit}}</td>
+        <td width="100">金额（小写）</td>
+        <td>{{extraData?.amount | parsefloat:2 | formatCash}}</td>
+      </tr>
+      <tr>
+        <td width="100">金额（人民币大写）</td>
+        <td colspan="3">{{extraData?.amount | parsefloat | n2c}}</td>
+      </tr>
+      <tr>
+        <td width="100">付款内容及事由</td>
+        <td colspan="3">{{extraData?.memo}}</td>
+      </tr>
+      <tr>
+        <td width="100">申请人</td>
+        <td>{{extraData?.creator.name}} {{extraData?.created_at}}</td>
+        <td width="100">部门经理</td>
+        <td *ngIf="extraData.isSg else elseBlock">
+          <div *ngIf="extraData.flow_checkers&&extraData.flow_checkers.leaders.length>0">
+            <p *ngFor="let val of extraData.flow_checkers.leaders">
+              {{val?.user_name}} {{val?.verify_at}}
+            </p>
+          </div>
+        </td>
+        <ng-template #elseBlock>
+          <td>{{extraData?.userjl?.name}} {{extraData?.userjl_at}}</td>
+        </ng-template>
+      </tr>
+      <tr *ngIf="extraData.isSg else elseOther">
+        <td width="100">结算会计</td>
+        <td>
+          <div *ngIf="extraData.flow_checkers&&extraData.flow_checkers.jskjs.length>0">
+            <p *ngFor="let val of extraData.flow_checkers.jskjs">
+              {{val?.user_name}} {{val?.verify_at}}
+            </p>
+          </div>
+        </td>
+        <td width="100">结算会计组长</td>
+        <td>
+          <div *ngIf="extraData.flow_checkers&&extraData.flow_checkers.jszzs.length>0">
+            <p *ngFor="let val of extraData.flow_checkers.jszzs">
+              {{val?.user_name}} {{val?.verify_at}}
+            </p>
+          </div>
+        </td>
+      </tr>
+      <ng-template #elseOther>
+        <tr>
+          <td width="100">结算会计</td>
+          <td>{{extraData?.userjk?.name}} {{extraData?.userjk_at}}</td>
+          <td width="100">结算会计组长</td>
+          <td>{{extraData?.userjz?.name}} {{extraData?.userjz_at}}</td>
+        </tr>
+      </ng-template>
+      <tr>
+        <td width="100">出纳</td>
+        <td></td>
+        <td width="100"></td>
+        <td></td>
+      </tr>
+      <tr>
+        <td colspan="4">
+          <div>打印日期：{{getPrintDate}}</div>
+          <div>打印次数：{{print_st?.count+1}}</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

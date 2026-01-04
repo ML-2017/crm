@@ -1,0 +1,71 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <!-- <fs-view-container #view [title]="title" (prev)="prev()" (next)="next()" [loading]="!record" (refresh)="refresh()"
+  (closeAfter)="clearView()"> -->
+    <div class="fun-group">
+      <app-report-components-month-search [isAdvancedSearch]="false" class="d-inline-block" placeholder="请选择计提月度"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)">
+      </app-report-components-month-search>
+      <button acl [acl-ability]="'report.plan_withdraw_dtl.import_notcx'" nz-button class="ml-sm" nzType="primary" (click)="importFile()">导入已计提未冲销金额</button>
+      <!-- <button acl [acl-ability]="'report.plan_withdraw_dtl.export_notcx'" nz-button class="ml-sm" nzType="default">打印</button> -->
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [body]="bodyTpl" [footer]="STConfig.footer"
+      (error)="error($event)">
+      <!-- 未结算金额  -->
+      <ng-template st-row="unsettled" let-item>
+        <span *ngIf="getModalVisible('unsettled',item);else elseBlock" class="blue point" (click)="tdClickHandle(item,'unsettled')">{{item.unsettled}}</span>
+        <ng-template #elseBlock>
+          <span>{{item.unsettled}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 入职应发工资金额  -->
+      <ng-template st-row="salary_payment" let-item>
+        <span *ngIf="getModalVisible('salary_payment',item);else elseBlock" class="blue point" (click)="tdClickHandle(item,'salary_payment')">{{item.salary_payment}}</span>
+        <ng-template #elseBlock>
+          <span>{{item.salary_payment}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 待计提推广费  -->
+      <ng-template st-row="promotion_fhd" let-item>
+        <span *ngIf="getModalVisible('promotion_fhd',item);else elseBlock" class="blue point" (click)="tdClickHandle(item,'promotion_fhd')">{{item.promotion_fhd}}</span>
+        <ng-template #elseBlock>
+          <span>{{item.promotion_fhd}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 已审未付款金额  -->
+      <ng-template st-row="audited_unpaid" let-item>
+        <span *ngIf="getModalVisible('audited_unpaid',item);else elseBlock" class="blue point" (click)="tdClickHandle(item,'audited_unpaid')">{{item.audited_unpaid}}</span>
+        <ng-template #elseBlock>
+          <span>{{item.audited_unpaid}}</span>
+        </ng-template>
+      </ng-template>
+      <!-- 少计提 -->
+      <ng-template st-row="small_plan_withdraw" let-item>
+        <fs-single-edit #single type="number" [value]="item?.small_plan_withdraw"
+          (onchange)="editFieldChange($event, item, single)"></fs-single-edit>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template #bodyTpl let-s>
+        <ng-container *ngIf="st.count > 0">
+          <tr class="sum">
+            <td [ngClass]="i == 0 ? null : c?.className" [nzLeft]="i == 0 ? '0px' : null"
+              *ngFor="let c of columns; let i = index">
+              <span *ngIf="i == 0">
+                合计
+              </span>
+              <span *ngIf="c.statistical">
+                {{ s[c.key]?.text | formatCash }}
+              </span>
+            </td>
+          </tr>
+        </ng-container>
+      </ng-template>
+    </st>
+  </nz-card>
+  <!-- </fs-view-container> -->
+</div>

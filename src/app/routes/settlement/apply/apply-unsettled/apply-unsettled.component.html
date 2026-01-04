@@ -1,0 +1,16 @@
+<st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+  [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+  [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+  [loadingDelay]="STConfig.loadingDelay" [scroll]="{}" [multiSort]="STConfig.multiSort"
+  [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer" (error)="error($event)">
+  <!-- 业务员 -->
+  <ng-template st-row="operator" let-item>
+    <span class="gray-400 pr-xs">{{item?.operator_id}}</span>
+    <span>{{item?.operator?.name}}</span>
+  </ng-template>
+  <!-- 区域经理 -->
+  <ng-template st-row="manager" let-item>
+    <span class="gray-400 pr-xs">{{item?.manager?.id}}</span>
+    <span>{{item?.manager?.name}}</span>
+  </ng-template>
+</st>

@@ -1,0 +1,22 @@
+<div class="title">
+    <span>{{titleText}}</span>
+    <a [ngClass]="value ? 'blue' : ''" nz-dropdown nzTrigger="click" [nzDropdownMenu]="menu" nzPlacement="bottomRight" nzOverlayClassName="date-filter-container" [(nzVisible)]="isvisible">
+        <i nz-icon *ngIf="filterIcon" [nzType]="filterIcon" nzTheme="fill"></i>
+        <i nz-icon *ngIf="filterFontIcon" [nzIconfont]="filterFontIcon"></i>
+    </a>
+</div>
+    
+<nz-dropdown-menu #menu="nzDropdownMenu">
+    <nz-input-group [nzSuffix]="suffixTemplate">
+        <input type="text" nz-input [(ngModel)]="value" [placeholder]="placeholder" />
+    </nz-input-group>
+    <!-- 清除图标 -->
+    <ng-template #suffixTemplate>
+        <i *ngIf="value" (click)="value = null" nz-icon lass="ant-input-clear-icon" nzTheme="fill" nzType="close-circle"></i>
+    </ng-template>
+    <!-- 操作按钮组 -->
+    <div class="button-group">
+        <button nz-button nzSize="small" nzType="primary" [disabled]="!value" (click)="onconfirm()">确认</button>
+        <button nz-button nzSize="small" nzType="default" (click)="onreset()">重置</button>
+    </div>
+</nz-dropdown-menu>

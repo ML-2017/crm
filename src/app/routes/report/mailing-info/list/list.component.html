@@ -1,0 +1,57 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop" [autoTitle]="phConfig.autoTitle" [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered">
+    <ng-template #searchTpl>
+      <fs-input-search [isAdvancedSearch]="false" (advanced)="advancedSearch(searchSchema, 'salerecord_search')" class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+    </ng-template>
+    <ng-template #chartTpl>
+      <nz-year-picker nzPlaceHolder="请选择日期"></nz-year-picker>
+      <nz-select style="width: 200px;" class="ml-sm" nzShowSearch nzAllowClear nzPlaceHolder="请选择部门">
+        <nz-option></nz-option>
+      </nz-select>
+      <button class="ml-sm" nz-button nzType="default">查询</button>
+    </ng-template>
+    <nz-tabset [(nzSelectedIndex)]="selectedIndex" [nzTabBarExtraContent]="selectedIndex === 0 ? searchTpl : chartTpl">
+      <nz-tab [nzTitle]="listTitle">
+        <ng-template #listTitle>
+          <i nz-icon nzType="ordered-list" nzTheme="outline"></i> 列表
+        </ng-template>
+        <!--table-->
+        <st #st 
+        [data]="url" 
+        [columns]="columns" 
+        [pi]="STConfig.pi"
+        [ps]="STConfig.ps"
+        [size]="STConfig.size" 
+        [rowClassName]="STConfig.rowClassName" 
+        [res]="STConfig.res" 
+        [req]="STConfig.req" 
+        [bordered]="STConfig.bordered"
+        [page]="STConfig.page" 
+        [noResult]="STConfig.noResult"
+        [loading]="STConfig.loading"
+        [loadingDelay]="STConfig.loadingDelay"
+        [scroll]="STConfig.scroll"
+        [multiSort]="STConfig.multiSort"
+        [rowClickTime]="STConfig.rowClickTime"
+        [header]="STConfig.header"
+        [footer]="STConfig.footer"
+        (error)="error($event)" 
+        (change)="checkboxChange($event)"></st>
+      </nz-tab>
+      <nz-tab [nzTitle]="chartTitle">
+        <ng-template #chartTitle>
+            <i nz-icon nzType="area-chart" nzTheme="outline"></i> 图表
+        </ng-template>
+        <g2-custom (render)="render($event)"></g2-custom>
+      </nz-tab>
+    </nz-tabset>
+  </nz-card>
+  <!-- view container -->
+  <ng-template #viewContainer></ng-template>
+</div>

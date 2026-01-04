@@ -1,0 +1,192 @@
+<div class="list-wrap">
+  <nz-card [nzBordered]="isCardBordered">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, 'hospital_quantity_search')" class="d-inline-block"
+        [debounce]="ISConfig.debounce" [auto]="ISConfig.auto" [placeholder]="ISConfig.placeholder"
+        [buttonText]="ISConfig.buttonText" (onInput)="inputSearch($event)"></fs-input-search>
+      <button acl [acl-ability]="'batch_sale_record.create'" nz-button class="ml-sm" nzType="primary"
+        (click)="add()">新增</button>
+      <button acl [acl-ability]="'batch_sale_record.batch_update_data'" [disabled]="!auth.delete" nz-button
+        class="ml-sm" nzType="primary" (click)="refresh()">
+        刷新销量统计
+      </button>
+      <button acl [acl-ability]="'batch_sale_record.import'" nz-button class="ml-sm"
+        (click)="importFile()">批量上传</button>
+      <fs-async-export acl [acl-ability]="'batch_sale_record.select'" #asyncExport [url]="exportUrl"
+        [params]="exportParams"></fs-async-export>
+      <span class="ml-sm" nz-popconfirm nzTitle="确认删除选中项吗?" (nzOnConfirm)="remove()">
+        <button [disabled]="!auth.delete" nz-button nzType="danger">删除</button>
+      </span>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!-- table -->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="STConfig.bordered"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" [footer]="STConfig.footer"
+      (error)="error($event)" (change)="checkboxChange($event)">
+      <!-- 责任人 -->
+      <ng-template st-row="principal" let-item>
+        <span class="pr-xs gray-400">{{item?.principal_id}}</span>
+        <span>{{item?.principal}}</span>
+      </ng-template>
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="pr-xs gray-400">{{item?.dept_id}}</span>
+        <span>{{item?.dept}}</span>
+      </ng-template>
+      <!-- 省市区 -->
+      <ng-template st-row="region" let-item>
+        <span *ngIf="item.province_name">{{item?.province_name}}</span>
+        <span *ngIf="item.city">/{{item?.city}}</span>
+        <span *ngIf="item.county_name">/{{item?.district}}</span>
+      </ng-template>
+      <!-- 终端名称 -->
+      <ng-template st-row="terminal" let-item>
+        <span class="pr-xs gray-400">{{item?.terminal_id}}</span>
+        <ellipsis length="16" tooltip>{{item?.terminal}}</ellipsis>
+      </ng-template>
+      <!-- 产品 -->
+      <ng-template st-row="goods" let-item>
+        <div>
+          <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+          <span>{{item.goods_name}}</span>
+        </div>
+        <div>{{item.goods_spec}}</div>
+      </ng-template>
+      <!-- 锁定季度 -->
+      <ng-template st-row="lock_quarter" let-item>
+        <span>{{item?.lock_quarter}}季度</span>
+      </ng-template>
+      <!-- 取流向月份 -->
+      <ng-template st-row="flow_month" let-item>
+        <span>{{item?.flow_month_start}}月~{{item?.flow_month_end}}月</span>
+      </ng-template>
+      <!-- 是否上量成功 -->
+      <ng-template st-row="is_success" let-item>
+        <span>{{item?.is_success===1?'是':'否'}}</span>
+      </ng-template>
+      <!-- 备注 -->
+      <ng-template st-row="memo" let-item>
+        <div style="max-width:120px;">
+          <span>{{item?.memo}}</span>
+        </div>
+      </ng-template>
+      <!-- 项目名称 -->
+      <ng-template st-row="project" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.this_year}}实际</div>
+        <div class="item bottom-line">{{item?.month_data[1]?.this_year}}实际</div>
+      </ng-template>
+      <!-- 一月 -->
+      <ng-template st-row="jan" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_1_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_1_num,1)"
+          [class]="item?.month_data[1]?.month_1_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_1_num}}</div>
+      </ng-template>
+      <!-- 二月 -->
+      <ng-template st-row="feb" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_2_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_2_num,2)"
+          [class]="item?.month_data[1]?.month_2_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_2_num}}</div>
+      </ng-template>
+      <!-- 三月 -->
+      <ng-template st-row="mar" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_3_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_3_num,3)"
+          [class]="item?.month_data[1]?.month_3_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_3_num}}</div>
+      </ng-template>
+      <!-- 四月 -->
+      <ng-template st-row="apr" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_4_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_4_num,4)"
+          [class]="item?.month_data[1]?.month_4_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_4_num}}</div>
+      </ng-template>
+      <!-- 五月 -->
+      <ng-template st-row="may" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_5_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_5_num,5)"
+          [class]="item?.month_data[1]?.month_5_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_5_num}}</div>
+      </ng-template>
+      <!-- 六月 -->
+      <ng-template st-row="jun" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_6_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_6_num,6)"
+          [class]="item?.month_data[1]?.month_6_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_6_num}}</div>
+      </ng-template>
+      <!-- 七月 -->
+      <ng-template st-row="jul" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_7_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_7_num,7)"
+          [class]="item?.month_data[1]?.month_7_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_7_num}}</div>
+      </ng-template>
+      <!-- 八月 -->
+      <ng-template st-row="aug" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_8_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_8_num,8)"
+          [class]="item?.month_data[1]?.month_8_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_8_num}}</div>
+      </ng-template>
+      <!-- 九月 -->
+      <ng-template st-row="sep" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_9_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_9_num,9)"
+          [class]="item?.month_data[1]?.month_9_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_9_num}}</div>
+      </ng-template>
+      <!-- 十月 -->
+      <ng-template st-row="oct" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_10_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_10_num,10)"
+          [class]="item?.month_data[1]?.month_10_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_10_num}}</div>
+      </ng-template>
+      <!-- 十一月 -->
+      <ng-template st-row="nov" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_11_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_11_num,11)"
+          [class]="item?.month_data[1]?.month_11_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_11_num}}</div>
+      </ng-template>
+      <!-- 十二月 -->
+      <ng-template st-row="dec" let-item>
+        <div class="item bottom-line">{{item?.month_data[0]?.month_12_num}}</div>
+        <div (click)="checkoutFlow(item.id,item?.month_data[1]?.month_12_num,12)"
+          [class]="item?.month_data[1]?.month_12_num>0 ? 'blue point item bottom-line' : 'item bottom-line'">
+          {{item?.month_data[1]?.month_12_num}}</div>
+      </ng-template>
+      <!-- 合计 -->
+      <ng-template st-row="total" let-item>
+        <div class="item bottom-line">{{monthTotal(item.month_data[0])}}</div>
+        <div class="item bottom-line">{{monthTotal(item.month_data[1])}}</div>
+      </ng-template>
+      <ng-template #elseBlock>
+        <div class="item">0</div>
+      </ng-template>
+    </st>
+  </nz-card>
+</div>
+
+<!-- 上传额外年份模板 -->
+<ng-template #uploadTpl>
+  <div class="year-select">
+    <div class="label">所属年份：</div>
+    <div class="value">
+      <nz-select [ngStyle]="{ width: '126px' }" [(ngModel)]="uploadYear">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of uploadYearOptions"></nz-option>
+      </nz-select>
+    </div>
+  </div>
+</ng-template>

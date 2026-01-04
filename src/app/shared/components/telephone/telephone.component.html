@@ -1,0 +1,24 @@
+<div [ngClass]="className()">
+    <div class="mobile" *ngIf="type === 'mobile'">
+        <div class="item" *ngFor="let item of items; let i=index">
+            <input type="number" nz-input [placeholder]="placeholder" (focus)="focus(item, i)" (blur)="blur(item, i)" (input)="onInput(item, i)" [(ngModel)]="item.value">
+            <i *ngIf="items.length > 1" class="remove" nz-icon nzType="minus-circle" theme="fill" (click)="remove(i)"></i>
+            <span class="error" *ngIf="item.validate">{{errorMsg}}</span>
+        </div>
+    </div>
+    <div class="tel" *ngIf="type === 'phone'">
+        <div class="item" *ngFor="let item of items; let i=index">
+            <div class="item-inner">
+                <input type="text" nz-input placeholder="区号" (input)="onInput(item, i)" [(ngModel)]="item.zone">
+                <span>-</span>
+                <input #tel type="number" nz-input [placeholder]="placeholder" (input)="onInput(item, i)" [(ngModel)]="item.value">
+                <i *ngIf="items.length > 1" class="remove" nz-icon nzType="minus-circle" theme="fill" (click)="remove(i)"></i>
+            </div>
+            <span class="error" *ngIf="item.validate">{{errorMsg}}</span>
+        </div>
+    </div>
+    <div class="create">
+        <span>添加号码</span>
+        <i nz-icon nzType="plus-circle" theme="fill" (click)="add()"></i>
+    </div>
+</div>

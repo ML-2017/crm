@@ -1,0 +1,39 @@
+@import url('../../../../../styles/view.less');
+
+:host {
+    ::ng-deep {
+        .draft {
+            padding: 15px 0;
+        }
+        .point-message {
+            clear: both;
+            padding: 10px;
+            border-radius: @radiusSmall;
+            border: solid 1px lighten(@orange,40%);
+            background: lighten(@orange,48%);
+            p {
+                margin: 0;
+                padding: 6px 0;
+            }
+        }
+        .basic-edit {
+            float: right;
+            padding: 0 10px;
+            cursor: pointer;
+            &:hover {
+                color: @blue;
+            }
+        }
+        .btn-group {
+            padding-bottom: 10px;
+        }
+        .history-flow {
+            margin-top: 15px;
+            .title {
+                color: @black;
+                margin-bottom: 10px;
+                font-size: (@font-size-base + 1);
+            }
+        }
+    }
+}

@@ -1,0 +1,117 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">
+    <span *ngIf="!record.id; else elseBlock">新增</span>
+    <ng-template #elseBlock>
+      <span>编辑 {{ record.id }} 信息</span>
+    </ng-template>
+  </div>
+</div>
+<nz-spin *ngIf="!i" class="modal-spin"></nz-spin>
+<form class="salereq-edit-wrap" *ngIf="i" nz-form [formGroup]="validateForm"
+  (ngSubmit)="submitForm(validateForm.getRawValue())">
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>所属年份</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select formControlName="data_year" nzPlaceHolder="请选择所属年份" (ngModelChange)="yearChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of yearOptions"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>责任人</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="principal_id" [data]="user" [params]="hospitalUserSelectConfig.params"
+        [url]="hospitalUserSelectConfig.url" [modalSize]="hospitalUserSelectConfig.modalSize"
+        [tableColumn]="hospitalUserSelectConfig.columns"
+        [showTable]="hospitalUserSelectConfig.showTable"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>终端</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="terminal_id" [data]="terminal" [url]="terminalConfig.url"
+        [params]="terminalConfig.params" [scroll]="terminalConfig.scroll" [rowClassName]="terminalConfig.rowClassName"
+        [modalSize]="terminalConfig.modalSize" [tableColumn]="terminalConfig.columns"
+        [showTable]="terminalConfig.showTable" (selectChange)="getFirstFlowTime()"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>产品和规格</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <fs-select-table formControlName="goods_id" [data]="goods" [url]="goodsDataConfig.url"
+        [checkboxTagPath]="goodsDataConfig.checkboxTagPath" [params]="goodsDataConfig.params"
+        [scroll]="goodsDataConfig.scroll" [rowClassName]="goodsDataConfig.rowClassName"
+        [modalSize]="goodsDataConfig.modalSize" [tableColumn]="goodsDataConfig.columns"
+        [showTable]="goodsDataConfig.showTable" (selectChange)="getFirstFlowTime()"></fs-select-table>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>上一年形成月销量</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-input-number formControlName="last_year_form_month_sale" [nzMin]="0" [nzPrecision]="1"
+        nzPlaceHolder="请填写上一年形成月销量"></nz-input-number>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">首次开发月份</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-month-picker nzAllowClear formControlName="first_dev_month" nzPlaceHolder="请选择首次开发月份"></nz-month-picker>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4" nzRequired>锁定季度</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <nz-select formControlName="lock_quarter" nzPlaceHolder="请选择锁定季度" (ngModelChange)="lockQuarterChange($event)">
+        <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of quarterType"></nz-option>
+      </nz-select>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item *ngIf="validateForm.value.lock_quarter">
+    <nz-form-label [nzSpan]="4" nzRequired>取流向月份</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <div class="flex">
+        <nz-select formControlName="flow_month_start" nzPlaceHolder="请选择流向开始月份">
+          <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of flowMonthType"></nz-option>
+        </nz-select>
+        <span> ～ </span>
+        <nz-select [nzDisabled]="true" formControlName="flow_month_end" nzPlaceHolder="请选择流向结束月份">
+          <nz-option [nzValue]="item.value" [nzLabel]="item.label" *ngFor="let item of initFlowMonthType"></nz-option>
+        </nz-select>
+      </div>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item>
+    <nz-form-label [nzSpan]="4">备注</nz-form-label>
+    <nz-form-control [nzSpan]="20">
+      <textarea rows="4" nz-input formControlName="memo" placeholder="请填写备注"></textarea>
+    </nz-form-control>
+  </nz-form-item>
+  <nz-form-item class="submit-button">
+    <nz-form-control [nzSpan]="24">
+      <button nz-button nzType="primary" [disabled]="!validateForm.valid"
+        [nzLoading]="achieService.http.loading">提交</button>
+      <button nz-button (click)="resetForm($event)" [disabled]="i?.dtl && i?.dtl.length>0">重置</button>
+    </nz-form-control>
+  </nz-form-item>
+</form>
+
+<!-- 年销量|增量 -->
+<div class="months">
+  <nz-table [nzBordered]="true" [nzData]="[{}]" [nzFrontPagination]="false">
+    <thead>
+      <tr>
+        <th [ngStyle]="{ width: '120px' }">项目名称</th>
+        <th *ngFor="let n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]">{{n}}月</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>去年实际销量</td>
+        <td [ngStyle]="{ padding: '0px' }" *ngFor="let k of monthFields; index as i">
+          <nz-input-number [ngModel]="month_data[idx][k]" (ngModelChange)="monthModelChange($event, k, 0)"
+            [nzFormatter]="monthFormatter"></nz-input-number>
+        </td>
+      </tr>
+    </tbody>
+  </nz-table>
+</div>

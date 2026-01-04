@@ -1,0 +1,48 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <div class="navs">
+    <!-- 切换nav -->
+    <div
+      class="nav-li"
+      *ngFor="let item of navList"
+      [ngClass]="{ act: item.value == nav }"
+      (click)="changeNav(item.value)"
+    >
+      {{ item.label }}
+    </div>
+  </div>
+  <div class="m-flex-center percent-box">
+    <div class="m-relative" style="width: 36%;height: 100%;">
+      <div class="p-text">{{ rate }}%</div>
+      <!-- <div *ngIf="rate > 100; else rateTemp" class="p-text">100+%</div>
+      <ng-template #rateTemp
+        ><div class="p-text">{{ rate }}%</div></ng-template
+      > -->
+      <div class="m-full rotate-animte">
+        <mai-pie-chart-animat
+          #pieChart
+          style="width: 36%;height: 100%;"
+          [fontSize]="20"
+          [colors]="['#52e598', 'rgba(49,171,227,0.3)']"
+        ></mai-pie-chart-animat>
+      </div>
+    </div>
+
+    <div class="m-flex-1">
+      <div class="m-flex m-mb-3">
+        <div class="p-title m-mr-10">目标值</div>
+        <div><b>{{ target_money }}元</b> </div>
+      </div>
+      <div class="m-flex">
+        <div class="p-title m-mr-10">实际值</div>
+        <div><b>{{ actual_money }}元</b></div>
+      </div>
+    </div>
+  </div>
+  <div class="content m-flex-1 m-flex">
+    <mai-bar-chart-money
+      #chart
+      style="width: 100%; height: 100%;"
+    ></mai-bar-chart-money>
+  </div>
+</div>

@@ -1,0 +1,78 @@
+<div class="list-wrap">
+  <page-header *ngIf="isPageHeaderShow" [fixed]="phConfig.fixed" [fixedOffsetTop]="phConfig.fixedOffsetTop"
+    [autoBreadcrumb]="phConfig.autoBreadcrumb" [content]="phAction">
+    <ng-template #phAction>
+      <!--search-->
+      <fs-search (formSubmit)="searchFrom($event)" (formReset)="searchReset()" [schema]="searchSchema"></fs-search>
+    </ng-template>
+  </page-header>
+  <nz-card [nzBordered]="isCardBordered" class="main-list">
+    <div class="fun-group">
+      <fs-input-search (advanced)="advancedSearch(searchSchema, searchRecallKey, null, {}, searchCallback)"
+        class="d-inline-block" [debounce]="ISConfig.debounce" [auto]="ISConfig.auto"
+        [placeholder]="ISConfig.placeholder" [buttonText]="ISConfig.buttonText"
+        (onInput)="inputSearch($event)"></fs-input-search>
+      <button nz-button class="ml-sm" nzType="primary" [disabled]="!canAddSettlement"
+        (click)="selectFlow()">生成结算</button>
+      <fs-async-export #asyncExport [url]="exportUrl" [params]="exportParams"></fs-async-export>
+      <span class="point">
+        已选择
+        <strong class="text-primary">{{selectedRows.length}}</strong>
+        项
+        <a *ngIf="selectedRows.length > 0" (click)="st.clearCheck()" class="ml-sm">清空</a>
+      </span>
+    </div>
+    <!--table-->
+    <st #st [data]="url" [columns]="columns" [pi]="STConfig.pi" [ps]="STConfig.ps" [size]="STConfig.size"
+      [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req" [bordered]="true"
+      [page]="STConfig.page" [noResult]="STConfig.noResult" [loading]="STConfig.loading"
+      [loadingDelay]="STConfig.loadingDelay" [scroll]="{x: 'max-content'}" [multiSort]="STConfig.multiSort"
+      [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header" (error)="error($event)"
+      (change)="checkboxChange($event)">
+      <!-- 部门 -->
+      <ng-template st-row="dept" let-item>
+        <span class="pr-xs gray-400">{{item?.sale_record?.creator?.dept_id}}</span>
+        <span>{{item?.sale_record?.creator?.dept_name}}</span>
+      </ng-template>
+      <!-- 区域经理 -->
+      <ng-template st-row="creator" let-item>
+        <span class="pr-xs gray-400">{{item?.sale_record?.creator_id}}</span>
+        <span>{{item?.sale_record?.creator?.name}}</span>
+      </ng-template>
+      <!-- 推广人 -->
+      <ng-template st-row="promoter" let-item>
+        <span class="pr-xs gray-400">{{item?.sale_record?.promoter_id}}</span>
+        <span>{{item?.sale_record?.promoter?.name}}</span>
+      </ng-template>
+      <!-- 货品 -->
+      <ng-template st-row="goods" let-item>
+        <span class="pr-xs gray-400">{{item?.goods_id}}</span>
+        <span>{{item?.goods?.name}}</span>
+      </ng-template>
+      <!-- 备案状态 -->
+      <ng-template st-row="status" let-item>
+        <span *ngIf="item?.status === 1&&deepGet(item, 'sale_record._flow.status') != 2">审批中</span>
+        <span class="green" *ngIf="item?.status === 1&&deepGet(item, 'sale_record._flow.status') === 2">激活</span>
+        <span class="red" *ngIf="item?.status === 0">废除</span>
+      </ng-template>
+      <!-- 历史已结(盒) -->
+      <ng-template st-row="historySettled" let-item>
+        <span class="blue point" (click)="checkData(item,'historySettled')">{{item?.settled_qty}}</span>
+      </ng-template>
+      <!-- 流程中数量(盒) -->
+      <ng-template st-row="inProcessQuantity" let-item>
+        <span class="blue point" (click)="checkData(item,'inProcessQuantity')">{{item?.settling_qty}}</span>
+      </ng-template>
+      <!-- 未结数量(盒) -->
+      <ng-template st-row="unsettledQuantity" let-item>
+        <span class="blue point" (click)="checkData(item,'unsettledQuantity')">{{item?.unsettled_qty}}</span>
+      </ng-template>
+      <!-- 压批数量(盒) -->
+      <ng-template st-row="batchQuantity" let-item>
+        <span class="blue point" (click)="checkData(item,'batchQuantity')">{{item?.batch_qty}}</span>
+      </ng-template>
+    </st>
+  </nz-card>
+  <app-settlement-account-add-statement #addStatement *ngIf="isVisible" [record]="record" [flowData]="flowData"
+    (isVisibleChange)="handleCancel($event)"></app-settlement-account-add-statement>
+</div>

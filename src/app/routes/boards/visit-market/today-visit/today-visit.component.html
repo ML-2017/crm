@@ -1,0 +1,21 @@
+<div class="m-relative m-full m-flex-column">
+  <nz-spin class="m-loading" [nzSpinning]="_serviceLoading"></nz-spin>
+  <!-- 标题 -->
+  <div class="title">
+    <span>近3日拜访预警<span class="red">（{{dataList.length}}人）</span></span>
+  </div>
+  <div class="container">
+    <ul class="list" #list>
+      <li class="bg_0c1532">
+        <div>姓名</div>
+        <div>拜访次数</div>
+        <div>部门</div>
+      </li>
+      <li *ngFor="let item of dataList">
+        <div>{{item.name}}</div>
+        <div class="text_ff3861">0</div>
+        <div>{{item.dept_name}}</div>
+      </li>
+    </ul>
+  </div>
+</div>

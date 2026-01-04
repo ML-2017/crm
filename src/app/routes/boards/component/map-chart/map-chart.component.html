@@ -1,0 +1,12 @@
+<div class="chart-box" [style.width]="width" [style.height]="height">
+  <div id="mapChart"></div>
+  <div class="nav-box">
+    <div
+      class="nav"
+      *ngFor="let item of mapLevelList; let i = index"
+      (click)="switchMapLevel(i)"
+    >
+      {{ item.name }}
+    </div>
+  </div>
+</div>

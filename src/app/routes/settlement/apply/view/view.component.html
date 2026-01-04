@@ -1,0 +1,262 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i> 结算表 #{{ i?.id }}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" (prev)="prev()" (next)="next()" [loading]="!i" (refresh)="refresh()"
+  (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="!isEmpty(i)">
+    <fs-left-layout>
+      <!--基础信息-->
+      <div [ngClass]="isCostShow ? 'basic-info open' : 'basic-info'">
+        <sv-container [col]="4">
+          <sv-title>
+            <b>基础信息</b>
+            <span (click)="develop('cost')">
+              <span *ngIf="i?._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEdit($event)" class="basic-edit">
+                <i nz-icon nzType="edit" nzTheme="outline"></i>
+              </span>
+              <i *ngIf="isCostShow" nz-tooltip nzTitle="收起" nz-icon nzType="minus-square" nzTheme="outline"></i>
+              <i *ngIf="!isCostShow" nz-tooltip nzTitle="展开" nz-icon nzType="plus-square" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <!-- 业务员 -->
+            <ng-template sv-row="customer" let-item>
+              <fs-customer-tooltip [data]="item.customer"></fs-customer-tooltip>
+            </ng-template>
+            <!-- 流向借支 -->
+            <ng-template sv-row="is_jz" let-item>
+              <i [ngClass]="item?.is_jz == 1 ? 'green' : 'red'" nz-icon [nzType]="item?.is_jz == 1 ? 'check' : 'close'"
+                nzTheme="outline"></i>
+              <span class="ml-sm blue">{{ item.jz_kd }}%</span>
+            </ng-template>
+            <!-- 费用形式 -->
+            <ng-template sv-row="fy_type" let-item>
+              <span>{{ item.fy_type_name }}</span>
+              <span class="ml-sm blue">{{ item.fy_kd }}%</span>
+            </ng-template>
+            <!-- 杂费用/形式/扣点 -->
+            <ng-template sv-row="fee_zdzf" let-item>
+              <span>{{ item?.fee_zdzf }}</span>
+              <span class="ml-xs">{{ item?.zdzf_type_name }}</span>
+              <span class="ml-xs blue">{{ item?.zdzf_kd }}%</span>
+            </ng-template>
+            <!-- 推广人 -->
+            <ng-template sv-row="promoter" let-item>
+              <span class="pr-xs">{{ item?.promoter?.id }}</span>
+              <span>{{ item.promoter?.name }}</span>
+            </ng-template>
+            <!-- 配送公司 -->
+            <ng-template sv-row="company" let-item>
+              <span class="pr-sm">{{ item?.company?.name }}</span>
+              <i *ngIf="item?.company" nz-tooltip [nzTitle]="salesmanTpl" nz-icon nzType="question-circle"
+                theme="outline"></i>
+              <ng-template #salesmanTpl>
+                <ul>
+                  <li>
+                    <span>ID：</span><span>{{ item.company?.id }}</span>
+                  </li>
+                  <li>
+                    <span>公司名称：</span><span>{{ item.company?.name }}</span>
+                  </li>
+                  <li>
+                    <span>ERP编码：</span><span>{{ item.company?.uf_code }}</span>
+                  </li>
+                </ul>
+              </ng-template>
+            </ng-template>
+            <!-- 区域经理 -->
+            <ng-template sv-row="creator" let-item>
+              <span class="pr-sm">{{ item.creator.name }}</span>
+              <i nz-tooltip [nzTitle]="salesmanTpl" nz-icon nzType="question-circle" theme="outline"></i>
+              <ng-template #salesmanTpl>
+                <ul>
+                  <li>
+                    <span>ID：</span><span>{{ item.creator?.id }}</span>
+                  </li>
+                  <li>
+                    <span>姓名：</span><span>{{ item.creator?.name }}</span>
+                  </li>
+                  <li>
+                    <span>ERP编码：</span><span>{{ item.creator?.uf_code }}</span>
+                  </li>
+                  <li>
+                    <span>部门：</span><span>{{ item.creator?.dept_name }}</span>
+                  </li>
+                  <li>
+                    <span>职位：</span><span>{{ item.creator?.position }}</span>
+                  </li>
+                </ul>
+              </ng-template>
+            </ng-template>
+            <ng-template sv-row="cost_form" let-item>
+              <span>{{ item.cost_form.text }}</span>
+              <span class="ml-sm blue">{{ item.cost_form.per }}</span>
+            </ng-template>
+          </fs-sv>
+          <div class="item h-line">
+            <span *ngIf="i?._auth?.edit" nz-tooltip nzTitle="编辑" (click)="basicEditJS($event)" class="edit-js">
+              <i nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </div>
+          <fs-sv class="item" [columns]="costColumns" [data]="i">
+            <!-- 本单金额-->
+            <ng-template sv-row="jsTotal" let-item>
+              {{ item.js_total }} ({{ item.js_total | n2c }})
+            </ng-template>
+            <!-- 可付历史尾款 -->
+            <ng-template sv-row="payable_history_total" let-item>
+              <span [class]="item.rest_history_total > 0 ? 'point blue' : ' '" (click)="checkPayableAmount(item)"> ( {{
+                item.rest_history_total }} )</span>
+              <span class="ml-sm">{{item.payable_history_total}}</span>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+      </div>
+      <ng-template #extraTpl>
+        <div class="btn-group mr-sm">
+          <button *ngIf="tabIndex == 0&&detailInstance?.instance?.st?._oldData?.count>0" nz-button nzSize="small"
+            nzType="primary" nz-tooltip nzTitle="批量折叠/展开" (click)="detailInstance?.instance?.fold()"><i nz-icon
+              nzType="swap"></i></button>
+          <button *ngIf="tabIndex == 0" [disabled]="!i?._auth?.create_dtl"
+            (click)="detailInstance?.instance?.add($event)" nz-button nzSize="small" nzType="default">
+            生成细单
+          </button>
+          <nz-popconfirm *ngIf="tabIndex == 0" [nzTitle]="'确定要关联已选项？'"
+            (nzOnConfirm)="detailInstance?.instance?.relevanceRecord($event)">
+            <button [disabled]="!detailInstance?.instance?.auth?.set_sale_record" nz-button nzSize="small"
+              nzType="default" nz-popconfirm>
+              关联备案
+            </button>
+          </nz-popconfirm>
+          <nz-popconfirm *ngIf="tabIndex == 0" acl [acl-ability]="'settlement.auto.bind.flow'" [nzTitle]="'确定要关联已选项？'"
+            (nzOnConfirm)="detailInstance?.instance?.autoBindDrugFlow($event)">
+            <button [disabled]="!i?._auth?.edit" nz-button nzSize="small" nzType="default" nz-popconfirm>
+              关联流向
+            </button>
+          </nz-popconfirm>
+          <nz-popconfirm *ngIf="tabIndex == 0" [nzTitle]="'确定要关联已选项？'"
+            (nzOnConfirm)="detailInstance?.instance?.relevanceAgreement($event)">
+            <button [disabled]="!detailInstance?.instance?.auth?.set_agreement" nz-button nzSize="small"
+              nzType="default" nz-popconfirm>
+              关联协议
+            </button>
+          </nz-popconfirm>
+          <nz-popconfirm *ngIf="tabIndex == 1" [nzTitle]="
+              '此操作将会删除已分配记录，重新安照付款时间顺序分配到结算详单！'
+            " (nzOnConfirm)="allottedAmount()">
+            <button [disabled]="!i?._auth?.allocate" nz-button nzSize="small" nzType="default" nz-popconfirm>
+              分配金额
+            </button>
+          </nz-popconfirm>
+          <nz-popconfirm *ngIf="tabIndex == 0" [nzTitle]="'确定要批量删已选项？'"
+            (nzOnConfirm)="detailInstance?.instance?.remove()">
+            <button [disabled]="!detailInstance?.instance?.auth.delete" nzSize="small" nz-button nzType="danger"
+              nz-popconfirm>
+              删除
+            </button>
+          </nz-popconfirm>
+          <button *ngIf="tabIndex == 3" [disabled]="!i?._auth?.edit" nz-button nzSize="small" nzType="default"
+            nz-popconfirm (click)="
+              discountDtlInstance?.instance?.add(
+                3,
+                { customer_id: i?.customer?.id, dept_id: i?.dept?.id },
+                i
+              )
+            ">
+            关联票折
+          </button>
+          <button *ngIf="tabIndex == 3" nzSize="small" acl [acl-ability]="'ticket_discount.report'" nz-button down-file
+            class="ml-sm" nzType="default" [http-data]="discountDtlInstance?.instance?.listQueryParams"
+            file-name="结算申请(票折明细)" [http-url]="discountDtlInstance?.instance?.exportUrl">
+            明细导出
+          </button>
+          <nz-popconfirm *ngIf="tabIndex == 3" [nzTitle]="'确定要批量删已选项？'"
+            (nzOnConfirm)="discountDtlInstance?.instance?.remove()">
+            <button [disabled]="!discountDtlInstance?.instance?.auth.delete" nzSize="small" nz-button nzType="danger"
+              nz-popconfirm>
+              删除
+            </button>
+          </nz-popconfirm>
+          <button [disabled]="!i?._auth?.edit" (click)="relevancePayee($event)" nz-button nzSize="small"
+            nzType="default">
+            关联收款人
+          </button>
+          <button nz-button down-file nzSize="small" class="ml-sm" nzType="primary" [http-data]="exportParams"
+            file-name="结算单流向数据" [http-url]="exportUrl">
+            导出流向
+          </button>
+        </div>
+      </ng-template>
+      <!-- 付款明细 -->
+      <ng-template #payeeDtl></ng-template>
+      <nz-tabset [nzTabBarExtraContent]="extraTpl" [nzTabBarGutter]="6" [(nzSelectedIndex)]="tabIndex"
+        [nzAnimated]="false">
+        <nz-tab [nzTitle]="detailTabTitle">
+          <ng-template #detailTabTitle>
+            申请单明细({{ detailInstance?.instance?.st?._oldData?.count }})
+          </ng-template>
+          <ng-template #detail></ng-template>
+        </nz-tab>
+        <!-- <nz-tab nzTitle="付款明细"></nz-tab> -->
+        <nz-tab [nzTitle]="payeeAllotTabTitle">
+          <ng-template #payeeAllotTabTitle>
+            付款分配明细({{
+            payeeAllotInstance?.instance?.st?._oldData?.count
+            }})
+          </ng-template>
+          <ng-template #payeeAllot></ng-template>
+        </nz-tab>
+        <nz-tab [nzTitle]="rejectGoods">
+          <ng-template #rejectGoods>
+            <span class="red pr-sm">未JS完退货单({{
+              unsettledInstance?.instance?.st?._oldData?.count
+              }})</span>
+          </ng-template>
+          <ng-template #unsettled></ng-template>
+        </nz-tab>
+        <nz-tab [nzTitle]="discountDtlTitle">
+          <ng-template #discountDtlTitle>票折明细({{
+            discountDtlInstance?.instance?.st?._oldData?.count
+            }})</ng-template>
+          <ng-template #discountDtl></ng-template>
+        </nz-tab>
+      </nz-tabset>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="
+            i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id
+          ">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i>
+          已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>

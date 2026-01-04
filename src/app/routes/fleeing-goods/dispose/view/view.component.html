@@ -1,0 +1,168 @@
+<ng-template #title>
+  <div class="title">
+    <i nz-icon nzType="idcard" theme="fill"></i>窜货处理 #{{record?.id}}
+  </div>
+</ng-template>
+<fs-view-container [title]="title" [loading]="!i" [showPage]="false" (prev)="prev()" (next)="next()"
+  (refresh)="refresh()" (closeAfter)="clearView()">
+  <fs-view-layout *ngIf="!isEmpty(i)">
+    <fs-left-layout>
+      <!-- 基础数据 -->
+      <div style="padding:20px" class="basic-info" *ngIf="i">
+        <sv-container>
+          <sv-title>
+            <b>基础信息</b>
+            <a class="pl-xs" nzPopoverPlacement="right" nz-popover [nz-popover]="attachTitle"
+              [nzPopoverContent]="attachContent">
+              [<i nz-icon nzType="paper-clip" theme="outline"></i>附件]
+              <ng-template #attachTitle>附件{{ i?.attach_files.length }}个</ng-template>
+              <ng-template #attachContent>
+                <div class="attachment" *ngIf="i.attach_files">
+                  <span class="d-block" *ngFor="let item of i.attach_files; index as idx">
+                    <a class="d-block" *ngIf="!isImg(item?.file_name)" down-file [http-url]="item?.show_path"
+                      [file-name]="item?.file_name">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                    <a class="d-block" *ngIf="isImg(item?.file_name)" (click)="viewAttach(i.attach_files, idx, item)">
+                      <i nz-icon nzType="paper-clip" theme="outline"></i>
+                      {{ item.file_name }}
+                    </a>
+                  </span>
+                </div>
+              </ng-template>
+            </a>
+            <span nz-tooltip nzTitle="上传" (click)="basicUpload($event)" class="basic-edit">
+              <i nz-icon nzType="upload" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="basicColumns" [data]="i">
+            <ng-template sv-row="year" let-item>
+              {{ item.year }}
+            </ng-template>
+            <ng-template sv-row="quarter" let-item>
+              {{ item.quarter }}季度
+            </ng-template>
+          </fs-sv>
+          <sv-title>
+            <b>被窜货方</b>
+          </sv-title>
+          <fs-sv [columns]="fleeingColumns" [data]="i">
+            <ng-template sv-row="remark" let-item>
+              <ellipsis lines="2" tooltip>{{ item.remark }}</ellipsis>
+            </ng-template>
+          </fs-sv>
+          <sv-title>
+            <b class="mr-sm">窜货方</b>
+            <span *ngIf="i?._auth?.edit_of_chf" nz-tooltip nzTitle="编辑" class="basic-edit">
+              <i (click)="activeEdit()" nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="fleeingGoodsColumns" [data]="i">
+            <ng-template sv-row="analysis_remark" let-item>
+              <ellipsis lines="2" tooltip>{{ item.analysis_remark }}</ellipsis>
+            </ng-template>
+            <ng-template sv-row="other_remark" let-item>
+              <ellipsis lines="2" tooltip>{{ item.other_remark }}</ellipsis>
+            </ng-template>
+          </fs-sv>
+          <sv-title>
+            <b class="mr-sm">处理结果</b>
+            <span *ngIf="i?._auth?.edit_of_result" nz-tooltip nzTitle="编辑" class="basic-edit">
+              <i (click)="resultEdit()" nz-icon nzType="edit" nzTheme="outline"></i>
+            </span>
+          </sv-title>
+          <fs-sv [columns]="resultColumns" [data]="i">
+            <ng-template sv-row="remark" let-item>
+              <ellipsis lines="2" tooltip>{{ item.remark }}</ellipsis>
+            </ng-template>
+          </fs-sv>
+        </sv-container>
+        <nz-divider></nz-divider>
+
+        <nz-tabset [nzAnimated]="false" [nzTabBarGutter]="6" [(nzSelectedIndex)]="currentTabIndex"
+          [nzTabBarExtraContent]="extraAction" (nzSelectedIndexChange)="tabsChange($event)">
+          <nz-tab nzTitle="窜货明细">
+            <st #st [data]="fleeingGoodsUrl" [columns]="fleeingDtlColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+              [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+              [bordered]="STConfig.bordered" [page]="STConfig.page" [expand]="expand" [noResult]="STConfig.noResult"
+              [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+              [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+              [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+              <!-- 曾经处理 -->
+              <ng-template st-row="is_handle_once" let-item>
+                <span *ngIf="item.is_handle_once==1; else elseBlock">是 <span
+                    class="red">{{item.handle_once_id}}</span></span>
+                <ng-template #elseBlock>
+                  <div>否</div>
+                </ng-template>
+              </ng-template>
+            </st>
+          </nz-tab>
+          <nz-tab nzTitle="处理结果">
+            <st #st [data]="resultUrl" [columns]="resultDtlColumns" [pi]="STConfig.pi" [ps]="STConfig.ps"
+              [size]="STConfig.size" [rowClassName]="STConfig.rowClassName" [res]="STConfig.res" [req]="STConfig.req"
+              [bordered]="STConfig.bordered" [page]="STConfig.page" [expand]="expand" [noResult]="STConfig.noResult"
+              [loading]="STConfig.loading" [loadingDelay]="STConfig.loadingDelay" [scroll]="STConfig.scroll"
+              [multiSort]="STConfig.multiSort" [rowClickTime]="STConfig.rowClickTime" [header]="STConfig.header"
+              [footer]="STConfig.footer" (error)="error($event)" (change)="checkboxChange($event)">
+            </st>
+          </nz-tab>
+        </nz-tabset>
+        <ng-template #extraAction>
+          <div class="btn-group">
+            <button acl [acl-ability]="'fleeing.handle.dtl.create'" *ngIf="currentTabIndex == 0"
+              [disabled]="!i?._auth?.add" nz-button class="ml-sm" nzSize="small" nzType="primary"
+              (click)="fleeingGoodsAdd()">
+              新增
+            </button>
+            <button acl [acl-ability]="'fleeing.handle.dtl.destroy'" [disabled]="!i?._auth?.delete"
+              *ngIf="currentTabIndex == 0" nz-button class="ml-sm" nzSize="small" nzType="default"
+              (click)="removeDtl()">
+              删除
+            </button>
+          </div>
+        </ng-template>
+      </div>
+    </fs-left-layout>
+    <fs-right-layout>
+      <!--审批记录-->
+      <div class="check-flow">
+        <div class="title" *ngIf="flowData"><b>审批流程</b></div>
+        <div class="text-center" *ngIf="
+        i?._flow?.status == 0 && settingsService.user?.id == i?.creator?.id
+      ">
+          <button nz-button nzType="primary" (click)="startFlow($event)" [disabled]="_flowService.http.loading">
+            <i nz-icon nzIconfont="icon-ziliucheng"></i>
+            新建流程
+          </button>
+        </div>
+        <div class="text-center" *ngIf="i?._flow?.status == 2 && i?._flow?.record_id == null">
+          <i nz-icon class="mr-sm green font-18" nzIconfont="icon-wancheng1"></i>
+          已审批完成
+        </div>
+        <fs-approve-flow *ngIf="flowData" [data]="flowData" [modelId]="record.id" (retract)="onRetract($event)"
+          (flowCheckDone)="flowCheck($event)"></fs-approve-flow>
+      </div>
+      <!--创建人-->
+      <div class="creator">
+        <sv-container [col]="1">
+          <sv-title><b>创建人</b></sv-title>
+          <fs-sv [columns]="creatorColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+      <!--最后修改人-->
+      <div class="updater">
+        <sv-container [col]="1">
+          <sv-title><b>最后修改人</b></sv-title>
+          <fs-sv [columns]="updaterColumns" [data]="i"></fs-sv>
+        </sv-container>
+      </div>
+    </fs-right-layout>
+  </fs-view-layout>
+</fs-view-container>
+
+
+<!-- 协议附件展示 -->
+<fs-viewer *ngIf="imagesList.length > 0" [images]="imagesList" [initIndex]="initImagesIndex"
+  (hide)="viewerHide()"></fs-viewer>

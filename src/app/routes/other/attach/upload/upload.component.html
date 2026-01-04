@@ -1,0 +1,27 @@
+<div class="modal-header" cdkDrag cdkDragRootElement=".ant-modal" cdkDragHandle>
+  <div class="modal-title">{{title}}</div>
+</div>
+<div class="upload-wrapper">
+  <nz-upload 
+    nzType="drag"
+    [nzMultiple]="true"
+    [nzSize]="size * 1024"
+    [(nzFileList)]="fileLists" 
+    [nzAccept]="fileType" 
+    [nzFileType]="fileType" 
+    [nzRemove]="removeFile"
+    [nzBeforeUpload]="beforeUpload">
+    <p class="ant-upload-drag-icon">
+      <i nz-icon nzType="inbox"></i>
+    </p>
+    <p>
+      单击或拖动文件到此区域, 支持多文件上传 {{fileType ? ', 限' + fileType + '格式' : ''}}<br/><br/>
+      最大支持{{size}}MB
+    </p>
+  </nz-upload>
+</div>
+<div class="modal-footer">
+    <button class="upload-btn" nz-button nzType="primary" (click)="handleUpload()" [nzLoading]="_attachService.http.loading" [disabled]="newFileLists.length === 0">
+      上传
+    </button>
+</div>

@@ -1,0 +1,24 @@
+<div [ngClass]="isExpand ? 'icon-select expand' : 'icon-select'">
+    <nz-input-group [nzSuffix]="suffix" [nzAddOnAfter]="afterIconTemplate">
+        <input 
+            nz-input
+            type="text" 
+            [placeholder]="placeholder"
+            [readonly]="readonly" 
+            [ngStyle]="readonly ? {cursor: 'pointer'} : ''"  
+            [(ngModel)]="value"
+            (click)="readonly ? toggle() : ''">
+    </nz-input-group>
+    <ul class="icon-list" [ngStyle]="styles">
+        <li *ngFor="let item of icons" (click)="select(item)" [ngStyle]="{width: colSize ? 100 / colSize + '%' : '25%'}">
+            <i nz-icon [nzType]="item.type" [theme]="item.theme"></i>
+            {{item.type}}
+        </li>
+    </ul>
+    <ng-template #suffix>
+        <i *ngIf="value" [ngClass]="value ? '' : 'hidden'" nz-icon [type]="prefix(value)"></i>
+    </ng-template>
+    <ng-template #afterIconTemplate>
+        <i nz-icon [nzType]="isExpand ? 'caret-up' : 'caret-down'" (click)="toggle()"></i>
+    </ng-template>
+</div>
